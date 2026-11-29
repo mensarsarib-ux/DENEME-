@@ -35,7 +35,7 @@ export default function PhonePrompt({
       }
       const body = (await res.json().catch(() => ({}))) as { error?: string; seconds?: number };
       if (res.status === 429 && body.error === "hourly") {
-        setError(t("Bu numaraya bir saatte en fazla 3 kod gönderilebilir. Biraz sonra tekrar deneyin."));
+        setError(t("Bu numaraya bir saatte en fazla 5 kod gönderilebilir. Biraz sonra tekrar deneyin."));
       } else if (res.status === 429) {
         setError(t("Bu numaraya az önce kod gönderdik. Yeni kod için {m} dakika bekleyin.", { m: Math.max(1, Math.ceil((body.seconds ?? 60) / 60)) }));
       } else {

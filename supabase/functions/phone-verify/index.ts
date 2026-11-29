@@ -82,7 +82,7 @@ async function waVerifiedPhone(token: string): Promise<string | null> {
   return null;
 }
 
-/** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya 5 dakikada 1, saatte en fazla 3 kod */
+/** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya 5 dakikada 1, saatte en fazla 5 kod */
 async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: Request): Promise<Response> {
   const phone = raw.replace(/[^\d+]/g, "");
   if (!/^\+\d{8,15}$/.test(phone)) return json({ error: "invalid_phone" }, 400);
@@ -108,7 +108,7 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
     .order("at", { ascending: false });
   if (error) return json({ error: "server" }, 500);
   const list = rows ?? [];
-  if (list.length >= 3) return json({ error: "hourly" }, 429);
+  if (list.length >= 5) return json({ error: "hourly" }, 429);
   if (list.length) {
     const wait = 5 * 60 * 1000 - (Date.now() - new Date(list[0].at as string).getTime());
     if (wait > 0) return json({ error: "wait", seconds: Math.ceil(wait / 1000) }, 429);

@@ -79,7 +79,7 @@ export default function AccountDeleteDialog({
           r.error === "wait"
             ? t("Bu numaraya az önce kod gönderdik. Yeni kod için {m} dakika bekleyin.", { m: Math.max(1, Math.ceil((r.seconds ?? 60) / 60)) })
             : r.error === "hourly"
-              ? t("Bu numaraya bir saatte en fazla 3 kod gönderilebilir. Biraz sonra tekrar deneyin.")
+              ? t("Bu numaraya bir saatte en fazla 5 kod gönderilebilir. Biraz sonra tekrar deneyin.")
               : t("Kod gönderilemedi; bağlantınızı kontrol edip tekrar deneyin."),
         );
         return;
