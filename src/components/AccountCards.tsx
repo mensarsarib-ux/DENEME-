@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   changePassword,
@@ -15,7 +16,7 @@ import {
   attachVerifiedPhone,
 } from "../lib/cloud";
 import { confirmSmsCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
-import { CURRENT_PLAN, PLAN_NAME, type Plan } from "../lib/plan";
+import { CURRENT_PLAN, CURRENT_PRODUCT, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
 import { haptic } from "../lib/haptics";
 import { locale, t } from "../lib/i18n";
 import PhoneField from "./PhoneField";
@@ -451,6 +452,7 @@ function LoginCard({
 function SubscriptionCard({ session, onOpenPlans }: { session: Session; onOpenPlans: () => void }) {
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [plan, setPlan] = useState<Plan>(CURRENT_PLAN);
+  const [product, setProduct] = useState<string | null>(CURRENT_PRODUCT);
 
   useEffect(() => {
     let alive = true;
@@ -458,6 +460,7 @@ function SubscriptionCard({ session, onOpenPlans }: { session: Session; onOpenPl
       .then((r) => {
         if (!alive || !r || r === "expired") return;
         if (r.plan === "pro" || r.plan === "proplus" || r.plan === "premium" || r.plan === "free") setPlan(r.plan);
+        setProduct(r.productId);
         setExpiresAt(r.plan === "free" ? null : r.expiresAt);
       })
       .catch(() => undefined);
@@ -478,12 +481,12 @@ function SubscriptionCard({ session, onOpenPlans }: { session: Session; onOpenPl
             <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
           </svg>
         )}
-        {t(PLAN_NAME[plan])}
+        {t(planName(plan, product))}
       </p>
       <p className="card-empty">
         {end && daysLeft !== null
           ? t("{p} aboneliğiniz {date} tarihinde yenilenir ya da sona erer ({n} gün kaldı).", {
-              p: t(PLAN_NAME[plan]),
+              p: t(planName(plan, product)),
               date: end.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }),
               n: daysLeft,
             })
@@ -491,10 +494,19 @@ function SubscriptionCard({ session, onOpenPlans }: { session: Session; onOpenPl
       </p>
       <div className="card-actions">
         <button type="button" className="action-btn" onClick={onOpenPlans}>
-          {plan === "premium" ? t("Paketler") : t("Üst pakete geç")}
+          {plan === "premium" ? t("Paketler") : switchLabel(t(PLAN_NAME.premium))}
         </button>
         {plan !== "free" && (
-          <a className="action-btn" href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noreferrer">
+          <a
+            className="action-btn"
+            href={
+              Capacitor.getPlatform() === "android"
+                ? "https://play.google.com/store/account/subscriptions?package=com.hesabimmuhasebe"
+                : "https://apps.apple.com/account/subscriptions"
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
             {t("Aboneliği yönet")}
           </a>
         )}

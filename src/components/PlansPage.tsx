@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { CURRENT_PLAN, PLAN_NAME, type Plan } from "../lib/plan";
+import { CURRENT_PLAN, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
 import { buyPlan, loadProducts, ownsOnDevice, PENDING_MESSAGE, PREMIUM_OPTIONS, planProduct, purchasesAvailable, refreshPlan, restorePlan } from "../lib/purchases";
 import { haptic } from "../lib/haptics";
-import { getLanguage, locale, t } from "../lib/i18n";
+import { locale, t } from "../lib/i18n";
 import { SUPPORT_ICON } from "../lib/menu";
 import PageHeader from "./PageHeader";
 
@@ -94,18 +94,6 @@ const money = (value: number, currency: string) => {
   }
 };
 
-/**
- * "… geç" düğmesi. Türkçede yönelme eki adın son ünlüsüne göre değişir (Pro'ya, Pro Plus'a, Premium'a);
- * diğer dillerde çeviri kullanılır.
- */
-function switchLabel(name: string): string {
-  if (getLanguage() !== "tr") return t("{p}'ya geç", { p: name });
-  const vowels = name.toLowerCase().match(/[aeıioöuü]/g) ?? ["a"];
-  const back = "aıou".includes(vowels[vowels.length - 1]);
-  const endsWithVowel = /[aeıioöuü]$/i.test(name);
-  return `${name}'${endsWithVowel ? "y" : ""}${back ? "a" : "e"} geç`;
-}
-
 /** Üstteki görsel: mağaza, yükselen grafik ve taç; uygulamanın mavi tonlarında */
 function Hero() {
   return (
@@ -158,7 +146,7 @@ export default function PlansPage({
   function showPlan(plan: Plan | null) {
     if (plan && plan !== shownPlan) {
       setShownPlan(plan);
-      if (plan !== "free") setMessage(t("{p} paketiniz etkin.", { p: t(PLAN_NAME[plan]) }));
+      if (plan !== "free") setMessage(t("{p} paketiniz etkin.", { p: t(planName(plan)) }));
     }
   }
   useEffect(() => {
@@ -231,7 +219,7 @@ export default function PlansPage({
       if (plan === "free") setMessage(t("Geri yüklenecek aktif abonelik bulunamadı."));
       else {
         showPlan(plan);
-        setMessage(t("{p} paketiniz geri yüklendi.", { p: t(PLAN_NAME[plan]) }));
+        setMessage(t("{p} paketiniz geri yüklendi.", { p: t(planName(plan)) }));
       }
     } catch (e) {
       setMessage(`${t("Geri yükleme yapılamadı.")} ${String(e instanceof Error ? e.message : e)}`);
@@ -251,7 +239,7 @@ export default function PlansPage({
 
   return (
     <div className="cust-page">
-      <PageHeader title={t("İşletme paketleri")} subtitle={t("{p} paketini kullanıyorsunuz", { p: t(PLAN_NAME[shownPlan]) })} icon={SUPPORT_ICON} onBack={onBack} />
+      <PageHeader title={t("İşletme paketleri")} subtitle={t("{p} paketini kullanıyorsunuz", { p: t(planName(shownPlan)) })} icon={SUPPORT_ICON} onBack={onBack} />
       {reason && (
         <p className="paywall-reason" role="status">
           {reason}
@@ -261,7 +249,7 @@ export default function PlansPage({
         <div className="paywall-hero">
           <Hero />
           <h2 className="paywall-title">{t("İşletmeniz büyüdükçe Hesabım da büyüsün")}</h2>
-          <p className="paywall-lead">{t("Daha fazla işletme, sekme ve kayıt için paketinizi yükseltin.")}</p>
+          <p className="paywall-lead">{t("Sınırsız işletme, sekme ve kayıt için Premium'a geçin.")}</p>
         </div>
 
         {/* Yalnızca mevcut paket ve Premium gösterilir; Pro ve Pro Plus aboneleri kendi paketlerini görmeye devam eder */}
@@ -292,14 +280,14 @@ export default function PlansPage({
                         <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
                       </svg>
                     )}
-                    {twoOptions ? t("Premium Yıllık") : t(PLAN_NAME[p.id])}
+                    {twoOptions ? t("Premium Yıllık") : current ? t(planName(p.id)) : t(PLAN_NAME[p.id])}
                   </h3>
                   <p className="paywall-tag">{twoOptions ? t("Yıllık abonelik · 12 ay sınırsız") : t(p.tagline)}</p>
                 </div>
                 <p className="paywall-price">
                   {/* Fiyat App Store'dan geldiyse o gösterilir (ülkeye göre para birimi doğru olur) */}
                   {(cardPriceId && storePrices[cardPriceId]) || price(p.price)}
-                  <small>{p.price === 0 ? t("sonsuza kadar") : twoOptions ? t("/ yıl") : t("yıllık")}</small>
+                  <small>{p.price === 0 ? t("sonsuza kadar") : t("yıllık")}</small>
                 </p>
               </div>
               {twoOptions && perMonth && <p className="paywall-permonth">{t("Ayda yalnızca {p}", { p: perMonth })}</p>}
@@ -359,9 +347,7 @@ export default function PlansPage({
                 ? t("Abonelik Google Play hesabınız üzerinden ücretlendirilir. Dönem sonunda otomatik olarak yenilenir. Google Play → Profil → Ödemeler ve abonelikler → Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz.")
                 : t("Abonelik Apple Kimliğiniz üzerinden ücretlendirilir. Dönem sonunda otomatik olarak yenilenir. Ayarlar → Apple Hesabı → Abonelikler bölümünden en az 24 saat önce iptal edebilirsiniz.")}
             </p>
-            <p className="paywall-note">
-              {ON_ANDROID ? t("Fiyatlar yıllık abonelik ücretidir.") : t("Aylık ve yıllık abonelik ücretleri yukarıda gösterilir.")}
-            </p>
+            {ON_ANDROID && <p className="paywall-note">{t("Fiyatlar yıllık abonelik ücretidir.")}</p>}
             <button type="button" className="paywall-restore" disabled={busy} onClick={() => void restore()}>
               {t("Satın alımı geri yükle")}
             </button>

@@ -336,19 +336,20 @@ export async function refreshOwnerPlan(session: Session, businessId: string): Pr
  */
 export async function fetchPlan(
   session: Session,
-): Promise<{ plan: string; expired: boolean; expiresAt: string | null } | "expired" | null> {
+): Promise<{ plan: string; expired: boolean; expiresAt: string | null; productId: string | null } | "expired" | null> {
   const s = await fresh(session);
   if (!s) return "expired";
-  const res = await call(`/rest/v1/entitlements?select=plan,expires_at&user_id=eq.${s.userId}`, {
+  const res = await call(`/rest/v1/entitlements?select=plan,expires_at,product_id&user_id=eq.${s.userId}`, {
     token: s.accessToken,
   });
   if (res.status === 401) return "expired";
   if (!res.ok) return null;
-  const rows = (await res.json()) as { plan: string; expires_at: string | null }[];
+  const rows = (await res.json()) as { plan: string; expires_at: string | null; product_id?: string | null }[];
   const row = rows[0];
-  if (!row || row.plan === "free" || !row.expires_at) return { plan: "free", expired: false, expiresAt: null };
-  if (new Date(row.expires_at).getTime() <= Date.now()) return { plan: "free", expired: true, expiresAt: row.expires_at };
-  return { plan: row.plan, expired: false, expiresAt: row.expires_at };
+  const productId = row?.product_id ?? null;
+  if (!row || row.plan === "free" || !row.expires_at) return { plan: "free", expired: false, expiresAt: null, productId: null };
+  if (new Date(row.expires_at).getTime() <= Date.now()) return { plan: "free", expired: true, expiresAt: row.expires_at, productId };
+  return { plan: row.plan, expired: false, expiresAt: row.expires_at, productId };
 }
 
 /** Hesap bilgileri: ad, telefon (kayıtta girilen) ve e-postanın doğrulanıp doğrulanmadığı */

@@ -2,6 +2,8 @@
  * Hesap planı. Apple aboneliği sunucuda doğrulanır ve hesabın kaydında tutulur
  * (verify-purchase fonksiyonu, entitlements tablosu); cihaz yalnızca son bilinen planı saklar.
  */
+import { getLanguage, t } from "./i18n";
+
 export type Plan = "free" | "pro" | "proplus" | "premium";
 
 /** Satın alımdan ya da geri yüklemeden gelen, cihazda saklanan plan */
@@ -63,6 +65,65 @@ export const PLAN_NAME: Record<Plan, string> = {
   proplus: "Pro Plus",
   premium: "Premium",
 };
+
+/** Oturumdaki hesabın kimliği (cihazda saklanan bilgiler yalnızca bu hesaba aittir) */
+function authUserId(): string | null {
+  try {
+    return (JSON.parse(localStorage.getItem("hesabim:auth") ?? "null") as { userId?: string } | null)?.userId ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const PRODUCT_KEY = "hesabim:plan-product";
+
+/** Ücretli paketin mağaza ürünü (aylık mı yıllık mı); yalnızca kendi hesabı için geçerlidir */
+function storedProduct(): string | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRODUCT_KEY) ?? "null") as { product?: string; userId?: string } | null;
+    return saved?.product && saved.userId === authUserId() ? saved.product : null;
+  } catch {
+    return null;
+  }
+}
+
+export let CURRENT_PRODUCT: string | null = storedProduct();
+
+/** Satın alınan ya da sunucudan okunan ürünü uygular ve cihazda saklar (ücretsizde null) */
+export function setCurrentProduct(product: string | null): void {
+  if (product !== CURRENT_PRODUCT) {
+    CURRENT_PRODUCT = product;
+    listeners.forEach((fn) => fn());
+  }
+  try {
+    const userId = authUserId();
+    if (product && userId) localStorage.setItem(PRODUCT_KEY, JSON.stringify({ product, userId }));
+    else localStorage.removeItem(PRODUCT_KEY);
+  } catch {
+    /* depolama erişilemiyorsa bir sonraki açılışta sunucudan okunur */
+  }
+}
+
+/**
+ * Ekranda gösterilen paket adı (çevrilmemiş, t() ile kullanılır). Premium aylık ya da yıllık olarak ayrılır;
+ * ürün bilinmiyorsa (eski yıllık Premium) yıllık sayılır. Pro ve Pro Plus aboneleri kendi adlarını görür.
+ */
+export function planName(plan: Plan = CURRENT_PLAN, product: string | null = CURRENT_PRODUCT): string {
+  if (plan === "premium") return product && /monthly/.test(product) ? "Premium Aylık" : "Premium Yıllık";
+  return PLAN_NAME[plan];
+}
+
+/**
+ * "… geç" düğmesi. Türkçede yönelme eki adın son ünlüsüne göre değişir (Pro'ya, Premium'a);
+ * diğer dillerde çeviri kullanılır.
+ */
+export function switchLabel(name: string): string {
+  if (getLanguage() !== "tr") return t("{p}'ya geç", { p: name });
+  const vowels = name.toLowerCase().match(/[aeıioöuü]/g) ?? ["a"];
+  const back = "aıou".includes(vowels[vowels.length - 1]);
+  const endsWithVowel = /[aeıioöuü]$/i.test(name);
+  return `${name}'${endsWithVowel ? "y" : ""}${back ? "a" : "e"} geç`;
+}
 
 /** Ekip özelliği açık mı? */
 export function canUseTeam(plan: Plan = CURRENT_PLAN): boolean {

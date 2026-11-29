@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { NativePurchases, PURCHASE_TYPE, type Product } from "@capgo/native-purchases";
-import { setCurrentPlan, type Plan } from "./plan";
+import { setCurrentPlan, setCurrentProduct, type Plan } from "./plan";
 import { loadSession, verifyPurchase } from "./cloud";
 import { t } from "./i18n";
 
@@ -101,6 +101,8 @@ export async function buyPlan(plan: Exclude<Plan, "free">, productId?: string): 
     throw new Error(
       isAndroid() ? t("Google Play bu hesap için aktif abonelik göstermedi") : t("Apple bu hesap için aktif abonelik göstermedi"),
     );
+  // Menüde "Premium Aylık / Premium Yıllık" yazabilmek için alınan ürün saklanır
+  setCurrentProduct(isAndroid() ? ANDROID_PRODUCT[plan] : (productId ?? PLAN_PRODUCT[plan]));
 }
 
 type DeviceEntitlement = { transactionId: string; productIdentifier: string; appAccountToken?: string };
@@ -265,6 +267,7 @@ export async function restorePlan(): Promise<Plan> {
 /** Doğrulanan planı uygular ve hesaba bağlı olarak cihazda saklar */
 function saveEntitledPlan(plan: Plan) {
   setCurrentPlan(plan);
+  if (plan === "free") setCurrentProduct(null);
   try {
     const userId = loadSession()?.userId;
     if (plan === "free" || !userId) localStorage.removeItem("hesabim:plan");

@@ -1,5 +1,5 @@
 import { fetchPlan, loadSession, verifyPurchase } from "./cloud";
-import { setCurrentPlan, type Plan } from "./plan";
+import { setCurrentPlan, setCurrentProduct, type Plan } from "./plan";
 import { claimFromDevice } from "./purchases";
 
 /**
@@ -25,6 +25,8 @@ export async function syncPlanFromServer(): Promise<void> {
     if (claimed && claimed !== "free") return;
   }
   setCurrentPlan(plan as Plan);
+  // Ürün (aylık / yıllık) menüdeki paket adı için saklanır
+  setCurrentProduct(plan === "free" ? null : result.productId);
   try {
     if (plan === "free") localStorage.removeItem("hesabim:plan");
     else localStorage.setItem("hesabim:plan", JSON.stringify({ plan, userId: session.userId }));
