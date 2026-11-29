@@ -85,6 +85,15 @@ const price = (value: number) =>
     ? "₺0"
     : `₺${value.toLocaleString(locale(), { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
+/** Para tutarı, App Store'un para birimiyle (ör. ₺166,67) */
+const money = (value: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat(locale(), { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  } catch {
+    return value.toFixed(2);
+  }
+};
+
 /**
  * "… geç" düğmesi. Türkçede yönelme eki adın son ünlüsüne göre değişir (Pro'ya, Pro Plus'a, Premium'a);
  * diğer dillerde çeviri kullanılır.
@@ -140,6 +149,8 @@ export default function PlansPage({
 }) {
   // App Store'dan gelen fiyatlar (yalnızca yerel uygulamada); satın alma sürüyorsa düğmeler kilitlenir
   const [storePrices, setStorePrices] = useState<Record<string, string>>({});
+  // Sayısal fiyatlar: "ayda şu kadar" ve tasarruf oranı hesabı için (para birimi App Store'dan)
+  const [storeAmounts, setStoreAmounts] = useState<Record<string, { price: number; currency: string }>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   // Paket değişince sayfa yeni paketle yeniden çizilir (uygulama yeniden başlatılmaz, veriler yerinde kalır)
@@ -165,8 +176,14 @@ export default function PlansPage({
       .then((products) => {
         if (products.length === 0) throw new Error("bos");
         const map: Record<string, string> = {};
-        for (const p of products) map[p.identifier] = p.priceString;
+        const amounts: Record<string, { price: number; currency: string }> = {};
+        for (const p of products) {
+          map[p.identifier] = p.priceString;
+          const { price: amount, currencyCode } = p as { price?: number; currencyCode?: string };
+          if (typeof amount === "number" && amount > 0 && currencyCode) amounts[p.identifier] = { price: amount, currency: currencyCode };
+        }
         setStorePrices(map);
+        setStoreAmounts(amounts);
         setMessage(null);
       })
       .catch(() => {
@@ -222,6 +239,16 @@ export default function PlansPage({
       setBusy(false);
     }
   }
+  // Premium yıllık öne çıkarılır: aylığa göre tasarruf ve "ayda şu kadar" (yalnızca iOS, fiyatlar geldiyse)
+  const yearlyAmount = storeAmounts[PREMIUM_OPTIONS.yearly];
+  const monthlyAmount = storeAmounts[PREMIUM_OPTIONS.monthly];
+  const perMonth = yearlyAmount ? money(yearlyAmount.price / 12, yearlyAmount.currency) : null;
+  const saving =
+    yearlyAmount && monthlyAmount && monthlyAmount.currency === yearlyAmount.currency
+      ? Math.round((1 - yearlyAmount.price / (monthlyAmount.price * 12)) * 100)
+      : null;
+  const showMonthly = PURCHASES_OPEN && !ON_ANDROID && shownPlan !== "premium";
+
   return (
     <div className="cust-page">
       <PageHeader title={t("İşletme paketleri")} subtitle={t("{p} paketini kullanıyorsunuz", { p: t(PLAN_NAME[shownPlan]) })} icon={SUPPORT_ICON} onBack={onBack} />
@@ -246,7 +273,15 @@ export default function PlansPage({
           return (
             <section key={p.id} className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
               {(current || p.badge) && (
-                <span className="paywall-badge">{current ? t("MEVCUT PAKET") : t(p.badge ?? "")}</span>
+                <span className="paywall-badge">
+                  {current
+                    ? t("MEVCUT PAKET")
+                    : twoOptions
+                      ? saving && saving > 0
+                        ? t("EN AVANTAJLI · %{n} TASARRUF", { n: saving })
+                        : t("EN AVANTAJLI")
+                      : t(p.badge ?? "")}
+                </span>
               )}
               <div className="paywall-top">
                 <div>
@@ -266,6 +301,7 @@ export default function PlansPage({
                   <small>{p.price === 0 ? t("sonsuza kadar") : t("yıllık")}</small>
                 </p>
               </div>
+              {twoOptions && perMonth && <p className="paywall-permonth">{t("Ayda yalnızca {p}", { p: perMonth })}</p>}
               <ul className="paywall-lines">
                 {p.lines.map((line) => (
                   <li key={line}>{t(line)}</li>
@@ -276,23 +312,15 @@ export default function PlansPage({
                   {current ? t("Kullanılıyor") : t("Ücretsiz")}
                 </button>
               ) : twoOptions ? (
-                <div className="paywall-options">
-                  {(["monthly", "yearly"] as const).map((period) => {
-                    const id = PREMIUM_OPTIONS[period];
-                    const label = period === "monthly" ? t("Aylık") : t("Yıllık");
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        className="paywall-btn"
-                        disabled={busy || !storePrices[id]}
-                        onClick={() => void purchase("premium", id)}
-                      >
-                        {storePrices[id] ? `${label}: ${storePrices[id]}` : t("Fiyat bekleniyor…")}
-                      </button>
-                    );
-                  })}
-                </div>
+                // Ana seçenek yıllık Premium; aylık seçenek sayfanın altında küçük bir bağlantı olarak durur
+                <button
+                  type="button"
+                  className="paywall-btn"
+                  disabled={busy || !storePrices[PREMIUM_OPTIONS.yearly]}
+                  onClick={() => void purchase("premium", PREMIUM_OPTIONS.yearly)}
+                >
+                  {storePrices[PREMIUM_OPTIONS.yearly] ? switchLabel(t(PLAN_NAME.premium)) : t("Fiyat bekleniyor…")}
+                </button>
               ) : (
                 <button
                   type="button"
@@ -308,6 +336,19 @@ export default function PlansPage({
             </section>
           );
         })}
+
+        {showMonthly && (
+          <button
+            type="button"
+            className="paywall-monthly"
+            disabled={busy || !storePrices[PREMIUM_OPTIONS.monthly]}
+            onClick={() => void purchase("premium", PREMIUM_OPTIONS.monthly)}
+          >
+            {storePrices[PREMIUM_OPTIONS.monthly]
+              ? t("Aylık ödemeyi tercih ederim · {p} / ay", { p: storePrices[PREMIUM_OPTIONS.monthly] })
+              : t("Fiyat bekleniyor…")}
+          </button>
+        )}
 
         {PURCHASES_OPEN && (
           <>
