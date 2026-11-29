@@ -4887,10 +4887,11 @@ a.action-btn:visited {
 /* Aylık seçenek: sayfanın altında, yıllığın önüne geçmeyen ikincil düğme */
 .paywall-monthly {
   padding: 12px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border: 1.5px solid var(--muted);
   border-radius: 14px;
   background: none;
   color: var(--muted);
+  cursor: pointer;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
