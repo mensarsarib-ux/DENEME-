@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { CURRENT_PLAN, PLAN_NAME, type Plan } from "../lib/plan";
 import { buyPlan, loadProducts, ownsOnDevice, PENDING_MESSAGE, PREMIUM_OPTIONS, planProduct, purchasesAvailable, refreshPlan, restorePlan } from "../lib/purchases";
@@ -271,7 +271,8 @@ export default function PlansPage({
           const twoOptions = p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
           const cardPriceId = p.id === "premium" && !ON_ANDROID ? PREMIUM_OPTIONS.yearly : p.id === "free" ? "" : planProduct(p.id as Exclude<Plan, "free">);
           return (
-            <section key={p.id} className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""} ${twoOptions ? "is-yearly" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
+            <Fragment key={p.id}>
+            <section className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""} ${twoOptions ? "is-yearly" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
               {(current || p.badge) && (
                 <span className="paywall-badge">
                   {current
@@ -334,21 +335,22 @@ export default function PlansPage({
                 </button>
               )}
             </section>
+            {/* Aylık seçenek Premium kartının hemen altında, ikincil düğme olarak */}
+            {p.id === "premium" && showMonthly && (
+              <button
+                type="button"
+                className="paywall-monthly"
+                disabled={busy || !storePrices[PREMIUM_OPTIONS.monthly]}
+                onClick={() => void purchase("premium", PREMIUM_OPTIONS.monthly)}
+              >
+                {storePrices[PREMIUM_OPTIONS.monthly]
+                  ? t("Aylık ödemeyi tercih ederim · {p} / ay", { p: storePrices[PREMIUM_OPTIONS.monthly] })
+                  : t("Fiyat bekleniyor…")}
+              </button>
+            )}
+            </Fragment>
           );
         })}
-
-        {showMonthly && (
-          <button
-            type="button"
-            className="paywall-monthly"
-            disabled={busy || !storePrices[PREMIUM_OPTIONS.monthly]}
-            onClick={() => void purchase("premium", PREMIUM_OPTIONS.monthly)}
-          >
-            {storePrices[PREMIUM_OPTIONS.monthly]
-              ? t("Aylık ödemeyi tercih ederim · {p} / ay", { p: storePrices[PREMIUM_OPTIONS.monthly] })
-              : t("Fiyat bekleniyor…")}
-          </button>
-        )}
 
         {PURCHASES_OPEN && (
           <>
