@@ -9,7 +9,15 @@ export const PRODUCT_PLAN: Record<string, Exclude<Plan, "free">> = {
   "com.mensar.hesabim.pro.yearly": "pro",
   "com.mensar.hesabim.proplus.yearly": "proplus",
   "com.mensar.hesabim.premium.yearly": "premium",
+  "com.mensar.hesabim.premium.monthly.a": "premium",
+  "com.mensar.hesabim.premium.yearly.a": "premium",
 };
+
+/** Premium paketin iOS seçenekleri (aylık ve yıllık); fiyatları App Store'dan gelir */
+export const PREMIUM_OPTIONS = {
+  monthly: "com.mensar.hesabim.premium.monthly.a",
+  yearly: "com.mensar.hesabim.premium.yearly.a",
+} as const;
 
 /** Plan → ürün kimliği (ters eşleme) */
 export const PLAN_PRODUCT: Record<Exclude<Plan, "free">, string> = {
@@ -54,7 +62,7 @@ export async function loadProducts(): Promise<Product[]> {
 }
 
 /** Seçilen paketi satın alır; Apple'dan gelen işlem sunucuda doğrulanır, plan ancak onaydan sonra açılır */
-export async function buyPlan(plan: Exclude<Plan, "free">): Promise<void> {
+export async function buyPlan(plan: Exclude<Plan, "free">, productId?: string): Promise<void> {
   // Ödeme alınmadan önce giriş kontrol edilir; paket hesaba bağlanacağı için giriş şarttır
   const session = loadSession();
   if (!session) throw new Error(t("Paket almak için önce hesabınıza giriş yapın"));
@@ -78,7 +86,7 @@ export async function buyPlan(plan: Exclude<Plan, "free">): Promise<void> {
             productType: PURCHASE_TYPE.SUBS,
             appAccountToken: session.userId,
           }
-        : { productIdentifier: PLAN_PRODUCT[plan], productType: PURCHASE_TYPE.SUBS, appAccountToken: session.userId },
+        : { productIdentifier: productId ?? PLAN_PRODUCT[plan], productType: PURCHASE_TYPE.SUBS, appAccountToken: session.userId },
     )
     .catch((e: unknown) => {
       // Onay bekleyen satın alma, onaylanınca açılışta ya da uygulamaya dönüldüğünde hesaba bağlanır

@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { CURRENT_PLAN, PLAN_NAME, type Plan } from "../lib/plan";
-import { buyPlan, loadProducts, ownsOnDevice, PENDING_MESSAGE, planProduct, purchasesAvailable, refreshPlan, restorePlan } from "../lib/purchases";
+import { buyPlan, loadProducts, ownsOnDevice, PENDING_MESSAGE, PREMIUM_OPTIONS, planProduct, purchasesAvailable, refreshPlan, restorePlan } from "../lib/purchases";
 import { haptic } from "../lib/haptics";
 import { getLanguage, locale, t } from "../lib/i18n";
 import { SUPPORT_ICON } from "../lib/menu";
 import PageHeader from "./PageHeader";
-
-/** Paket sırası: alttan üste; sayfada yalnızca mevcut paket ve üstü gösterilir */
-const RANK: Record<Plan, number> = { free: 0, pro: 1, proplus: 2, premium: 3 };
 
 /** Paket kartları (en üst paket önce): fiyat yıllık TL, özellikler kısa ve açık cümlelerle */
 const PLANS: {
@@ -178,13 +175,13 @@ export default function PlansPage({
       });
   }
 
-  async function purchase(plan: Exclude<Plan, "free">) {
+  async function purchase(plan: Exclude<Plan, "free">, productId?: string) {
     if (busy) return;
     haptic("medium");
     setBusy(true);
     setMessage(null);
     try {
-      await buyPlan(plan);
+      await buyPlan(plan, productId);
       showPlan(CURRENT_PLAN);
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
@@ -240,8 +237,12 @@ export default function PlansPage({
           <p className="paywall-lead">{t("Daha fazla işletme, sekme ve kayıt için paketinizi yükseltin.")}</p>
         </div>
 
-        {PLANS.filter((p) => RANK[p.id] >= RANK[shownPlan] && (PURCHASES_OPEN || p.id === "free")).map((p) => {
+        {/* Yalnızca mevcut paket ve Premium gösterilir; Pro ve Pro Plus aboneleri kendi paketlerini görmeye devam eder */}
+        {PLANS.filter((p) => (p.id === shownPlan || p.id === "premium") && (PURCHASES_OPEN || p.id === "free")).map((p) => {
           const current = p.id === shownPlan;
+          // iOS'ta Premium iki seçenekle satılır (aylık ve yıllık); Android'de şimdilik tek yıllık ürün
+          const twoOptions = p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
+          const cardPriceId = p.id === "premium" && !ON_ANDROID ? PREMIUM_OPTIONS.yearly : p.id === "free" ? "" : planProduct(p.id as Exclude<Plan, "free">);
           return (
             <section key={p.id} className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
               {(current || p.badge) && (
@@ -261,7 +262,7 @@ export default function PlansPage({
                 </div>
                 <p className="paywall-price">
                   {/* Fiyat App Store'dan geldiyse o gösterilir (ülkeye göre para birimi doğru olur) */}
-                  {(p.id !== "free" && storePrices[planProduct(p.id as Exclude<Plan, "free">)]) || price(p.price)}
+                  {(cardPriceId && storePrices[cardPriceId]) || price(p.price)}
                   <small>{p.price === 0 ? t("sonsuza kadar") : t("yıllık")}</small>
                 </p>
               </div>
@@ -274,6 +275,24 @@ export default function PlansPage({
                 <button type="button" className="paywall-btn" disabled>
                   {current ? t("Kullanılıyor") : t("Ücretsiz")}
                 </button>
+              ) : twoOptions ? (
+                <div className="paywall-options">
+                  {(["monthly", "yearly"] as const).map((period) => {
+                    const id = PREMIUM_OPTIONS[period];
+                    const label = period === "monthly" ? t("Aylık") : t("Yıllık");
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className="paywall-btn"
+                        disabled={busy || !storePrices[id]}
+                        onClick={() => void purchase("premium", id)}
+                      >
+                        {storePrices[id] ? `${label}: ${storePrices[id]}` : t("Fiyat bekleniyor…")}
+                      </button>
+                    );
+                  })}
+                </div>
               ) : (
                 <button
                   type="button"
@@ -298,7 +317,7 @@ export default function PlansPage({
                 : t("Abonelik Apple Kimliğiniz üzerinden ücretlendirilir. Dönem sonunda otomatik olarak yenilenir. Ayarlar → Apple Hesabı → Abonelikler bölümünden en az 24 saat önce iptal edebilirsiniz.")}
             </p>
             <p className="paywall-note">
-              {t("Fiyatlar yıllık abonelik ücretidir.")}
+              {ON_ANDROID ? t("Fiyatlar yıllık abonelik ücretidir.") : t("Aylık ve yıllık abonelik ücretleri yukarıda gösterilir.")}
             </p>
             <button type="button" className="paywall-restore" disabled={busy} onClick={() => void restore()}>
               {t("Satın alımı geri yükle")}
