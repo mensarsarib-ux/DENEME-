@@ -17,7 +17,8 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.mensar.hesabim
-      xcode: latest
+      # "latest" yeni Xcode çıkınca derlemeyi bozabiliyor (27.2 ile arşiv başarısız oldu); 26 serisinde sabit
+      xcode: 26.x
       node: 20
     # Derleme yalnızca Codemagic'te elle başlatılır (dala gönderim otomatik derleme başlatmaz)
     scripts:
