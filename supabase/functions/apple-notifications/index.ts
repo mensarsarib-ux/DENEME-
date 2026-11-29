@@ -10,6 +10,8 @@ const PRODUCT_PLAN: Record<string, string> = {
   "com.mensar.hesabim.pro.yearly": "pro",
   "com.mensar.hesabim.proplus.yearly": "proplus",
   "com.mensar.hesabim.premium.yearly": "premium",
+  "com.mensar.hesabim.premium.monthly.a": "premium",
+  "com.mensar.hesabim.premium.yearly.a": "premium",
 };
 const RANK: Record<string, number> = { pro: 1, proplus: 2, premium: 3 };
 const BUNDLE_ID = "com.mensar.hesabim";
