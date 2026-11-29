@@ -4898,3 +4898,14 @@ a.action-btn:visited {
 .paywall-monthly:disabled {
   opacity: 0.6;
 }
+
+/* Yıllık Premium: "yıllık" bilgisi fiyatın yanında belirgin */
+.paywall-card.is-yearly .paywall-tag {
+  color: #d9a441;
+  font-weight: 700;
+}
+.paywall-card.is-yearly .paywall-price small {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text, #fff);
+}

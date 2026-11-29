@@ -271,7 +271,7 @@ export default function PlansPage({
           const twoOptions = p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
           const cardPriceId = p.id === "premium" && !ON_ANDROID ? PREMIUM_OPTIONS.yearly : p.id === "free" ? "" : planProduct(p.id as Exclude<Plan, "free">);
           return (
-            <section key={p.id} className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
+            <section key={p.id} className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""} ${twoOptions ? "is-yearly" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
               {(current || p.badge) && (
                 <span className="paywall-badge">
                   {current
@@ -291,14 +291,14 @@ export default function PlansPage({
                         <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
                       </svg>
                     )}
-                    {t(PLAN_NAME[p.id])}
+                    {twoOptions ? t("Premium Yıllık") : t(PLAN_NAME[p.id])}
                   </h3>
-                  <p className="paywall-tag">{t(p.tagline)}</p>
+                  <p className="paywall-tag">{twoOptions ? t("Yıllık abonelik · 12 ay sınırsız") : t(p.tagline)}</p>
                 </div>
                 <p className="paywall-price">
                   {/* Fiyat App Store'dan geldiyse o gösterilir (ülkeye göre para birimi doğru olur) */}
                   {(cardPriceId && storePrices[cardPriceId]) || price(p.price)}
-                  <small>{p.price === 0 ? t("sonsuza kadar") : t("yıllık")}</small>
+                  <small>{p.price === 0 ? t("sonsuza kadar") : twoOptions ? t("/ yıl") : t("yıllık")}</small>
                 </p>
               </div>
               {twoOptions && perMonth && <p className="paywall-permonth">{t("Ayda yalnızca {p}", { p: perMonth })}</p>}
