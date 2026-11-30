@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { getLanguage, t } from "../lib/i18n";
 import { legalBase, onAndroid } from "../lib/platform";
 import { PRIVACY_ICON } from "../lib/menu";
 import PageHeader from "./PageHeader";
@@ -27,7 +27,18 @@ export default function PrivacyPage({ onBack }: { onBack: () => void }) {
           <h2 className="card-title">{t("İletişim")}</h2>
           <p>{t("Sorularınız için Destek al bölümünü kullanabilirsiniz.")}</p>
           <p>
-            <a href={`${legalBase()}/kvkk.html`} target="_blank" rel="noreferrer">{t("KVKK Aydınlatma Metni")}</a>
+            {/* Türkçede KVKK aydınlatma metni; diğer dillerde tam gizlilik politikası (Almanca ayrı sayfa, DSGVO) */}
+            {getLanguage() === "tr" ? (
+              <a href={`${legalBase()}/kvkk.html`} target="_blank" rel="noreferrer">{t("KVKK Aydınlatma Metni")}</a>
+            ) : (
+              <a
+                href={getLanguage() === "de" ? "https://hesabimmuhasebe.com/de/datenschutz.html" : `${legalBase()}/en/privacy.html`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("Gizlilik politikası")}
+              </a>
+            )}
           </p>
         </section>
       </div>

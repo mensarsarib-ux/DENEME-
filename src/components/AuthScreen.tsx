@@ -87,14 +87,17 @@ const TIGHT = ["ja", "zh"];
 /** Cümle sonu parçası bir önceki kelimeye bitişen diller (Korecede ek, Japonca ve Çincede boşluksuz yazım) */
 const ATTACHED_END = ["ja", "zh", "ko"];
 
-/** Kayıt ekranındaki yasal sayfalar; Türkçe dışındaki dillerde İngilizce sayfalar açılır */
+/** Kayıt ekranındaki yasal sayfalar; Türkçe ve Almanca kendi sayfasını, diğer diller İngilizceyi açar */
 /** 6698 sayılı KVKK aydınlatma metni (Türkçe; Türkiye'deki kullanıcılar için zorunlu bilgilendirme) */
 const KVKK_URL = `${legalBase()}/kvkk.html`;
 
 const legalUrl = (page: "terms" | "privacy") =>
   getLanguage() === "tr"
     ? `${legalBase()}/${page === "terms" ? "kullanim-kosullari" : "gizlilik"}.html`
-    : `${legalBase()}/en/${page}.html`;
+    : getLanguage() === "de"
+      ? // Almanca sayfalar iPhone ve Android'i birlikte kapsar (DSGVO)
+        `https://hesabimmuhasebe.com/de/${page === "terms" ? "nutzungsbedingungen" : "datenschutz"}.html`
+      : `${legalBase()}/en/${page}.html`;
 
 /** Cihaz sınırı nedeniyle çıkış yapıldıysa uyarı bir kez gösterilir */
 function takeDeviceNotice(): string | null {
