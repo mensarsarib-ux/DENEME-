@@ -1,2 +1,0 @@
-Almanca yasal sayfa taslakları (henüz yayında değil).
-Impressum için adres ve telefon gelince public/de/ altına taşınacak; public/ her push'ta siteye yayınlanır.

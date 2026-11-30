@@ -76,3 +76,13 @@ Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes
 ## Screenshots (6,9 Zoll, 1320 × 2868)
 Dieser Ordner: 1-anschreiben.png … 7-lieferanten.png (gleiche Reihenfolge wie der türkische Satz).
 Neu erzeugen: `npx vite --port 5199` und dann `node scripts/generate-store-shots-de.cjs`
+
+## Bağlantılar (Almanca sayfada)
+- Datenschutz-URL (Gizlilik politikası URL'si): https://hesabimmuhasebe.com/de/datenschutz.html
+- Support-URL (Destek URL'si): https://hesabimmuhasebe.com/de/hilfe.html
+- Impressum: https://hesabimmuhasebe.com/de/impressum.html
+
+## Trader beyanı (App Store Connect → Business → Digital Services Act)
+- Adres: Giyim Sanatkarları Sanayi Sitesi, 4. Ada, A Blok, No: 205, İkitelli OSB, 34490 Başakşehir / İstanbul, Türkiye
+- E-posta: destek@hesabimmuhasebe.com
+- Telefon: Apple'ın kod gönderebileceği numara (doğrulama gerekir)
