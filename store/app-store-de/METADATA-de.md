@@ -83,6 +83,6 @@ Neu erzeugen: `npx vite --port 5199` und dann `node scripts/generate-store-shots
 - Impressum: https://hesabimmuhasebe.com/de/impressum.html
 
 ## Trader beyanı (App Store Connect → Business → Digital Services Act)
-- Adres: Giyim Sanatkarları Sanayi Sitesi, 4. Ada, A Blok, No: 205, İkitelli OSB, 34490 Başakşehir / İstanbul, Türkiye
+- Adres: Başakşehir Mahallesi, Balkan Sokak, C10 No: 39, 34490 Başakşehir / İstanbul, Türkiye
 - E-posta: destek@hesabimmuhasebe.com
 - Telefon: Apple'ın kod gönderebileceği numara (doğrulama gerekir)
