@@ -1,10 +1,11 @@
 // Supabase Edge Function: phone-verify
-// Telefon numarasının SMS koduyla doğrulanması. SMS'i Firebase gönderir ve doğrular; uygulama, kod doğru girilince
-// Firebase'in verdiği kimlik belirtecini (ID token) buraya yollar. Numara yalnızca bu imzalı belirteçten okunur.
-//   action "check":  numara başka bir hesapta doğrulanmış mı? (oturum gerekmez; SMS kanıtı yeterli)
+// Telefon numarasının doğrulanması. İki kanıt türü: WhatsApp kodu ("wa:+90…:123456") ya da eski Firebase SMS belirteci.
+//   action "wa-send": numaraya WhatsApp'tan 6 haneli kod gönderir (onaylı hesabim_giris_kodu şablonu, kullanıcının dilinde)
+//   action "owner-info" / "owner-send" / "owner-check": oturumdaki hesabın kendi numarasıyla kod gönderme ve doğrulama (silme için)
+//   action "check":  numara başka bir hesapta doğrulanmış mı? (oturum gerekmez)
 //   action "attach": numarayı giriş yapmış kullanıcının hesabına doğrulanmış olarak yazar (Authorization: Bearer <oturum>)
-//   action "session": SMS koduyla giriş; hesap yoksa create ile numarayla yeni hesap açılır (e-posta ve şifre istenmez)
-//   action "reset":  şifremi unuttum; numarayı SMS ile doğrulamış hesabın şifresini yeniler (yalnızca doğrulanmış numara)
+//   action "session": kodla giriş; hesap yoksa create ile numarayla yeni hesap açılır (e-posta ve şifre istenmez)
+//   action "reset":  şifremi unuttum; numarayı doğrulamış hesabın şifresini yeniler (yalnızca doğrulanmış numara)
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
@@ -82,8 +83,21 @@ async function waVerifiedPhone(token: string): Promise<string | null> {
   return null;
 }
 
+/** Uygulama dili → WhatsApp şablon dili (şablonun bu dillerde onaylı çevirisi var) */
+const WA_LANG: Record<string, string> = {
+  tr: "tr", en: "en", de: "de", fr: "fr", es: "es", it: "it", pt: "pt_BR", ru: "ru", uk: "uk",
+  pl: "pl", nl: "nl", ar: "ar", id: "id", hi: "hi", ja: "ja", ko: "ko", zh: "zh_CN",
+};
+
+/** Denenecek şablon dilleri: kullanıcının dili, sonra İngilizce, en son Türkçe. Dil gelmezse (eski sürümler) eskisi gibi Türkçe. */
+function waLangs(lang?: string): string[] {
+  const base = (lang ?? "").toLowerCase().split(/[-_]/)[0];
+  if (!base) return ["tr"];
+  return [...new Set([WA_LANG[base] ?? "en", "en", "tr"])];
+}
+
 /** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya 5 dakikada 1, saatte en fazla 5 kod */
-async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: Request): Promise<Response> {
+async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: Request, lang?: string): Promise<Response> {
   const phone = raw.replace(/[^\d+]/g, "");
   if (!/^\+\d{8,15}$/.test(phone)) return json({ error: "invalid_phone" }, 400);
   // İnceleme numarasına mesaj gönderilmez (kod sabittir)
@@ -120,29 +134,36 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
   });
   await admin.from("phone_login_attempts").insert({ phone: "wa:global", ip: null, at: new Date().toISOString() });
   const code = await waCodeFor(phone, Math.floor(Date.now() / WA_WINDOW_MS));
-  const r = await fetch(`https://graph.facebook.com/v21.0/${WA_NUMBER_ID}/messages`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${(Deno.env.get("WA_ACCESS_TOKEN") ?? "").trim()}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      messaging_product: "whatsapp",
-      recipient_type: "individual",
-      to: phone.slice(1),
-      type: "template",
-      template: {
-        name: "hesabim_giris_kodu",
-        language: { code: "tr" },
-        components: [
-          { type: "body", parameters: [{ type: "text", text: code }] },
-          { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] },
-        ],
-      },
-    }),
-  });
-  if (!r.ok) {
-    console.log(`wa-send hata ${r.status}`);
-    return json({ error: "wa_failed" }, 502);
+  // Şablonun o dildeki çevirisi yoksa ya da henüz onaylanmadıysa sıradaki dil denenir
+  let status = 0;
+  for (const code_ of waLangs(lang)) {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${WA_NUMBER_ID}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${(Deno.env.get("WA_ACCESS_TOKEN") ?? "").trim()}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: phone.slice(1),
+        type: "template",
+        template: {
+          name: "hesabim_giris_kodu",
+          language: { code: code_ },
+          components: [
+            { type: "body", parameters: [{ type: "text", text: code }] },
+            { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] },
+          ],
+        },
+      }),
+    });
+    if (r.ok) return json({ ok: true });
+    status = r.status;
+    const body = (await r.json().catch(() => ({}))) as { error?: { code?: number } };
+    // 132001: şablon bu dilde yok; 132015/132016: şablon bu dilde duraklatıldı/kapatıldı → sıradaki dil
+    const c = body.error?.code ?? 0;
+    console.log(`wa-send hata ${r.status} ${c} ${code_}`);
+    if (![132000, 132001, 132015, 132016].includes(c)) break;
   }
-  return json({ ok: true });
+  return json({ error: "wa_failed", status }, 502);
 }
 
 Deno.serve(async (req) => {
@@ -172,7 +193,7 @@ Deno.serve(async (req) => {
       return json({ hasPhone: true, masked: ownPhone.slice(0, 3) + " *** ** " + ownPhone.slice(-2) });
     }
     if (!hasPhone) return json({ error: "no_phone" }, 404);
-    if (input.action === "owner-send") return waSend(admin, ownPhone, req);
+    if (input.action === "owner-send") return waSend(admin, ownPhone, req, input.lang);
     // owner-check: girilen kod, hesabın kendi numarasına göre üretilmiş olmalı
     const code = String(input.code ?? "").trim();
     if (!/^\d{6}$/.test(code)) return json({ error: "invalid_code" }, 400);
@@ -184,7 +205,7 @@ Deno.serve(async (req) => {
   }
 
   // WhatsApp ile kod gönderme: onaylı "hesabim_giris_kodu" şablonuyla 6 haneli kod gider (kimlik belirteci gerekmez)
-  if (input.action === "wa-send") return waSend(admin, String(input.phone ?? ""), req);
+  if (input.action === "wa-send") return waSend(admin, String(input.phone ?? ""), req, input.lang);
 
   // Kimlik kanıtı: WhatsApp kodu ("wa:+90…:123456") ya da Firebase SMS belirteci (eski sürümler için)
   const idToken = String(input.idToken ?? "");

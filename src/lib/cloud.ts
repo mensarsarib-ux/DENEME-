@@ -502,7 +502,7 @@ export async function smsSession(
  * Sunucu sınırları: aynı numaraya 5 dakikada 1, saatte en fazla 5 kod.
  */
 export async function sendWaCode(phone: string): Promise<Response> {
-  return call("/functions/v1/phone-verify", { method: "POST", body: JSON.stringify({ action: "wa-send", phone }) });
+  return call("/functions/v1/phone-verify", { method: "POST", body: JSON.stringify({ action: "wa-send", phone, lang: getLanguage() }) });
 }
 
 /** Sunucudaki bir fonksiyonu (rpc) çağırır; oturum düştüyse "expired" */
@@ -1181,7 +1181,7 @@ export async function ownerInfo(session: Session): Promise<{ hasPhone: boolean; 
 export async function ownerSendCode(session: Session): Promise<true | "expired" | { error: string; seconds?: number }> {
   const s = await fresh(session);
   if (!s) return "expired";
-  const res = await call("/functions/v1/phone-verify", { method: "POST", token: s.accessToken, body: JSON.stringify({ action: "owner-send" }) });
+  const res = await call("/functions/v1/phone-verify", { method: "POST", token: s.accessToken, body: JSON.stringify({ action: "owner-send", lang: getLanguage() }) });
   if (res.status === 401) return "expired";
   if (res.ok) return true;
   const body = (await res.json().catch(() => ({}))) as { error?: string; seconds?: number };
