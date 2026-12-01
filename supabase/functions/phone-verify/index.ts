@@ -96,7 +96,7 @@ function waLangs(lang?: string): string[] {
   return [...new Set([WA_LANG[base] ?? "en", "en", "tr"])];
 }
 
-/** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya 30 saniyede 1, saatte en fazla 5 kod */
+/** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya dakikada 1, saatte en fazla 5 kod */
 async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: Request, lang?: string): Promise<Response> {
   const phone = raw.replace(/[^\d+]/g, "");
   if (!/^\+\d{8,15}$/.test(phone)) return json({ error: "invalid_phone" }, 400);
@@ -124,7 +124,7 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
   const list = rows ?? [];
   if (list.length >= 5) return json({ error: "hourly" }, 429);
   if (list.length) {
-    const wait = 30 * 1000 - (Date.now() - new Date(list[0].at as string).getTime());
+    const wait = 60 * 1000 - (Date.now() - new Date(list[0].at as string).getTime());
     if (wait > 0) return json({ error: "wait", seconds: Math.ceil(wait / 1000) }, 429);
   }
   await admin.from("phone_login_attempts").insert({

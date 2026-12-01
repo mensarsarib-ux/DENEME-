@@ -499,7 +499,7 @@ export async function smsSession(
 
 /**
  * Numaraya WhatsApp'tan 6 haneli giriş kodu gönderir (onaylı "hesabim_giris_kodu" şablonu).
- * Sunucu sınırları: aynı numaraya 30 saniyede 1, saatte en fazla 5 kod.
+ * Sunucu sınırları: aynı numaraya dakikada 1, saatte en fazla 5 kod.
  */
 export async function sendWaCode(phone: string): Promise<Response> {
   return call("/functions/v1/phone-verify", { method: "POST", body: JSON.stringify({ action: "wa-send", phone, lang: getLanguage() }) });
