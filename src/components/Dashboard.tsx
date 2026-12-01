@@ -328,7 +328,7 @@ export default function Dashboard({
             <div className="topbar-actions">
               <button
                 className="icon-btn"
-                aria-label={t("Ara")}
+                aria-label={t("Kayıt ara")}
                 onClick={() => setSearchOpen(true)}
               >
                 <Svg d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.3-4.3" />

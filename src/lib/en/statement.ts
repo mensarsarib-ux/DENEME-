@@ -5,8 +5,6 @@ export const statement: Record<string, string> = {
   "Alacağınız: {amount}": "Receivable: {amount}",
   "Borcunuz: {amount}": "Payable: {amount}",
   "Bakiye: {amount}": "Balance: {amount}",
-  "Toplam borç": "Total debit",
-  "Toplam alacak": "Total credit",
   "Tarih": "Date",
   "Tür": "Type",
   "Açıklama": "Description",

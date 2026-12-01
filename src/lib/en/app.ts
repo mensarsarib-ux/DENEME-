@@ -10,7 +10,6 @@ export const app: Record<string, string> = {
   "KAYDET": "SAVE",
   "EVET, SİL": "YES, DELETE",
   "Silme onayı": "Delete confirmation",
-  "Kasa": "Cash Box",
 
   // Yan menü
   "Menü": "Menu",
@@ -29,7 +28,6 @@ export const app: Record<string, string> = {
   "Sürüm {v}": "Version {v}",
 
   // Ana ekran
-  "Ara": "Search",
   "Aramayı temizle": "Clear search",
   "Kasa: nakit ve banka": "Cash box: cash and bank",
   "ARAMA SONUÇLARI": "SEARCH RESULTS",
@@ -101,8 +99,6 @@ export const app: Record<string, string> = {
   "GRAFİĞİ OLUŞTUR": "CREATE CHART",
 
   // Yedek ve destek (App)
-  "Metin geçerli bir yedek değil.": "This text is not a valid backup.",
-  "Bu bir Hesabım yedeği gibi görünmüyor.": "This does not look like a Hesabım backup.",
   "Hesabım • {p} kişi, {x} işlem, {n} not • {ua}": "Hesabım • {p} contacts, {x} transactions, {n} notes • {ua}",
 };
 

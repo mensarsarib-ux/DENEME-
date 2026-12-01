@@ -887,7 +887,7 @@ const dict: Record<string, string> = {
   "Bu telefondan kısa sürede çok fazla kod istendi. Birkaç saat sonra tekrar deneyin.": "Terlalu banyak kode diminta dari ponsel ini dalam waktu singkat. Coba lagi beberapa jam lagi.",
   "Bundan sonra şifre yerine WhatsApp'a gelen kodla giriş yaparsınız.": "Mulai sekarang Anda masuk dengan kode dari WhatsApp, bukan kata sandi.",
   "Doğrulanamadı; bağlantınızı kontrol edip tekrar deneyin.": "Gagal memverifikasi. Periksa koneksi Anda dan coba lagi.",
-  "Ekibe katılın": "Bergabung ke tim",
+  "Ekibe katılın": "Gabung ke tim",
   "Gönderiliyor…": "Mengirim…",
   "Hesabım tanıtımı": "Pengenalan Hesabım",
   "Hesabınızı silmek için kodu girin": "Masukkan kode untuk menghapus akun Anda",
