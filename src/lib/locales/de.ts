@@ -947,6 +947,10 @@ const dict: Record<string, string> = {
   "İşletmenizi ekip üyelerinizle paylaşın. Verileriniz cihazlarınız arasında eşitlenir.": "Teilen Sie Ihr Unternehmen mit Ihrem Team. Ihre Daten werden zwischen Ihren Geräten synchronisiert.",
   "Şimdilik vazgeç": "Jetzt nicht",
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "Codes können derzeit nur an türkische Nummern gesendet werden.",
+  "{plus} düğmesine dokunun.": "Tippen Sie auf {plus}.",
+  "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab} ist ausgewählt. Geben Sie den Betrag über die Tastatur ein. Eine Beschreibung ist bereits eingetragen; Sie können sie ändern.",
+  "Hesabınızı silmek için kodu girin": "Geben Sie den Code ein, um Ihr Konto zu löschen",
+  "Verileri silmek için kodu girin": "Geben Sie den Code ein, um die Daten zu löschen",
 };
 
 export default dict;

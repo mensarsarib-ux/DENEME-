@@ -683,6 +683,7 @@ export default function SettingsPage({
           email={account.email}
           session={account.session}
           title={t("Verileri silmek için şifrenizi girin")}
+          phoneTitle={t("Verileri silmek için kodu girin")}
           note={t("Bu cihazdaki tüm kayıtlar, notlar ve ayarlar silinir. Hesabınızdaki veriler silinmez; hesaptan geri çekebilirsiniz.")}
           actionLabel={t("Tüm verileri sil")}
           onClose={() => setConfirmReset(false)}

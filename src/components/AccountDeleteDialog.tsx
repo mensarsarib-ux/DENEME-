@@ -15,6 +15,7 @@ export default function AccountDeleteDialog({
   onConfirm,
   onClose,
   title = t("Hesabınızı silmek için şifrenizi girin"),
+  phoneTitle = t("Hesabınızı silmek için kodu girin"),
   note = onAndroid() ? t("Hesabınız ve bu hesaba bağlı tüm veriler kalıcı olarak silinecek. Bu işlem geri alınamaz. Aktif bir paket aboneliğiniz varsa hesabı silmek aboneliği iptal etmez; iptal için Google Play → Profil → Ödemeler ve abonelikler → Abonelikler bölümünü kullanın.") : t("Hesabınız ve bu hesaba bağlı tüm veriler kalıcı olarak silinecek. Bu işlem geri alınamaz. Aktif bir paket aboneliğiniz varsa hesabı silmek aboneliği iptal etmez; iptal için iPhone'da Ayarlar → Apple Hesabı → Abonelikler bölümünü kullanın."),
   actionLabel = t("Hesabımı sil"),
 }: {
@@ -25,6 +26,8 @@ export default function AccountDeleteDialog({
   onClose: () => void;
   /** Pencerenin başlığı, açıklaması ve onay düğmesinin metni */
   title?: string;
+  /** Telefonla onaylanırken (WhatsApp kodu) gösterilen başlık */
+  phoneTitle?: string;
   note?: string;
   actionLabel?: string;
 }) {
@@ -135,7 +138,7 @@ export default function AccountDeleteDialog({
     <div className="action-backdrop is-high" onClick={onClose}>
       <form className="action-sheet" onSubmit={submit} onClick={(e) => e.stopPropagation()} noValidate>
         <div className="sheet-handle" aria-hidden="true" />
-        <h2 className="sheet-title">{mode === "phone" ? title.replace(/şifrenizi girin/i, t("kodu girin")) : title}</h2>
+        <h2 className="sheet-title">{mode === "phone" ? phoneTitle : title}</h2>
         <p className="sheet-note">{note}</p>
 
         {mode === "loading" && <p className="sheet-note">{t("Yükleniyor…")}</p>}

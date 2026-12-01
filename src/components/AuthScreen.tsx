@@ -706,8 +706,14 @@ export default function AuthScreen({
       {t("ve")}{getLanguage() === "ar" ? "" : gap}
       <a href={legalUrl("privacy")} target="_blank" rel="noreferrer">{t("Gizlilik politikası")}</a>
       {/^[\p{L}\p{N}]/u.test(legalEnd) && !ATTACHED_END.includes(getLanguage()) ? " " : ""}
-      {legalEnd}{" "}
-      <a href={KVKK_URL} target="_blank" rel="noreferrer">{t("KVKK Aydınlatma Metni")}</a>
+      {legalEnd}
+      {/* KVKK aydınlatma metni Türkiye'deki kullanıcılar içindir; yalnızca Türkçede gösterilir */}
+      {getLanguage() === "tr" && (
+        <>
+          {" "}
+          <a href={KVKK_URL} target="_blank" rel="noreferrer">{t("KVKK Aydınlatma Metni")}</a>
+        </>
+      )}
     </p>
   );
 
