@@ -126,7 +126,7 @@ let waPhone: string | null = null;
 
 /**
  * Numaraya WhatsApp ile 6 haneli giriş kodu gönderir (onaylı "hesabim_giris_kodu" şablonu).
- * Firebase kullanılmaz. Sunucu sınırları: aynı numaraya 5 dakikada 1, saatte en fazla 5 kod.
+ * Firebase kullanılmaz. Sunucu sınırları: aynı numaraya 30 saniyede 1, saatte en fazla 5 kod.
  */
 export async function sendSmsCode(phone: string, _onAutoVerified?: (idToken: string) => void): Promise<void> {
   let res: Response;
