@@ -920,6 +920,8 @@ const dict: Record<string, string> = {
   "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "Anda telah mencapai batas {n} catatan per tab. Tingkatkan paket Anda untuk menambah catatan.",
   "Ekip kurmak için üst pakete geçin.": "Tingkatkan paket Anda untuk membentuk tim.",
   "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "Paket gratis menawarkan penggunaan terbatas. Pro dan Pro Plus ditawarkan sebagai langganan tahunan, Premium sebagai langganan bulanan atau tahunan. Batas paket adalah nilai yang ditampilkan di aplikasi.",
+  "EN UYGUN FİYAT": "HARGA TERBAIK",
+  "aylık": "per bulan",
 };
 
 export default dict;

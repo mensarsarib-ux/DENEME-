@@ -920,6 +920,8 @@ const dict: Record<string, string> = {
   "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "您已用完每个标签页 {n} 条记录的额度。如需更多记录,请升级套餐。",
   "Ekip kurmak için üst pakete geçin.": "升级套餐即可组建团队。",
   "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "免费套餐提供有限的使用。Pro 和 Pro Plus 为年度订阅,Premium 为月度或年度订阅。套餐限制以应用中显示的数值为准。",
+  "EN UYGUN FİYAT": "最实惠",
+  "aylık": "每月",
 };
 
 export default dict;

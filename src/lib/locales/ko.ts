@@ -920,6 +920,8 @@ const dict: Record<string, string> = {
   "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "탭당 기록 한도({n}개)에 도달했습니다. 더 추가하려면 상위 요금제로 변경하세요.",
   "Ekip kurmak için üst pakete geçin.": "팀을 만들려면 상위 요금제로 변경하세요.",
   "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "무료 요금제는 제한된 사용을 제공합니다. Pro와 Pro Plus는 연간 구독으로, Premium은 월간 또는 연간 구독으로 제공됩니다. 요금제 한도는 앱에 표시된 값을 따릅니다.",
+  "EN UYGUN FİYAT": "최저가",
+  "aylık": "월간",
 };
 
 export default dict;

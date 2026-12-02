@@ -920,6 +920,8 @@ const dict: Record<string, string> = {
   "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "1タブあたりの記録の上限({n}件)に達しました。さらに追加するには上位プランに切り替えてください。",
   "Ekip kurmak için üst pakete geçin.": "チームを作るには上位プランに切り替えてください。",
   "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "無料プランは利用が制限されています。ProとPro Plusは年額サブスクリプション、Premiumは月額または年額サブスクリプションで提供されます。各プランの上限はアプリに表示される値に従います。",
+  "EN UYGUN FİYAT": "最もお手頃",
+  "aylık": "月額",
 };
 
 export default dict;

@@ -666,4 +666,6 @@ export const extra: Record<string, string> = {
   "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "You've used your {n} records per tab. Please upgrade your plan for more records.",
   "Ekip kurmak için üst pakete geçin.": "Upgrade your plan to build a team.",
   "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "The free plan offers limited use. Pro and Pro Plus are offered as yearly subscriptions, Premium as a monthly or yearly subscription. Plan limits are the values shown in the app.",
+  "EN UYGUN FİYAT": "BEST PRICE",
+  "aylık": "per month",
 };

@@ -920,6 +920,8 @@ const dict: Record<string, string> = {
   "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "لقد استخدمت الحد المسموح وهو {n} سجل لكل علامة تبويب. يرجى الترقية إلى باقة أعلى لإضافة المزيد.",
   "Ekip kurmak için üst pakete geçin.": "قم بالترقية إلى باقة أعلى لإنشاء فريق.",
   "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "توفر الباقة المجانية استخدامًا محدودًا. تُقدَّم باقتا Pro وPro Plus كاشتراك سنوي، وباقة Premium كاشتراك شهري أو سنوي. حدود الباقات هي القيم المعروضة في التطبيق.",
+  "EN UYGUN FİYAT": "أفضل سعر",
+  "aylık": "شهريًا",
 };
 
 export default dict;
