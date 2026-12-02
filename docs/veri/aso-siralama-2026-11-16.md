@@ -37,3 +37,15 @@ hesabım muhasebe 1 · hesabım 2 · muhasebe 8 · veresiye takip 15 · tedarik�
 hesabım muhasebe 1 · hesabım 2 · muhasebe 2 · tedarikçi 13 · alacak takibi 16 · kasa takibi 20 · veresiye 26 · veresiye takip 26 · borç alacak 27 · ekstre 33 · müşteri takip 37 · veresiye defteri 49 · esnaf defteri 57 · tahsilat 57 · borç takibi 93.
 İlk 100 dışı: bakkal, esnaf, cari hesap, cari, cari takip, ön muhasebe, gelir gider, defter, borç defteri.
 Kategori: Finans, Türkiye ücretsiz uygulamalar 85. sıra (İşletme listesinde ilk 200 dışı; uygulama Finans kategorisinde).
+
+## 2 Aralık 2026, ~15:00 — yeni ülkeler (açılıştan birkaç saat sonra, limit=100, '-' = ilk 100 dışı)
+- DE | finans: 200+ | hesabım:34 · veresiye:22 · borç:89 · schuldenbuch:16 · anschreiben:- · anschreibebuch:3 · kassenbuch:- · forderungen:- · buchhaltung:- · offene posten:54 · kundenkonten:3
+- AT | finans: 200+ | hesabım:14 · veresiye:20 · borç:74 · schuldenbuch:81 · anschreiben:- · anschreibebuch:4 · kassenbuch:- · forderungen:- · buchhaltung:- · offene posten:50 · kundenkonten:3
+- CH | finans: 200+ | hesabım:24 · veresiye:21 · borç:60 · schuldenbuch:14 · anschreiben:- · anschreibebuch:4 · kassenbuch:- · forderungen:- · buchhaltung:- · offene posten:54 · kundenkonten:3
+- US | finans: 200+ | hesabım:45 · veresiye:55 · borç:- · credit ledger:- · ledger:- · khata:- · debt tracker:- · customer debt:- · accounts receivable:- · bookkeeping:- · cash book:-
+- GB | finans: 200+ | hesabım:12 · veresiye:48 · borç:82 · credit ledger:- · ledger:- · khata:- · debt tracker:- · customer debt:- · accounts receivable:- · bookkeeping:- · cash book:-
+- CA | finans: 200+ | hesabım:13 · veresiye:39 · borç:71 · credit ledger:- · ledger:- · khata:- · debt tracker:- · customer debt:- · accounts receivable:- · bookkeeping:- · cash book:-
+- AU | finans: 200+ | hesabım:9 · veresiye:33 · borç:62 · credit ledger:- · ledger:- · khata:- · debt tracker:- · customer debt:- · accounts receivable:- · bookkeeping:- · cash book:-
+- NL | finans: 200+ | hesabım:11 · veresiye:21 · borç:64 · credit ledger:8 · ledger:- · khata:- · debt tracker:- · customer debt:65 · accounts receivable:- · bookkeeping:- · cash book:-
+- BE | finans: 200+ | hesabım:10 · veresiye:20 · borç:59 · credit ledger:10 · ledger:- · khata:- · debt tracker:- · customer debt:65 · accounts receivable:- · bookkeeping:- · cash book:-
+- FR | finans: 200+ | hesabım:14 · veresiye:20 · borç:64 · credit ledger:33 · ledger:- · khata:- · debt tracker:- · customer debt:67 · accounts receivable:- · bookkeeping:- · cash book:-
