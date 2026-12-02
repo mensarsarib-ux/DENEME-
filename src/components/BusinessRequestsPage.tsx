@@ -62,7 +62,7 @@ export default function BusinessRequestsPage({ onBack }: { onBack: () => void })
     try {
       const people = await teamPeople(session);
       if (Array.isArray(people) && !canAddTeamMember(people.length)) {
-        setNotice(t("Ekip sınırına ulaşıldı. Sınırsız ekip için Premium'a geçin."));
+        setNotice(t("Ekip sınırına ulaşıldı. Daha fazla üye için paketi yükseltin."));
         return;
       }
       const list = await myBusinesses(session);
@@ -88,7 +88,7 @@ export default function BusinessRequestsPage({ onBack }: { onBack: () => void })
     try {
       const res = await decideJoin(session, item.request_id, approve, only && only.length > 0 ? only : undefined);
       if (res === "limit") {
-        setNotice(t("Ekip sınırına ulaşıldı. Sınırsız ekip için Premium'a geçin."));
+        setNotice(t("Ekip sınırına ulaşıldı. Daha fazla üye için paketi yükseltin."));
         return;
       }
       if (res === true) {

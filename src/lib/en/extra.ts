@@ -661,4 +661,9 @@ export const extra: Record<string, string> = {
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab} is selected. Type the amount on the keypad. A description is already filled in; change it if you like.",
   "Hesabınızı silmek için kodu girin": "Enter the code to delete your account",
   "Verileri silmek için kodu girin": "Enter the code to delete the data",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "You've used your {n} businesses. Please upgrade your plan for more businesses.",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "You've used your {n} tabs. Please upgrade your plan for more tabs.",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "You've used your {n} records per tab. Please upgrade your plan for more records.",
+  "Ekip kurmak için üst pakete geçin.": "Upgrade your plan to build a team.",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "The free plan offers limited use. Pro and Pro Plus are offered as yearly subscriptions, Premium as a monthly or yearly subscription. Plan limits are the values shown in the app.",
 };

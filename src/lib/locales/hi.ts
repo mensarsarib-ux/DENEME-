@@ -915,6 +915,11 @@ const dict: Record<string, string> = {
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "इस देश के नंबरों पर अभी कोड नहीं भेजे जा सकते।",
   "{plus} düğmesine dokunun.": "{plus} बटन पर टैप करें।",
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab} चुना गया है। कीपैड से राशि लिखें। विवरण पहले से भरा है; चाहें तो बदल दें।",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "आपने {n} व्यवसायों की सीमा पूरी कर ली है। अधिक व्यवसायों के लिए कृपया ऊँचे पैकेज पर जाएँ।",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "आपने {n} टैब की सीमा पूरी कर ली है। अधिक टैब के लिए कृपया ऊँचे पैकेज पर जाएँ।",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "आपने प्रति टैब {n} रिकॉर्ड की सीमा पूरी कर ली है। अधिक रिकॉर्ड के लिए कृपया ऊँचे पैकेज पर जाएँ।",
+  "Ekip kurmak için üst pakete geçin.": "टीम बनाने के लिए ऊँचे पैकेज पर जाएँ।",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "मुफ़्त पैकेज सीमित उपयोग देता है। Pro और Pro Plus वार्षिक सदस्यता के रूप में, और Premium मासिक या वार्षिक सदस्यता के रूप में उपलब्ध हैं। पैकेज की सीमाएँ ऐप में दिखाए गए मानों के अनुसार हैं।",
 };
 
 export default dict;

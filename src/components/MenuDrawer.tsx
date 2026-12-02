@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 const CLOSE_MS = 260;
 import { haptic } from "../lib/haptics";
 import { MENU_ITEMS, SUPPORT_ICON, type MenuPage } from "../lib/menu";
-import { CURRENT_PLAN, LIMITS, PLAN_NAME, canAddBusiness, canUseTeam, planName, switchLabel } from "../lib/plan";
+import { CURRENT_PLAN, LIMITS, canAddBusiness, canUseTeam, planName } from "../lib/plan";
 
 /** Şimdilik menüde gösterilmeyen sayfalar; kodları durur, listeden çıkarılarak tekrar açılabilir */
 const HIDDEN_PAGES: MenuPage[] = ["reports"];
@@ -97,7 +97,7 @@ export default function MenuDrawer({
             <small>{t("{b} işletme · {s} sekme · {k} kayıt", { b: LIMITS[CURRENT_PLAN].businesses === Infinity ? "∞" : LIMITS[CURRENT_PLAN].businesses, s: LIMITS[CURRENT_PLAN].tabs === Infinity ? "∞" : LIMITS[CURRENT_PLAN].tabs, k: LIMITS[CURRENT_PLAN].itemsPerTab === Infinity ? "∞" : LIMITS[CURRENT_PLAN].itemsPerTab })}</small>
           </div>
           <button type="button" className="plan-card-btn" onClick={() => open("plans")}>
-            {CURRENT_PLAN === "premium" ? t("Paketler") : switchLabel(t(PLAN_NAME.premium))}
+            {CURRENT_PLAN === "premium" ? t("Paketler") : t("Üst pakete geç")}
           </button>
         </div>
 

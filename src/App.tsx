@@ -821,7 +821,7 @@ export default function App() {
    */
   function limitReached(kind: LimitKind = "items") {
     if (memberBusinessId) {
-      window.alert(t("Bu işletmenin paket sınırına ulaşıldı. Daha fazlası için işletme yetkilisinin Premium'a geçmesi gerekir."));
+      window.alert(t("Bu işletmenin paket sınırına ulaşıldı. Daha fazlası için işletme yetkilisinin paketini yükseltmesi gerekir."));
       return;
     }
     setLimitNotice(kind);
@@ -833,13 +833,13 @@ export default function App() {
     const n = (v: number) => (v === Infinity ? "∞" : String(v));
     switch (kind) {
       case "businesses":
-        return t("{n} işletme hakkınızı doldurdunuz. Sınırsız işletme için Premium'a geçin.", { n: n(p.businesses) });
+        return t("{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.", { n: n(p.businesses) });
       case "tabs":
-        return t("{n} sekme hakkınızı doldurdunuz. Sınırsız sekme için Premium'a geçin.", { n: n(p.tabs) });
+        return t("{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.", { n: n(p.tabs) });
       case "items":
-        return t("Sekme başına {n} kayıt hakkınızı doldurdunuz. Sınırsız kayıt için Premium'a geçin.", { n: n(p.itemsPerTab) });
+        return t("Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.", { n: n(p.itemsPerTab) });
       case "team":
-        return t("Ekip kurmak için Premium'a geçin.");
+        return t("Ekip kurmak için üst pakete geçin.");
     }
   }
 

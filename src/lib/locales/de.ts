@@ -951,6 +951,11 @@ const dict: Record<string, string> = {
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab} ist ausgewählt. Geben Sie den Betrag über die Tastatur ein. Eine Beschreibung ist bereits eingetragen; Sie können sie ändern.",
   "Hesabınızı silmek için kodu girin": "Geben Sie den Code ein, um Ihr Konto zu löschen",
   "Verileri silmek için kodu girin": "Geben Sie den Code ein, um die Daten zu löschen",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "Sie haben Ihr Limit von {n} Unternehmen erreicht. Für mehr Unternehmen wechseln Sie bitte in ein höheres Paket.",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "Sie haben Ihr Limit von {n} Tabs erreicht. Für mehr Tabs wechseln Sie bitte in ein höheres Paket.",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "Sie haben Ihr Limit von {n} Einträgen pro Tab erreicht. Für mehr Einträge wechseln Sie bitte in ein höheres Paket.",
+  "Ekip kurmak için üst pakete geçin.": "Wechseln Sie in ein höheres Paket, um ein Team aufzubauen.",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "Das kostenlose Paket bietet eine eingeschränkte Nutzung. Pro und Pro Plus werden als Jahresabonnement angeboten, Premium als Monats- oder Jahresabonnement. Die Paketlimits entsprechen den in der App angezeigten Werten.",
 };
 
 export default dict;

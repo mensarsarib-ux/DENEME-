@@ -439,7 +439,7 @@ export default function AuthScreen({
         if (e instanceof CloudError && e.code === "team_limit") {
           haptic("warning");
           setPendingSession(session);
-          setError(t("Bu işletmenin ekibi dolu. Yetkilinin Premium'a geçmesi gerekiyor."));
+          setError(t("Bu işletmenin ekibi dolu. Yetkilinin paketini yükseltmesi gerekiyor."));
           return;
         }
         throw e;

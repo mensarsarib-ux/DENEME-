@@ -66,6 +66,8 @@ const PLANS: {
   },
 ];
 
+/** Paket sırası: yalnızca mevcut paket ve üstündekiler gösterilir */
+const RANK: Record<Plan, number> = { free: 0, pro: 1, proplus: 2, premium: 3 };
 
 /**
  * Ödeme (Apple abonelikleri) açılana kadar false. İlk sürümde yalnızca ücretsiz paket gösterilir;
@@ -249,11 +251,11 @@ export default function PlansPage({
         <div className="paywall-hero">
           <Hero />
           <h2 className="paywall-title">{t("İşletmeniz büyüdükçe Hesabım da büyüsün")}</h2>
-          <p className="paywall-lead">{t("Sınırsız işletme, sekme ve kayıt için Premium'a geçin.")}</p>
+          <p className="paywall-lead">{t("Daha fazla işletme, sekme ve kayıt için paketinizi yükseltin.")}</p>
         </div>
 
-        {/* Yalnızca mevcut paket ve Premium gösterilir; Pro ve Pro Plus aboneleri kendi paketlerini görmeye devam eder */}
-        {PLANS.filter((p) => (p.id === shownPlan || p.id === "premium") && (PURCHASES_OPEN || p.id === "free")).map((p) => {
+        {/* Mevcut paket ve üstündekiler gösterilir (Premium, Pro Plus, Pro); uygun fiyatlı paketler satışın yarısını getiriyordu */}
+        {PLANS.filter((p) => RANK[p.id] >= RANK[shownPlan] && (PURCHASES_OPEN || p.id === "free")).map((p) => {
           const current = p.id === shownPlan;
           // iOS'ta Premium iki seçenekle satılır (aylık ve yıllık); Android'de şimdilik tek yıllık ürün
           const twoOptions = p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;

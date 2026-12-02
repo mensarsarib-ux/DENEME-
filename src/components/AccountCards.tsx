@@ -16,7 +16,7 @@ import {
   attachVerifiedPhone,
 } from "../lib/cloud";
 import { confirmSmsCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
-import { CURRENT_PLAN, CURRENT_PRODUCT, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
+import { CURRENT_PLAN, CURRENT_PRODUCT, planName, type Plan } from "../lib/plan";
 import { haptic } from "../lib/haptics";
 import { locale, t } from "../lib/i18n";
 import PhoneField from "./PhoneField";
@@ -494,7 +494,7 @@ function SubscriptionCard({ session, onOpenPlans }: { session: Session; onOpenPl
       </p>
       <div className="card-actions">
         <button type="button" className="action-btn" onClick={onOpenPlans}>
-          {plan === "premium" ? t("Paketler") : switchLabel(t(PLAN_NAME.premium))}
+          {plan === "premium" ? t("Paketler") : t("Üst pakete geç")}
         </button>
         {plan !== "free" && (
           <a

@@ -915,6 +915,11 @@ const dict: Record<string, string> = {
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "이 국가의 번호로는 아직 코드를 보낼 수 없습니다.",
   "{plus} düğmesine dokunun.": "{plus} 버튼을 탭하세요.",
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab}이(가) 선택되었습니다. 키패드로 금액을 입력하세요. 설명은 이미 입력되어 있으니 원하면 바꾸세요.",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "사업장 한도({n}개)에 도달했습니다. 더 추가하려면 상위 요금제로 변경하세요.",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "탭 한도({n}개)에 도달했습니다. 더 추가하려면 상위 요금제로 변경하세요.",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "탭당 기록 한도({n}개)에 도달했습니다. 더 추가하려면 상위 요금제로 변경하세요.",
+  "Ekip kurmak için üst pakete geçin.": "팀을 만들려면 상위 요금제로 변경하세요.",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "무료 요금제는 제한된 사용을 제공합니다. Pro와 Pro Plus는 연간 구독으로, Premium은 월간 또는 연간 구독으로 제공됩니다. 요금제 한도는 앱에 표시된 값을 따릅니다.",
 };
 
 export default dict;

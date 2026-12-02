@@ -15,7 +15,7 @@ export default function TermsPage({ onBack }: { onBack: () => void }) {
           <h2 className="card-title">{t("Hesap ve sorumluluk")}</h2>
           <p>{t("Hesabınızın güvenliğinden ve girdiğiniz bilgilerin doğruluğundan siz sorumlusunuz. Hesabınızı başkalarıyla paylaşmamanızı öneririz. Ekibinize davet ettiğiniz kişilerin uygulamadaki işlemlerinden de sorumlu olduğunuzu kabul edersiniz.")}</p>
           <h2 className="card-title">{t("Ücretsiz ve ücretli paketler")}</h2>
-          <p>{t("Ücretsiz paket sınırlı kullanım sunar. Premium paketi aylık ya da yıllık abonelik olarak sunulur. Daha önce Pro veya Pro Plus aboneliği alanların aboneliği aynı koşullarla devam eder. Paket sınırları uygulamada gösterilen değerlerle belirlenir.")}</p>
+          <p>{t("Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.")}</p>
           <h2 className="card-title">{t("Abonelik ve ödeme")}</h2>
           <p>{onAndroid() ? t("Ücretli paketler Google Play hesabınız üzerinden tahsil edilir. Abonelik, dönem sonunda otomatik olarak yenilenir. Yenilemeyi Google Play → Profil → Ödemeler ve abonelikler → Abonelikler bölümünden istediğiniz zaman kapatabilirsiniz. Ödenmiş dönemin iadesi Google Play'in kurallarına tabidir.") : t("Ücretli paketler Apple Kimliğiniz üzerinden tahsil edilir. Abonelik, dönem sonunda otomatik olarak yenilenir. Yenilemeyi, dönem bitiminden en az 24 saat önce Ayarlar → Apple Hesabı → Abonelikler bölümünden kapatabilirsiniz. Ödenmiş dönemin iadesi Apple'ın kurallarına tabidir.")}</p>
           <h2 className="card-title">{t("Verileriniz")}</h2>

@@ -915,6 +915,11 @@ const dict: Record<string, string> = {
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "لا يمكن إرسال الرموز إلى أرقام هذا البلد حاليًا.",
   "{plus} düğmesine dokunun.": "اضغط على زر {plus}.",
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "تم اختيار {tab}. اكتب المبلغ بلوحة الأرقام. الوصف مكتوب مسبقًا، ويمكنك تغييره إن أردت.",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "لقد استخدمت الحد المسموح وهو {n} من الأعمال. يرجى الترقية إلى باقة أعلى لإضافة المزيد.",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "لقد استخدمت الحد المسموح وهو {n} من علامات التبويب. يرجى الترقية إلى باقة أعلى لإضافة المزيد.",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "لقد استخدمت الحد المسموح وهو {n} سجل لكل علامة تبويب. يرجى الترقية إلى باقة أعلى لإضافة المزيد.",
+  "Ekip kurmak için üst pakete geçin.": "قم بالترقية إلى باقة أعلى لإنشاء فريق.",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "توفر الباقة المجانية استخدامًا محدودًا. تُقدَّم باقتا Pro وPro Plus كاشتراك سنوي، وباقة Premium كاشتراك شهري أو سنوي. حدود الباقات هي القيم المعروضة في التطبيق.",
 };
 
 export default dict;

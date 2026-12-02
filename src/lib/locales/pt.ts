@@ -915,6 +915,11 @@ const dict: Record<string, string> = {
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "Ainda não é possível enviar códigos para números deste país.",
   "{plus} düğmesine dokunun.": "Toque no botão {plus}.",
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab} está selecionado. Digite o valor no teclado. A descrição já está preenchida; altere se quiser.",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "Você atingiu o limite de {n} empresas. Faça upgrade do plano para ter mais empresas.",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "Você atingiu o limite de {n} abas. Faça upgrade do plano para ter mais abas.",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "Você atingiu o limite de {n} registros por aba. Faça upgrade do plano para ter mais registros.",
+  "Ekip kurmak için üst pakete geçin.": "Faça upgrade do plano para montar uma equipe.",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "O plano gratuito oferece uso limitado. Pro e Pro Plus são oferecidos como assinatura anual, e Premium como assinatura mensal ou anual. Os limites dos planos são os valores mostrados no app.",
 };
 
 export default dict;

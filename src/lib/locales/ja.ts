@@ -915,6 +915,11 @@ const dict: Record<string, string> = {
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "この国の番号にはまだコードを送信できません。",
   "{plus} düğmesine dokunun.": "{plus}ボタンをタップしてください。",
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab}が選択されています。テンキーで金額を入力してください。説明はすでに入力されています。必要に応じて変更してください。",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "事業所の上限({n}件)に達しました。さらに追加するには上位プランに切り替えてください。",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "タブの上限({n}件)に達しました。さらに追加するには上位プランに切り替えてください。",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "1タブあたりの記録の上限({n}件)に達しました。さらに追加するには上位プランに切り替えてください。",
+  "Ekip kurmak için üst pakete geçin.": "チームを作るには上位プランに切り替えてください。",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "無料プランは利用が制限されています。ProとPro Plusは年額サブスクリプション、Premiumは月額または年額サブスクリプションで提供されます。各プランの上限はアプリに表示される値に従います。",
 };
 
 export default dict;

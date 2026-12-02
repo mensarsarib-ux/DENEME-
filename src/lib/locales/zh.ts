@@ -915,6 +915,11 @@ const dict: Record<string, string> = {
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "暂时无法向该国家/地区的号码发送验证码。",
   "{plus} düğmesine dokunun.": "点击{plus}按钮。",
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "已选择{tab}。请用数字键盘输入金额。说明已自动填写，可按需修改。",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "您已用完 {n} 个商家的额度。如需更多商家,请升级套餐。",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "您已用完 {n} 个标签页的额度。如需更多标签页,请升级套餐。",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "您已用完每个标签页 {n} 条记录的额度。如需更多记录,请升级套餐。",
+  "Ekip kurmak için üst pakete geçin.": "升级套餐即可组建团队。",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "免费套餐提供有限的使用。Pro 和 Pro Plus 为年度订阅,Premium 为月度或年度订阅。套餐限制以应用中显示的数值为准。",
 };
 
 export default dict;

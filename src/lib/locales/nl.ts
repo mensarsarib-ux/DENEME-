@@ -915,6 +915,11 @@ const dict: Record<string, string> = {
   "Şimdilik yalnızca Türkiye numaralarına kod gönderilebiliyor.": "Codes kunnen nog niet naar nummers in dit land worden verstuurd.",
   "{plus} düğmesine dokunun.": "Tik op de knop {plus}.",
   "{tab} seçili. Tutarı tuş takımıyla yazın. Açıklama hazır geldi, isterseniz değiştirin.": "{tab} is geselecteerd. Typ het bedrag met het toetsenblok. Er staat al een omschrijving; pas die aan als je wilt.",
+  "{n} işletme hakkınızı doldurdunuz. Daha fazla işletme için lütfen üst pakete geçin.": "U hebt uw limiet van {n} bedrijven bereikt. Stap over op een hoger pakket voor meer bedrijven.",
+  "{n} sekme hakkınızı doldurdunuz. Daha fazla sekme için lütfen üst pakete geçin.": "U hebt uw limiet van {n} tabbladen bereikt. Stap over op een hoger pakket voor meer tabbladen.",
+  "Sekme başına {n} kayıt hakkınızı doldurdunuz. Daha fazla kayıt için lütfen üst pakete geçin.": "U hebt uw limiet van {n} records per tabblad bereikt. Stap over op een hoger pakket voor meer records.",
+  "Ekip kurmak için üst pakete geçin.": "Stap over op een hoger pakket om een team op te bouwen.",
+  "Ücretsiz paket sınırlı kullanım sunar. Pro ve Pro Plus paketleri yıllık, Premium paketi aylık ya da yıllık abonelik olarak sunulur. Paket sınırları uygulamada gösterilen değerlerle belirlenir.": "Het gratis pakket biedt beperkt gebruik. Pro en Pro Plus worden aangeboden als jaarabonnement, Premium als maand- of jaarabonnement. De pakketlimieten zijn de waarden die in de app worden getoond.",
 };
 
 export default dict;
