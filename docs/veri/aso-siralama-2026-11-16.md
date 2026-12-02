@@ -32,3 +32,8 @@ hesabım muhasebe 1 · hesabım 8 · tedarikçi 14 · veresiye takip 15 · borç
 ## 22 Kasım 2026 (sürüm 1.3, 7 puan / 4,43)
 hesabım muhasebe 1 · hesabım 2 · muhasebe 8 · veresiye takip 15 · tedarikçi 15 · borç alacak 21 · veresiye 26 · ekstre 33 · bakkal 33 · kasa takibi 37 · tahsilat 46 · müşteri takip 46.
 İlk 50 dışı: veresiye defteri, esnaf defteri, esnaf, cari hesap, cari, cari takip, ön muhasebe, gelir gider, defter, borç takibi.
+
+## 2 Aralık 2026, ~14:30 (sürüm 1.8, 23 puan / 4,0, limit=100)
+hesabım muhasebe 1 · hesabım 2 · muhasebe 2 · tedarikçi 13 · alacak takibi 16 · kasa takibi 20 · veresiye 26 · veresiye takip 26 · borç alacak 27 · ekstre 33 · müşteri takip 37 · veresiye defteri 49 · esnaf defteri 57 · tahsilat 57 · borç takibi 93.
+İlk 100 dışı: bakkal, esnaf, cari hesap, cari, cari takip, ön muhasebe, gelir gider, defter, borç defteri.
+Kategori: Finans, Türkiye ücretsiz uygulamalar 85. sıra (İşletme listesinde ilk 200 dışı; uygulama Finans kategorisinde).
