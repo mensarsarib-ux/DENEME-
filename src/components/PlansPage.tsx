@@ -19,8 +19,7 @@ const PLANS: {
   {
     id: "premium",
     tagline: "Sınır istemeyenler için",
-    // App Store'daki Premium Yıllık (premium.yearly.a); yalnızca mağaza fiyatı gelmezse gösterilir
-    price: 1999.99,
+    price: 1299.99,
     tone: "prem",
     badge: "SINIRSIZ",
     lines: [
@@ -75,6 +74,12 @@ const RANK: Record<Plan, number> = { free: 0, pro: 1, proplus: 2, premium: 3 };
  * ürünler App Store Connect'te hazır olunca true yapılıp satın alma bağlanır.
  */
 const PURCHASES_OPEN = purchasesAvailable();
+
+/**
+ * Premium'un aylık ve yeni yıllık (1.999,99) seçenekleri. Kapalıyken 1.6'daki düzen geçerlidir: Pro, Pro Plus ve
+ * Premium yıllık (premium.yearly, 1.299,99). Aylık seçenek denenmek istenirse true yapılır.
+ */
+const PREMIUM_OPTIONS_ON = false;
 
 /** Android'de abonelik Google Play üzerinden yürür; metin ve yönetim bağlantısı ona göre gösterilir */
 const ON_ANDROID = Capacitor.getPlatform() === "android";
@@ -238,7 +243,7 @@ export default function PlansPage({
     yearlyAmount && monthlyAmount && monthlyAmount.currency === yearlyAmount.currency
       ? Math.round((1 - yearlyAmount.price / (monthlyAmount.price * 12)) * 100)
       : null;
-  const showMonthly = PURCHASES_OPEN && !ON_ANDROID && shownPlan !== "premium";
+  const showMonthly = PREMIUM_OPTIONS_ON && PURCHASES_OPEN && !ON_ANDROID && shownPlan !== "premium";
 
   return (
     <div className="cust-page">
@@ -259,16 +264,16 @@ export default function PlansPage({
         {PLANS.filter((p) => RANK[p.id] >= RANK[shownPlan] && (PURCHASES_OPEN || p.id === "free")).map((p) => {
           const current = p.id === shownPlan;
           // iOS'ta Premium iki seçenekle satılır (aylık ve yıllık); Android'de şimdilik tek yıllık ürün
-          const twoOptions = p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
-          // Mevcut Premium abonesi kendi ürününün fiyatını görür (eski yıllık 1.299,99 ya da aylık); diğerlerine yeni yıllık gösterilir
+          const twoOptions = PREMIUM_OPTIONS_ON && p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
+          // Mevcut abone kendi ürününün fiyatını görür (ör. aylık ya da yeni yıllık Premium); diğerlerine satıştaki ürün gösterilir
           const cardPriceId =
-            p.id === "premium" && !ON_ANDROID
-              ? current && CURRENT_PRODUCT
+            p.id === "free"
+              ? ""
+              : current && CURRENT_PRODUCT && !ON_ANDROID
                 ? CURRENT_PRODUCT
-                : PREMIUM_OPTIONS.yearly
-              : p.id === "free"
-                ? ""
-                : planProduct(p.id as Exclude<Plan, "free">);
+                : twoOptions
+                  ? PREMIUM_OPTIONS.yearly
+                  : planProduct(p.id as Exclude<Plan, "free">);
           const monthlyCard = /monthly/.test(cardPriceId);
           return (
             <Fragment key={p.id}>
