@@ -24,3 +24,4 @@ store/app-preview/sfx/
 # Derleme çıktıları (imzalı Android paketleri repoya konmaz)
 *.aab
 store/app-preview/kayit/
+graphify-out/
