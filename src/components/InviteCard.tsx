@@ -48,7 +48,7 @@ export default function InviteCard({ session }: { session: Session }) {
       haptic("warning");
       setError(
         e instanceof CloudError && e.code === "team_limit"
-          ? t("Bu işletmenin ekibi dolu. Yetkilinin paketini yükseltmesi gerekiyor.")
+          ? t("Bu işletmenin ekibi dolu. Yetkilinin Premium'a geçmesi gerekiyor.")
           : t("Bir sorun oluştu; biraz sonra tekrar deneyin."),
       );
       setBusy(false);

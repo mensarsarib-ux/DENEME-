@@ -501,8 +501,15 @@ export async function smsSession(
  * Numaraya WhatsApp'tan 6 haneli giriş kodu gönderir (onaylı "hesabim_giris_kodu" şablonu).
  * Sunucu sınırları: aynı numaraya dakikada 1, saatte en fazla 5 kod.
  */
-export async function sendWaCode(phone: string): Promise<Response> {
-  return call("/functions/v1/phone-verify", { method: "POST", body: JSON.stringify({ action: "wa-send", phone, lang: getLanguage() }) });
+/**
+ * WhatsApp ile giriş kodu ister. smsFallback: çağıran Google SMS yedeğini destekliyorsa true; o zaman sunucu WhatsApp
+ * sınırı dolmak üzereyken kod göndermeyip "use_sms" der (eski sürümler bu alanı göndermez, onlar için davranış aynıdır).
+ */
+export async function sendWaCode(phone: string, smsFallback = false): Promise<Response> {
+  return call("/functions/v1/phone-verify", {
+    method: "POST",
+    body: JSON.stringify({ action: "wa-send", phone, lang: getLanguage(), ...(smsFallback ? { sms: true } : {}) }),
+  });
 }
 
 /** Sunucudaki bir fonksiyonu (rpc) çağırır; oturum düştüyse "expired" */

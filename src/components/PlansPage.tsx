@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { CURRENT_PLAN, CURRENT_PRODUCT, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
+import { CURRENT_PLAN, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
 import { buyPlan, loadProducts, ownsOnDevice, PENDING_MESSAGE, PREMIUM_OPTIONS, planProduct, purchasesAvailable, refreshPlan, restorePlan } from "../lib/purchases";
 import { haptic } from "../lib/haptics";
 import { locale, t } from "../lib/i18n";
@@ -45,7 +45,7 @@ const PLANS: {
     tagline: "Küçük ekipler için",
     price: 499.99,
     tone: "pro",
-    badge: "EN UYGUN FİYAT",
+    badge: "EN ÇOK TERCİH EDİLEN",
     lines: [
       "Üç işletmeyi ayrı defterlerde yönetin.",
       "Müşteriler ve tedarikçiler dahil 8 sekmeye kadar liste oluşturun.",
@@ -66,20 +66,12 @@ const PLANS: {
   },
 ];
 
-/** Paket sırası: yalnızca mevcut paket ve üstündekiler gösterilir */
-const RANK: Record<Plan, number> = { free: 0, pro: 1, proplus: 2, premium: 3 };
 
 /**
  * Ödeme (Apple abonelikleri) açılana kadar false. İlk sürümde yalnızca ücretsiz paket gösterilir;
  * ürünler App Store Connect'te hazır olunca true yapılıp satın alma bağlanır.
  */
 const PURCHASES_OPEN = purchasesAvailable();
-
-/**
- * Premium'un aylık ve yeni yıllık (1.999,99) seçenekleri. Kapalıyken 1.6'daki düzen geçerlidir: Pro, Pro Plus ve
- * Premium yıllık (premium.yearly, 1.299,99). Aylık seçenek denenmek istenirse true yapılır.
- */
-const PREMIUM_OPTIONS_ON = false;
 
 /** Android'de abonelik Google Play üzerinden yürür; metin ve yönetim bağlantısı ona göre gösterilir */
 const ON_ANDROID = Capacitor.getPlatform() === "android";
@@ -243,7 +235,7 @@ export default function PlansPage({
     yearlyAmount && monthlyAmount && monthlyAmount.currency === yearlyAmount.currency
       ? Math.round((1 - yearlyAmount.price / (monthlyAmount.price * 12)) * 100)
       : null;
-  const showMonthly = PREMIUM_OPTIONS_ON && PURCHASES_OPEN && !ON_ANDROID && shownPlan !== "premium";
+  const showMonthly = PURCHASES_OPEN && !ON_ANDROID && shownPlan !== "premium";
 
   return (
     <div className="cust-page">
@@ -257,24 +249,15 @@ export default function PlansPage({
         <div className="paywall-hero">
           <Hero />
           <h2 className="paywall-title">{t("İşletmeniz büyüdükçe Hesabım da büyüsün")}</h2>
-          <p className="paywall-lead">{t("Daha fazla işletme, sekme ve kayıt için paketinizi yükseltin.")}</p>
+          <p className="paywall-lead">{t("Sınırsız işletme, sekme ve kayıt için Premium'a geçin.")}</p>
         </div>
 
-        {/* Mevcut paket ve üstündekiler gösterilir (Premium, Pro Plus, Pro); uygun fiyatlı paketler satışın yarısını getiriyordu */}
-        {PLANS.filter((p) => RANK[p.id] >= RANK[shownPlan] && (PURCHASES_OPEN || p.id === "free")).map((p) => {
+        {/* Yalnızca mevcut paket ve Premium gösterilir; Pro ve Pro Plus aboneleri kendi paketlerini görmeye devam eder */}
+        {PLANS.filter((p) => (p.id === shownPlan || p.id === "premium") && (PURCHASES_OPEN || p.id === "free")).map((p) => {
           const current = p.id === shownPlan;
           // iOS'ta Premium iki seçenekle satılır (aylık ve yıllık); Android'de şimdilik tek yıllık ürün
-          const twoOptions = PREMIUM_OPTIONS_ON && p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
-          // Mevcut abone kendi ürününün fiyatını görür (ör. aylık ya da yeni yıllık Premium); diğerlerine satıştaki ürün gösterilir
-          const cardPriceId =
-            p.id === "free"
-              ? ""
-              : current && CURRENT_PRODUCT && !ON_ANDROID
-                ? CURRENT_PRODUCT
-                : twoOptions
-                  ? PREMIUM_OPTIONS.yearly
-                  : planProduct(p.id as Exclude<Plan, "free">);
-          const monthlyCard = /monthly/.test(cardPriceId);
+          const twoOptions = p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
+          const cardPriceId = p.id === "premium" && !ON_ANDROID ? PREMIUM_OPTIONS.yearly : p.id === "free" ? "" : planProduct(p.id as Exclude<Plan, "free">);
           return (
             <Fragment key={p.id}>
             <section className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""} ${twoOptions ? "is-yearly" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
@@ -304,7 +287,7 @@ export default function PlansPage({
                 <p className="paywall-price">
                   {/* Fiyat App Store'dan geldiyse o gösterilir (ülkeye göre para birimi doğru olur) */}
                   {(cardPriceId && storePrices[cardPriceId]) || price(p.price)}
-                  <small>{p.price === 0 ? t("sonsuza kadar") : monthlyCard ? t("aylık") : t("yıllık")}</small>
+                  <small>{p.price === 0 ? t("sonsuza kadar") : t("yıllık")}</small>
                 </p>
               </div>
               {twoOptions && perMonth && <p className="paywall-permonth">{t("Ayda yalnızca {p}", { p: perMonth })}</p>}

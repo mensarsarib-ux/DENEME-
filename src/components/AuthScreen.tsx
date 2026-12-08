@@ -25,7 +25,7 @@ import {
 import { haptic } from "../lib/haptics";
 import { getLanguage, t } from "../lib/i18n";
 import { legalBase } from "../lib/platform";
-import { confirmSmsCode, hasPendingCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
+import { codeChannel, confirmSmsCode, hasPendingCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
 import { Svg } from "./Icon";
 import PhoneField from "./PhoneField";
 import { DEVICE_LIMIT_NOTICE_KEY } from "../lib/cloud";
@@ -297,7 +297,11 @@ export default function AuthScreen({
     setCode("");
     setResendIn(await resendWait(to));
     if (screen !== codeScreen) go(codeScreen);
-    setInfo(t("{p} numarasına WhatsApp ile 6 haneli bir kod gönderdik.", { p: to }));
+    setInfo(
+      codeChannel() === "firebase"
+        ? t("{p} numarasına SMS ile 6 haneli bir kod gönderdik.", { p: to })
+        : t("{p} numarasına WhatsApp ile 6 haneli bir kod gönderdik.", { p: to }),
+    );
   }
 
   /** Oturum cihaza yazılır ve uygulama açılır */
@@ -406,7 +410,8 @@ export default function AuthScreen({
       setCode("");
       setResendIn(await resendWait(to));
       go(codeScreen);
-      setInfo(t("{p} numarasına az önce kod gönderdik. WhatsApp'taki 6 haneli kodu girin.", { p: to }));
+      // hasPendingCode yalnızca yedek SMS kodu için true döner
+      setInfo(t("{p} numarasına az önce kod gönderdik. SMS'teki 6 haneli kodu girin.", { p: to }));
       return;
     }
     if (codeScreen === "forgot-sms") setResetPhoneToken(null);
@@ -439,7 +444,7 @@ export default function AuthScreen({
         if (e instanceof CloudError && e.code === "team_limit") {
           haptic("warning");
           setPendingSession(session);
-          setError(t("Bu işletmenin ekibi dolu. Yetkilinin paketini yükseltmesi gerekiyor."));
+          setError(t("Bu işletmenin ekibi dolu. Yetkilinin Premium'a geçmesi gerekiyor."));
           return;
         }
         throw e;

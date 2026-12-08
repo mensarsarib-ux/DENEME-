@@ -15,8 +15,8 @@ import {
   type Session,
   attachVerifiedPhone,
 } from "../lib/cloud";
-import { confirmSmsCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
-import { CURRENT_PLAN, CURRENT_PRODUCT, planName, type Plan } from "../lib/plan";
+import { codeChannel, confirmSmsCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
+import { CURRENT_PLAN, CURRENT_PRODUCT, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
 import { haptic } from "../lib/haptics";
 import { locale, t } from "../lib/i18n";
 import PhoneField from "./PhoneField";
@@ -408,7 +408,9 @@ function LoginCard({
             <div className="field">
               <label htmlFor="login-code">
                 {adding === "phone"
-                  ? t("{p} numarasına WhatsApp ile 6 haneli bir kod gönderdik.", { p: sentTo })
+                  ? codeChannel() === "firebase"
+                    ? t("{p} numarasına SMS ile 6 haneli bir kod gönderdik.", { p: sentTo })
+                    : t("{p} numarasına WhatsApp ile 6 haneli bir kod gönderdik.", { p: sentTo })
                   : t("{m} adresine 6 haneli bir doğrulama kodu gönderdik.", { m: sentTo })}
               </label>
               <input
@@ -494,7 +496,7 @@ function SubscriptionCard({ session, onOpenPlans }: { session: Session; onOpenPl
       </p>
       <div className="card-actions">
         <button type="button" className="action-btn" onClick={onOpenPlans}>
-          {plan === "premium" ? t("Paketler") : t("Üst pakete geç")}
+          {plan === "premium" ? t("Paketler") : switchLabel(t(PLAN_NAME.premium))}
         </button>
         {plan !== "free" && (
           <a

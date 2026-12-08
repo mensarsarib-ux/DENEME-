@@ -52,6 +52,12 @@ const WA_NUMBER_ID = "1481441048382966";
 const WA_WINDOW_MS = 10 * 60 * 1000;
 /** Tüm numaralar toplamı: günde en fazla bu kadar WhatsApp kodu (kötüye kullanımda maliyeti sınırlar; normal kullanım birkaç yüz) */
 const WA_DAILY_LIMIT = 400;
+/**
+ * Meta'nın günlük sınırı: son 24 saatte en fazla 250 farklı numaraya mesaj. Google SMS yedeğini destekleyen sürümler
+ * (istekte sms: true) için 24 saatte kod gönderilen farklı numara bu sayıya ulaşınca WhatsApp denenmez, "use_sms" döner;
+ * uygulama aynı ekranda kodu Google SMS ile gönderir. Eski sürümlerde davranış aynı kalır.
+ */
+const WA_SMS_SWITCH = 240;
 
 async function waCodeFor(phone: string, win: number): Promise<string> {
   const enc = new TextEncoder();
@@ -97,7 +103,7 @@ function waLangs(lang?: string): string[] {
 }
 
 /** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya dakikada 1, saatte en fazla 5 kod */
-async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: Request, lang?: string): Promise<Response> {
+async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: Request, lang?: string, smsOk = false): Promise<Response> {
   const phone = raw.replace(/[^\d+]/g, "");
   if (!/^\+\d{8,15}$/.test(phone)) return json({ error: "invalid_phone" }, 400);
   // İnceleme numarasına mesaj gönderilmez (kod sabittir)
@@ -110,7 +116,7 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
     .eq("phone", "wa:global")
     .gte("at", dayAgo);
   if (dailyError) return json({ error: "server" }, 500);
-  if ((dailyCount ?? 0) >= WA_DAILY_LIMIT) return json({ error: "daily" }, 429);
+  if ((dailyCount ?? 0) >= WA_DAILY_LIMIT) return json({ error: smsOk ? "use_sms" : "daily" }, 429);
   // phone-login ile aynı tablo: WhatsApp kayıtları "wa:" önekiyle ve IP'siz tutulur, böylece şifreli girişin sayaçlarını etkilemez
   const key = `wa:${phone}`;
   const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -126,6 +132,22 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
   if (list.length) {
     const wait = 60 * 1000 - (Date.now() - new Date(list[0].at as string).getTime());
     if (wait > 0) return json({ error: "wait", seconds: Math.ceil(wait / 1000) }, 429);
+  }
+  if (smsOk) {
+    // Son 24 saatte WhatsApp kodu gönderilen farklı numaralar (bu numaraya zaten gittiyse sınırı artırmaz)
+    const { data: recent, error: recentError } = await admin
+      .from("phone_login_attempts")
+      .select("phone")
+      .like("phone", "wa:+%")
+      .gte("at", dayAgo)
+      .limit(5000);
+    if (!recentError) {
+      const unique = new Set((recent ?? []).map((r) => r.phone as string));
+      if (!unique.has(key) && unique.size >= WA_SMS_SWITCH) {
+        console.log(`wa-send sms'e yonlendirildi (${unique.size} farkli numara)`);
+        return json({ error: "use_sms" }, 429);
+      }
+    }
   }
   await admin.from("phone_login_attempts").insert({
     phone: key,
@@ -163,6 +185,7 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
     console.log(`wa-send hata ${r.status} ${c} ${code_}`);
     if (![132000, 132001, 132015, 132016].includes(c)) break;
   }
+  // Yedeği destekleyen sürüm aynı ekranda Google SMS'e geçer ("wa_failed" ile)
   return json({ error: "wa_failed", status }, 502);
 }
 
@@ -178,6 +201,8 @@ Deno.serve(async (req) => {
     lang?: string;
     phone?: string;
     code?: string;
+    /** Uygulama Google SMS yedeğini destekliyor (1.10 ve sonrası) */
+    sms?: boolean;
   };
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
@@ -205,7 +230,7 @@ Deno.serve(async (req) => {
   }
 
   // WhatsApp ile kod gönderme: onaylı "hesabim_giris_kodu" şablonuyla 6 haneli kod gider (kimlik belirteci gerekmez)
-  if (input.action === "wa-send") return waSend(admin, String(input.phone ?? ""), req, input.lang);
+  if (input.action === "wa-send") return waSend(admin, String(input.phone ?? ""), req, input.lang, input.sms === true);
 
   // Kimlik kanıtı: WhatsApp kodu ("wa:+90…:123456") ya da Firebase SMS belirteci (eski sürümler için)
   const idToken = String(input.idToken ?? "");
