@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "مجموعة",
   "çuval": "كيس",
   "bidon": "جالون",
+  // Stok
+  "Ana para birimi": "العملة الرئيسية",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "لا يمكن تغيير العملة لأن هذا الحساب يحتوي على عمليات.",
+  "Sabit kur": "سعر صرف ثابت",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "تُحسب الإجماليات والصندوق والتقارير بـ{main} وفق هذا السعر. يمكنك تغييره لاحقًا من الإعدادات › العملة.",
+  "Döviz kurları": "أسعار الصرف",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "إذا اخترت عملة مختلفة لعميل أو مورد أو منتج، يظهر سعرها هنا.",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "لم يُحدد سعر؛ يُحتسب 1:1 في الإجماليات",
+  "{code} kuru": "سعر {code}",
+  "Kur ekle": "إضافة سعر",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "الأسعار ثابتة ولا تُحدَّث من الإنترنت. عند تغييرها تُحسب الإجماليات والتقارير بالسعر الجديد؛ ولا تتغير مبالغ الحسابات نفسها.",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "هذه هي العملة الرئيسية: تُعرض بها الإجماليات والصندوق والتقارير. تغييرها يغيّر الرمز فقط؛ ولا تُحوَّل المبالغ الحالية.",
 };
 
 export default dict;

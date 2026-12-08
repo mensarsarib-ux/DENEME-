@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "세트",
   "çuval": "포대",
   "bidon": "통",
+  // Stok
+  "Ana para birimi": "기본 통화",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "거래가 있어 통화를 변경할 수 없습니다.",
+  "Sabit kur": "고정 환율",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "합계, 현금, 보고서는 이 환율로 {main}에 맞춰 계산됩니다. 나중에 설정 › 통화에서 바꿀 수 있습니다.",
+  "Döviz kurları": "환율",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "고객, 공급처, 상품에 다른 통화를 선택하면 환율이 여기에 표시됩니다.",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "환율 미입력: 합계에서 1:1로 계산",
+  "{code} kuru": "{code} 환율",
+  "Kur ekle": "환율 추가",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "환율은 고정이며 인터넷에서 갱신되지 않습니다. 변경하면 모든 합계와 보고서가 새 환율로 계산되며, 계정 자체의 금액은 바뀌지 않습니다.",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "기본 통화입니다. 합계, 현금, 보고서가 이 통화로 표시됩니다. 변경하면 기호만 바뀌고 기존 금액은 환산되지 않습니다.",
 };
 
 export default dict;

@@ -22,9 +22,9 @@ function numberFormat(digits: [number, number]): Intl.NumberFormat {
   return f;
 }
 
-function withSymbol(value: number, digits: [number, number]): string {
+function withSymbol(value: number, digits: [number, number], code?: string): string {
   const num = numberFormat(digits).format(value);
-  const symbol = currencyOf(currency).symbol;
+  const symbol = currencyOf(code || currency).symbol;
   const rtl = LANGUAGES.find((l) => l.code === getLanguage())?.rtl;
   return rtl ? `\u200F${symbol}\u00A0${num}` : `${num}\u00A0${symbol}`;
 }
@@ -43,10 +43,11 @@ export const currencyCode = () => currency;
 
 export const currencySymbol = () => currencyOf(currency).symbol;
 
-export const money = { format: (value: number) => withSymbol(value, [2, 2]) };
+/** `code` verilirse o para biriminin simgesiyle yazılır (döviz cinsinden cari hesaplar); yoksa ana para birimi */
+export const money = { format: (value: number, code?: string) => withSymbol(value, [2, 2], code) };
 
 /** Grafik sütunları gibi dar alanlar için kuruşsuz biçim */
-export const moneyRound = { format: (value: number) => withSymbol(value, [0, 0]) };
+export const moneyRound = { format: (value: number, code?: string) => withSymbol(value, [0, 0], code) };
 
 /** Örn. "30 EYLÜL, 14:32" */
 export function formatDateTime(iso: string): string {

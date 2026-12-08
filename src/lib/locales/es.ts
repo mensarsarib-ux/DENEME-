@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "set",
   "çuval": "saco",
   "bidon": "bidón",
+  // Stok
+  "Ana para birimi": "Moneda principal",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "No se puede cambiar la moneda porque esta cuenta tiene movimientos.",
+  "Sabit kur": "Tipo de cambio fijo",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Totales, caja e informes se calculan en {main} con este tipo. Puede cambiarlo luego en Ajustes › Moneda.",
+  "Döviz kurları": "Tipos de cambio",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Si elige otra moneda para un cliente, proveedor o producto, su tipo aparece aquí.",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "Sin tipo; cuenta 1:1 en los totales",
+  "{code} kuru": "Tipo {code}",
+  "Kur ekle": "Añadir tipo",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Los tipos son fijos y no se actualizan desde internet. Al cambiarlos, totales e informes usan el nuevo tipo; los importes de las cuentas no cambian.",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "Es la moneda principal: totales, caja e informes se muestran en ella. Al cambiarla solo cambia el símbolo; los importes no se convierten.",
 };
 
 export default dict;

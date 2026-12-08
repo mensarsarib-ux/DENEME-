@@ -265,7 +265,7 @@ export default function ProductPage({
             <strong>{product.name}</strong>
             <small className={critical ? "is-critical" : ""}>
               {t("Stokta {q} {u}", { q: formatQty(stock), u: unit })}
-              {product.sellPrice ? ` · ${t("Satış")} ${money.format(product.sellPrice)}` : ""}
+              {product.sellPrice ? ` · ${t("Satış")} ${money.format(product.sellPrice, product.currency)}` : ""}
             </small>
           </div>
         </div>
@@ -321,7 +321,7 @@ export default function ProductPage({
                   </div>
                   {(m.description || m.price) && (
                     <p>
-                      {m.price ? `${formatQty(m.qty)} × ${money.format(m.price)} = ${money.format(m.qty * m.price)}` : ""}
+                      {m.price ? `${formatQty(m.qty)} × ${money.format(m.price, product.currency)} = ${money.format(m.qty * m.price, product.currency)}` : ""}
                       {m.price && m.description ? " · " : ""}
                       {m.description}
                     </p>
@@ -438,7 +438,7 @@ export default function ProductPage({
                         : t("Tedarikçi seç ›")}
                 </button>
               )}
-              {withPrice && <strong>{money.format(total)}</strong>}
+              {withPrice && <strong>{money.format(total, product.currency)}</strong>}
             </div>
             <button
               className="save-btn"

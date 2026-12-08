@@ -5140,3 +5140,18 @@ a.action-btn:visited {
   min-width: calc((100% - 16px) / 5);
   padding-inline: 6px;
 }
+
+/* Döviz: hesap/ürün para birimi ve sabit kurlar */
+.currency-current.is-field:disabled { cursor: default; opacity: 0.75; }
+.rate-row { display: flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--muted); }
+.rate-row input { flex: 1; min-width: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.tx-total strong { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.fx-approx { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
+.rate-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rate-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-head); }
+.rate-item .setting-text { flex: 1; min-width: 0; }
+.rate-item.is-missing small { color: var(--red, #e5484d); }
+.rate-input { display: flex; align-items: center; gap: 6px; color: var(--muted); flex: none; }
+.rate-input input { width: 92px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: end; font-variant-numeric: tabular-nums; outline: none; }
+.rate-input input:focus { border-color: var(--blue); }
+.rate-input input[aria-invalid="true"], .rate-row input[aria-invalid="true"] { border-color: var(--red, #e5484d); }

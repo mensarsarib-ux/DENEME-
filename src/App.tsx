@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Dashboard from "./components/Dashboard";
 import CustomerPage from "./components/CustomerPage";
 import KasaPage from "./components/KasaPage";
@@ -66,6 +66,7 @@ import { setHapticsEnabled } from "./lib/haptics";
 import type { MenuPage } from "./lib/menu";
 import { useSwipeBack } from "./lib/useSwipeBack";
 import { setCurrency } from "./lib/format";
+import { convert, round2, setRates, toMain } from "./lib/fx";
 import { getLanguage, locale, setLanguage, t, type Language } from "./lib/i18n";
 import { setDarkHeader } from "./lib/theme";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
@@ -170,6 +171,24 @@ export default function App() {
   const settings = { ...DEFAULT_SETTINGS, ...storedSettings };
   // Alt bileşenler çizilmeden önce para birimi biçimi güncellenir
   setCurrency(settings.currency);
+  setRates(settings.rates);
+  /** Döviz kurunu ayarlara yazar (1 birim = kaç ana para birimi) */
+  const saveRate = (code: string, value: number) =>
+    setSettings({ ...settings, rates: { ...(settings.rates ?? {}), [code]: value } });
+  /**
+   * Döviz cinsinden hesapların işlemleri ana para birimine sabit kurla çevrilmiş hâli.
+   * Toplamlar, kasa, raporlar ve grafikler bunu kullanır; hesap sayfası kendi para biriminde kalır.
+   */
+  const ratesKey = JSON.stringify(settings.rates ?? {});
+  const mainTx = useMemo(() => {
+    const cur = new Map(parties.filter((p) => p.currency && p.currency !== settings.currency).map((p) => [p.id, p.currency!]));
+    if (cur.size === 0) return transactions;
+    return transactions.map((tx) => {
+      const code = cur.get(tx.customerId);
+      return code ? { ...tx, amount: round2(toMain(tx.amount, code)) } : tx;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transactions, parties, settings.currency, ratesKey]);
   // Yazı boyutu kök yazı boyutunu değiştirir; tüm metinler rem ile ölçeklenir
   document.documentElement.style.fontSize = { small: "16px", medium: "18px", large: "20px" }[settings.textSize] ?? "16px";
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -764,7 +783,7 @@ export default function App() {
         id: g.id,
         name: g.name,
         count: members.length,
-        total: members.reduce((sum, m) => sum + balanceOf(transactions, m.id), 0),
+        total: members.reduce((sum, m) => sum + balanceOf(mainTx, m.id), 0),
       };
     }),
     ...stockTabs.map((g) => {
@@ -773,7 +792,7 @@ export default function App() {
         id: g.id,
         name: g.name,
         count: items.length,
-        total: items.reduce((sum, p) => sum + stockValue(p, stockMoves), 0),
+        total: items.reduce((sum, p) => sum + toMain(stockValue(p, stockMoves), p.currency), 0),
         stock: true,
       };
     }),
@@ -818,8 +837,9 @@ export default function App() {
       customerId: move.partyId,
       type: move.kind,
       date: move.date,
-      description: moveTxDescription(product, move.qty, money.format(move.price), move.description),
-      amount: Math.round(move.qty * move.price * 100) / 100,
+      description: moveTxDescription(product, move.qty, money.format(move.price, product.currency), move.description),
+      // Ürün ile cari hesabın para birimi farklıysa tutar sabit kurla hesabın birimine çevrilir
+      amount: round2(convert(move.qty * move.price, product.currency, parties.find((p) => p.id === move.partyId)?.currency)),
       stockMoveId: move.id,
     };
   }
@@ -1033,8 +1053,10 @@ export default function App() {
           .filter((p) => p.id !== editing?.id)
           .map((p) => p.name)}
         initial={editing}
+        locked={!!editing && stockMoves.some((m) => m.productId === editing.id && m.price)}
         onBack={() => go(back)}
-        onSave={(product, opening) => {
+        onSave={(product, opening, rate) => {
+          if (product.currency && rate) saveRate(product.currency, rate);
           if (editing) {
             setProducts((prev) => prev.map((p) => (p.id === product.id ? product : p)));
             go(back);
@@ -1106,7 +1128,8 @@ export default function App() {
         groupName={t(group?.name ?? "")}
         existingNames={membersOf(kind).map((p) => p.name)}
         onBack={() => setView({ name: "home" })}
-        onSave={(party) => {
+        onSave={(party, rate) => {
+          if (party.currency && rate) saveRate(party.currency, rate);
           setParties((prev) => [...prev, party]);
           setAddedId(party.id);
           setActiveTab(kind);
@@ -1128,8 +1151,10 @@ export default function App() {
             .filter((p) => p.id !== party.id)
             .map((p) => p.name)}
           initial={party}
+          locked={transactions.some((tx) => tx.customerId === party.id)}
           onBack={() => go(back)}
-          onSave={(updated) => {
+          onSave={(updated, rate) => {
+            if (updated.currency && rate) saveRate(updated.currency, rate);
             setParties((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
             go(back);
           }}
@@ -1144,7 +1169,7 @@ export default function App() {
         accounts={accounts}
         initialAccount={view.account}
         parties={parties}
-        transactions={transactions}
+        transactions={mainTx}
         onBack={() => go(view.back ?? { name: "home" })}
       />
     );
@@ -1161,7 +1186,7 @@ export default function App() {
         return (
           <AccountsPage
             accounts={accounts}
-            transactions={transactions}
+            transactions={mainTx}
             onUpdateOpening={(id, opening) =>
               setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, opening } : a)))
             }
@@ -1173,7 +1198,7 @@ export default function App() {
         return (
           <ReportsPage
             parties={parties}
-            transactions={transactions}
+            transactions={mainTx}
             accounts={accounts}
             businessName={profile.name}
             onOpenParty={openParty}
@@ -1227,6 +1252,7 @@ export default function App() {
         return (
           <SettingsPage
             settings={settings}
+            usedCurrencies={[...new Set([...parties, ...products].map((x) => x.currency).filter((c): c is string => !!c))]}
             language={language}
             onLanguage={changeLanguage}
             backupText={backupText}
@@ -1402,7 +1428,8 @@ export default function App() {
       members={membersOf(currentTab)}
       activeTab={currentTab}
       tabs={tabs}
-      transactions={transactions}
+      transactions={mainTx}
+      ownTransactions={transactions}
       highlightId={addedId}
       onSelectParty={(id) => go({ name: "party", id })}
       onArchive={(id) => setArchived(id, true)}

@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "наб.",
   "çuval": "міш.",
   "bidon": "каністра",
+  // Stok
+  "Ana para birimi": "Основна валюта",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "Валюту не можна змінити: за рахунком є операції.",
+  "Sabit kur": "Фіксований курс",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Підсумки, каса та звіти рахуються в {main} за цим курсом. Змінити його можна в Налаштування › Валюта.",
+  "Döviz kurları": "Курси валют",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Якщо вибрати іншу валюту для клієнта, постачальника чи товару, її курс з’явиться тут.",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "Курс не задано; у підсумках рахується 1:1",
+  "{code} kuru": "Курс {code}",
+  "Kur ekle": "Додати курс",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Курси фіксовані й не оновлюються з інтернету. Після зміни підсумки та звіти рахуються за новим курсом; суми на рахунках не змінюються.",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "Це основна валюта: підсумки, каса та звіти показуються в ній. У разі зміни змінюється лише символ; суми не перераховуються.",
 };
 
 export default dict;

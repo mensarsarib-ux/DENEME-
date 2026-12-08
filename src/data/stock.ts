@@ -58,6 +58,8 @@ export interface Product {
   /** Varsayılan alış ve satış birim fiyatı (girişte önerilir) */
   buyPrice?: number;
   sellPrice?: number;
+  /** Fiyatların para birimi; boşsa ana para birimi (stok değeri toplamda ana birime çevrilir) */
+  currency?: string;
   /** Bu miktarın altına düşünce listede uyarı */
   critical?: number;
   note?: string;

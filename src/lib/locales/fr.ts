@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "lot",
   "çuval": "sac",
   "bidon": "bidon",
+  // Stok
+  "Ana para birimi": "Devise principale",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "La devise ne peut pas être modifiée car ce compte a des opérations.",
+  "Sabit kur": "Taux fixe",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Totaux, caisse et rapports sont calculés en {main} à ce taux. Vous pourrez le modifier dans Réglages › Devise.",
+  "Döviz kurları": "Taux de change",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Si vous choisissez une autre devise pour un client, un fournisseur ou un produit, son taux apparaît ici.",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "Aucun taux ; compté 1:1 dans les totaux",
+  "{code} kuru": "Taux {code}",
+  "Kur ekle": "Ajouter un taux",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Les taux sont fixes et ne sont pas mis à jour en ligne. Après modification, totaux et rapports utilisent le nouveau taux ; les montants des comptes ne changent pas.",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "C’est la devise principale : totaux, caisse et rapports s’affichent dans celle-ci. La changer ne modifie que le symbole ; les montants ne sont pas convertis.",
 };
 
 export default dict;

@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "set",
   "çuval": "zak",
   "bidon": "jerrycan",
+  // Stok
+  "Ana para birimi": "Hoofdvaluta",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "De valuta kan niet worden gewijzigd omdat deze rekening boekingen heeft.",
+  "Sabit kur": "Vaste koers",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Totalen, kas en rapporten worden met deze koers in {main} berekend. U kunt hem later wijzigen via Instellingen › Valuta.",
+  "Döviz kurları": "Wisselkoersen",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Kiest u een andere valuta voor een klant, leverancier of product, dan verschijnt de koers hier.",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "Geen koers; telt 1:1 in totalen",
+  "{code} kuru": "{code}-koers",
+  "Kur ekle": "Koers toevoegen",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Koersen zijn vast en worden niet online bijgewerkt. Na een wijziging gebruiken totalen en rapporten de nieuwe koers; de bedragen op de rekeningen veranderen niet.",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "Dit is de hoofdvaluta: totalen, kas en rapporten worden erin getoond. Wijzigen verandert alleen het symbool; bedragen worden niet omgerekend.",
 };
 
 export default dict;

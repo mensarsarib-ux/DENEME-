@@ -17,6 +17,7 @@ import {
   type Transaction,
 } from "../data/mock";
 import { formatDateTime, money } from "../lib/format";
+import { isForeign, toMain } from "../lib/fx";
 import { ACCENT } from "../lib/accents";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
@@ -425,7 +426,7 @@ export default function CustomerPage({
                 </div>
                 <span className={`tx-amount ${row.type === "TAHSİLAT" ? "is-in" : outflow ? "is-debt" : ""}`}>
                   {outflow ? "-" : ""}
-                  {money.format(row.amount)}
+                  {money.format(row.amount, customer.currency)}
                 </span>
               </button>
             </li>
@@ -437,7 +438,12 @@ export default function CustomerPage({
 
       <div className="tx-total">
         <span>{t("TOPLAM")}</span>
-        <strong>{money.format(balanceOf(transactions, customer.id))}</strong>
+        <strong>
+          {money.format(balanceOf(transactions, customer.id), customer.currency)}
+          {isForeign(customer.currency) && (
+            <small className="fx-approx">≈ {money.format(toMain(balanceOf(transactions, customer.id), customer.currency))}</small>
+          )}
+        </strong>
       </div>
 
       {/* Alt bölüm: işlem girişi ve tuş takımı */}
@@ -712,7 +718,7 @@ export default function CustomerPage({
                 className={`tx-amount ${selected.type === "TAHSİLAT" ? "is-in" : signOf(selected.type) < 0 ? "is-debt" : ""}`}
               >
                 {signOf(selected.type) < 0 ? "-" : ""}
-                {money.format(selected.amount)}
+                {money.format(selected.amount, customer.currency)}
               </span>
             </div>
             {selected.stockMoveId && (
@@ -811,8 +817,8 @@ export default function CustomerPage({
             </h2>
             <p className="sheet-note">
               {asking.type === "TAHSİLAT"
-                ? t("{amount} nakit mi alındı, bankaya mı geldi?", { amount: money.format(asking.amount) })
-                : t("{amount} nakit mi ödendi, bankadan mı çıktı?", { amount: money.format(asking.amount) })}
+                ? t("{amount} nakit mi alındı, bankaya mı geldi?", { amount: money.format(asking.amount, customer.currency) })
+                : t("{amount} nakit mi ödendi, bankadan mı çıktı?", { amount: money.format(asking.amount, customer.currency) })}
             </p>
             <div className="period-options">
               {accounts.map((a) => (

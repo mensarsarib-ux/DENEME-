@@ -67,6 +67,9 @@ interface Row {
   id: string;
   name: string;
   balance: number;
+  /** Döviz hesabında satırdaki tutarın para birimi; sıralama ana para birimine çevrilmiş bakiyeyle yapılır */
+  currency?: string;
+  own?: number;
   /** Aramada eşleşen kısım; arama yoksa null */
   range: MatchRange | null;
   /** Ürün satırı: bakiye yerine eldeki miktar */
@@ -81,6 +84,7 @@ export default function Dashboard({
   activeTab,
   tabs,
   transactions,
+  ownTransactions,
   highlightId,
   onSelectParty,
   onArchive,
@@ -124,6 +128,8 @@ export default function Dashboard({
   /** Müşteriler, Tedarikçiler ve kullanıcının sekmeleri */
   tabs: TabInfo[];
   transactions: Transaction[];
+  /** Hesapların kendi para birimindeki işlemleri (satırdaki bakiye bu birimde yazılır) */
+  ownTransactions: Transaction[];
   /** Az önce eklenen kayıt: listede kaydırılıp vurgulanır */
   highlightId?: string | null;
   onSelectParty: (id: string) => void;
@@ -220,6 +226,8 @@ export default function Dashboard({
         id: c.id,
         name: c.name,
         balance: balanceOf(transactions, c.id),
+        currency: c.currency,
+        own: c.currency ? balanceOf(ownTransactions, c.id) : undefined,
         range: null,
       })))
     .sort((a, b) => {
@@ -238,7 +246,7 @@ export default function Dashboard({
     ? [
         ...parties
           .filter((c) => !c.archived)
-          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), range: findMatch(c.name, query) })),
+          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), currency: c.currency, own: c.currency ? balanceOf(ownTransactions, c.id) : undefined, range: findMatch(c.name, query) })),
         ...products.map((p) => productRow(p, findMatch(p.name, query))),
       ]
         .filter((r) => r.range !== null)
@@ -490,7 +498,7 @@ export default function Dashboard({
                     </span>
                   ) : (
                     <span className={`row-amount ${r.balance < 0 ? "is-debt" : ""}`}>
-                      {money.format(r.balance)}
+                      {r.own !== undefined ? money.format(r.own, r.currency) : money.format(r.balance)}
                     </span>
                   )}
                 </PartyRow>

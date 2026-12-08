@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "सेट",
   "çuval": "बोरी",
   "bidon": "कनस्तर",
+  // Stok
+  "Ana para birimi": "मुख्य मुद्रा",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "इस खाते में लेनदेन होने के कारण मुद्रा नहीं बदली जा सकती।",
+  "Sabit kur": "निश्चित दर",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "कुल, नकद और रिपोर्ट इस दर पर {main} में गिने जाते हैं। इसे बाद में सेटिंग्स › मुद्रा में बदल सकते हैं।",
+  "Döviz kurları": "विनिमय दरें",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "ग्राहक, आपूर्तिकर्ता या उत्पाद के लिए अलग मुद्रा चुनने पर उसकी दर यहां दिखेगी।",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "दर नहीं दी गई; कुल में 1:1 गिना जाएगा",
+  "{code} kuru": "{code} दर",
+  "Kur ekle": "दर जोड़ें",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "दरें निश्चित हैं, इंटरनेट से अपडेट नहीं होतीं। बदलने पर सभी कुल और रिपोर्ट नई दर से गिने जाते हैं; खातों की अपनी राशियां नहीं बदलतीं।",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "यह मुख्य मुद्रा है: कुल, नकद और रिपोर्ट इसी में दिखते हैं। बदलने पर केवल चिह्न बदलता है; मौजूदा राशियां नहीं बदलतीं।",
 };
 
 export default dict;

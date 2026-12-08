@@ -1013,6 +1013,18 @@ const dict: Record<string, string> = {
   "set": "组",
   "çuval": "袋",
   "bidon": "桶",
+  // Stok
+  "Ana para birimi": "主币种",
+  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "该账户已有记录，无法更改币种。",
+  "Sabit kur": "固定汇率",
+  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "合计、现金和报表按此汇率以 {main} 计算。之后可在 设置 › 币种 中修改。",
+  "Döviz kurları": "汇率",
+  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "为客户、供应商或商品选择其他币种后，其汇率会显示在这里。",
+  "Kur girilmedi; toplamlarda 1:1 sayılır": "未设置汇率；合计中按 1:1 计算",
+  "{code} kuru": "{code} 汇率",
+  "Kur ekle": "添加汇率",
+  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "汇率固定，不会联网更新。修改后所有合计和报表按新汇率计算；各账户本身的金额不变。",
+  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "这是主币种：合计、现金和报表以其显示。更改只会改变符号，现有金额不换算。",
 };
 
 export default dict;

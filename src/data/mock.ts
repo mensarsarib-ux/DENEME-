@@ -45,6 +45,8 @@ export interface Customer {
   note?: string;
   /** Arşivdeki kayıt ana listede görünmez; verileri ve analizleri silinmez */
   archived?: boolean;
+  /** Hesabın para birimi (USD, EUR…). Boşsa uygulamanın ana para birimidir; işlem tutarları bu birimdedir */
+  currency?: string;
 }
 
 export const initialCustomers: Customer[] = [
@@ -359,6 +361,8 @@ export interface Settings {
   haptics: boolean;
   /** ISO para birimi kodu (TRY, USD, EUR…) */
   currency: string;
+  /** Sabit kurlar: 1 birim döviz = kaç ana para birimi (örn. { USD: 35 }). Toplamlar ve raporlar bununla çevrilir */
+  rates?: Record<string, number>;
   /** Yazı boyutu: küçük, orta, büyük */
   textSize: "small" | "medium" | "large";
   /** Müşteri ve tedarikçi listesinin sıralaması: A'dan Z'ye, bakiyeye göre artan ya da azalan */
