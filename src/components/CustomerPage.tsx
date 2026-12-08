@@ -53,7 +53,10 @@ export default function CustomerPage({
   onEdit,
   onDeleteParty,
   onBack,
+  onOpenStock,
 }: {
+  /** Stoktan gelen işlemde: ürün ekranını açar (tutar ve miktar orada düzenlenir) */
+  onOpenStock?: (stockMoveId: string) => void;
   /** İşletme bilgileri: ekstrenin başlığında kullanılır */
   profile: Profile;
   /** Düzenle menüsünden "Düzenle": firma bilgileri sayfasını açar */
@@ -268,7 +271,8 @@ export default function CustomerPage({
     onDelete(tx.id);
     if (editingId === tx.id) cancelEdit();
     setSelected(null);
-    setUndoTx(tx);
+    // Stoktan gelen işlem silinince stok hareketi de silinir; geri alma yalnızca cari işlemlerde
+    if (!tx.stockMoveId) setUndoTx(tx);
   }
 
   const statementInput = { party: customer, profile, accounts, transactions };
@@ -711,6 +715,11 @@ export default function CustomerPage({
                 {money.format(selected.amount)}
               </span>
             </div>
+            {selected.stockMoveId && (
+              <p className="sheet-note">
+                {t("Bu işlem stoktan geldi. Miktar ve fiyat ürün ekranından düzenlenir; silinirse stok da geri eklenir.")}
+              </p>
+            )}
             {confirmingDelete ? (
               <>
                 <p className="sheet-note">
@@ -734,14 +743,29 @@ export default function CustomerPage({
               </>
             ) : (
               <>
-                <button
-                  className="action-btn"
-                  type="button"
-                  onClick={() => startEdit(selected)}
-                >
-                  <Svg d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
-                  {t("Düzenle")}
-                </button>
+                {selected.stockMoveId && onOpenStock ? (
+                  <button
+                    className="action-btn"
+                    type="button"
+                    onClick={() => {
+                      const id = selected.stockMoveId!;
+                      setSelected(null);
+                      onOpenStock(id);
+                    }}
+                  >
+                    <Svg d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" />
+                    {t("Ürünü aç")}
+                  </button>
+                ) : (
+                  <button
+                    className="action-btn"
+                    type="button"
+                    onClick={() => startEdit(selected)}
+                  >
+                    <Svg d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
+                    {t("Düzenle")}
+                  </button>
+                )}
                 <button
                   className="action-btn is-danger"
                   type="button"

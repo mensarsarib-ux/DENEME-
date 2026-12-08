@@ -121,6 +121,8 @@ export interface Transaction {
   amount: number;
   /** Tahsilat ve ödemenin işlendiği hesap (nakit ya da banka); satış ve alışta boştur */
   account?: AccountId;
+  /** Stok satışı/alışından geldiyse stok hareketinin kimliği (tutar ve miktar stok ekranından düzenlenir) */
+  stockMoveId?: string;
 }
 
 /** Bugünden `days` gün önce, verilen saatte ISO tarih üretir */

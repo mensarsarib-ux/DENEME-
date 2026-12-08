@@ -20,12 +20,22 @@ import { PartyActionSheet, PartyRow } from "./PartyRow";
 import PartyTabs, { type TabInfo } from "./PartyTabs";
 import { Svg } from "./Icon";
 import { haptic } from "../lib/haptics";
+import { formatQty, isCritical, qtyOf, unitShort, type Product, type StockMove } from "../data/stock";
 
 /** Logo yoksa firma kutusunda görünen dükkân simgesi */
 const SHOP_ICON = "M5 21V6l7-3 7 3v15M9 21v-5h6v5M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15";
 
 /** Etkin sekmeye göre değişen metinler */
-function labelsFor(kind: string) {
+function labelsFor(kind: string, stock = false) {
+  if (stock) {
+    return {
+      count: (n: number) => t("{n} ürün", { n }),
+      noMatch: (q: string) => t("“{q}” ile eşleşen ürün yok.", { q }),
+      add: t("Yeni ürün ekle"),
+      empty: t("Bu stok sekmesinde henüz ürün yok."),
+      search: t("Ürün ara"),
+    };
+  }
   if (kind === "customer") {
     return {
       count: (n: number) => t("{n} müşteri", { n }),
@@ -59,6 +69,8 @@ interface Row {
   balance: number;
   /** Aramada eşleşen kısım; arama yoksa null */
   range: MatchRange | null;
+  /** Ürün satırı: bakiye yerine eldeki miktar */
+  product?: { qty: number; unit: string; critical: boolean };
 }
 
 export default function Dashboard({
@@ -85,7 +97,22 @@ export default function Dashboard({
   onPlans,
   canCreateBusiness,
   serverBusinesses,
+  stockActive = false,
+  tabProducts = [],
+  products = [],
+  stockMoves = [],
+  onSelectProduct = () => undefined,
+  onDeleteProduct = () => undefined,
 }: {
+  /** Etkin sekme bir stok sekmesi mi */
+  stockActive?: boolean;
+  /** Etkin stok sekmesindeki ürünler */
+  tabProducts?: Product[];
+  /** Tüm ürünler (arama için) */
+  products?: Product[];
+  stockMoves?: StockMove[];
+  onSelectProduct?: (id: string) => void;
+  onDeleteProduct?: (id: string) => void;
   /** İşletme profili: üst çubukta ad olarak görünür */
   profile: Profile;
   accounts: Account[];
@@ -179,17 +206,22 @@ export default function Dashboard({
     highlightRef.current?.scrollIntoView({ block: "center" });
   }, []);
 
-  const labels = labelsFor(activeTab);
+  const labels = labelsFor(activeTab, stockActive);
   const activeName =
     t(tabs.find((tab) => tab.id === activeTab)?.name ?? "").toLocaleUpperCase(locale());
 
-  const allRows: Row[] = members
-    .map((c) => ({
-      id: c.id,
-      name: c.name,
-      balance: balanceOf(transactions, c.id),
-      range: null,
-    }))
+  const productRow = (p: Product, range: MatchRange | null): Row => {
+    const qty = qtyOf(stockMoves, p.id);
+    return { id: p.id, name: p.name, balance: qty, range, product: { qty, unit: unitShort(p.unit), critical: isCritical(p, qty) } };
+  };
+  const allRows: Row[] = (stockActive
+    ? tabProducts.map((p) => productRow(p, null))
+    : members.map((c) => ({
+        id: c.id,
+        name: c.name,
+        balance: balanceOf(transactions, c.id),
+        range: null,
+      })))
     .sort((a, b) => {
       if (listSort === "balance-asc") return a.balance - b.balance || a.name.localeCompare(b.name, "tr");
       if (listSort === "balance-desc") return b.balance - a.balance || a.name.localeCompare(b.name, "tr");
@@ -203,9 +235,12 @@ export default function Dashboard({
   // Aramada isim başında eşleşenler öne gelir, sonra alfabetik sıra
   // Arama tüm sekmelerde yapılır (arşivdekiler hariç); başka sekmedeki kayıt da bulunur
   const rows: Row[] = searching
-    ? parties
-        .filter((c) => !c.archived)
-        .map((c) => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), range: findMatch(c.name, query) }))
+    ? [
+        ...parties
+          .filter((c) => !c.archived)
+          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), range: findMatch(c.name, query) })),
+        ...products.map((p) => productRow(p, findMatch(p.name, query))),
+      ]
         .filter((r) => r.range !== null)
         .sort(
           (a, b) =>
@@ -252,7 +287,8 @@ export default function Dashboard({
               onKeyDown={(e) => {
                 if (e.key === "Escape") closeSearch();
                 if (e.key === "Enter" && searching && rows[0]) {
-                  onSelectParty(rows[0].id);
+                  if (rows[0].product) onSelectProduct(rows[0].id);
+                  else onSelectParty(rows[0].id);
                 }
               }}
             />
@@ -434,17 +470,29 @@ export default function Dashboard({
                 <PartyRow
                   buttonRef={r.id === highlightId ? highlightRef : undefined}
                   className={`row ${searching ? "is-match" : ""} ${searching && i === 0 ? "is-top" : ""} ${r.id === highlightId ? "is-new" : ""}`}
-                  onOpen={() => onSelectParty(r.id)}
-                  onHold={() => setSheetFor({ id: r.id, name: r.name })}
+                  onOpen={() => (r.product ? onSelectProduct(r.id) : onSelectParty(r.id))}
+                  onHold={() => {
+                    if (r.product) {
+                      if (window.confirm(t("{name} silinsin mi? Ürünün tüm stok hareketleri de silinir; müşteri ve tedarikçi hesaplarına işlenmiş tutarlar kalır.", { name: r.name }))) {
+                        onDeleteProduct(r.id);
+                      }
+                      return;
+                    }
+                    setSheetFor({ id: r.id, name: r.name });
+                  }}
                 >
                   <span className="row-name">
                     <Highlight text={r.name} range={r.range} />
                   </span>
-                  <span
-                    className={`row-amount ${r.balance < 0 ? "is-debt" : ""}`}
-                  >
-                    {money.format(r.balance)}
-                  </span>
+                  {r.product ? (
+                    <span className={`row-amount row-qty ${r.product.critical || r.product.qty < 0 ? "is-debt" : ""}`}>
+                      {formatQty(r.product.qty)} {r.product.unit}
+                    </span>
+                  ) : (
+                    <span className={`row-amount ${r.balance < 0 ? "is-debt" : ""}`}>
+                      {money.format(r.balance)}
+                    </span>
+                  )}
                 </PartyRow>
               </li>
             ))}

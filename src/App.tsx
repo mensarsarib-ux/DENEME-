@@ -3,6 +3,19 @@ import Dashboard from "./components/Dashboard";
 import CustomerPage from "./components/CustomerPage";
 import KasaPage from "./components/KasaPage";
 import NewCustomerPage from "./components/NewCustomerPage";
+import NewProductPage from "./components/NewProductPage";
+import ProductPage from "./components/ProductPage";
+import {
+  moveTxDescription,
+  sampleMoves,
+  sampleProducts,
+  sampleStockTabs,
+  type Product,
+  type StockMove,
+  type StockTab,
+  stockValue,
+} from "./data/stock";
+import { money } from "./lib/format";
 import MenuDrawer from "./components/MenuDrawer";
 import ProfilePage from "./components/ProfilePage";
 import AccountsPage from "./components/AccountsPage";
@@ -32,7 +45,7 @@ import { businessPlan, deleteMyAccount, pull, refreshOwnerPlan } from "./lib/clo
 import { businessList, listWorkspaces } from "./lib/storage";
 import { captureHome } from "./lib/homeSnapshot";
 import { activeWorkspace, MAIN_WORKSPACE } from "./lib/storage";
-import type { TabInfo } from "./components/PartyTabs";
+import type { TabInfo, TabType } from "./components/PartyTabs";
 import {
   BUILTIN_GROUPS,
   DEFAULT_PROFILE,
@@ -74,7 +87,10 @@ type View =
   | { name: "menu"; page: MenuPage }
   | { name: "edit"; id: string; back: View }
   | { name: "party"; id: string; back?: View }
-  | { name: "new"; kind: PartyKind };
+  | { name: "new"; kind: PartyKind }
+  | { name: "product"; id: string; back?: View }
+  | { name: "newProduct"; tabId: string }
+  | { name: "editProduct"; id: string; back: View };
 
 /**
  * Örnek kayıtlar yalnızca hesapsız (yerel) denemede gösterilir. Hesapla kullanımda uygulama boş başlar;
@@ -144,6 +160,10 @@ export default function App() {
     SAMPLE_DATA ? DEFAULT_PROFILE : { ...DEFAULT_PROFILE, name: "", owner: "" },
   );
   const [notes, setNotes] = usePersistedState("notes", SAMPLE_DATA ? initialNotes : []);
+  // Stok: sekmeler, ürünler ve hareketler (eski sürümler bu listeleri tanımaz; sunucu korur)
+  const [stockTabs, setStockTabs] = usePersistedState<StockTab[]>("stockTabs", SAMPLE_DATA ? sampleStockTabs : []);
+  const [products, setProducts] = usePersistedState<Product[]>("products", SAMPLE_DATA ? sampleProducts : []);
+  const [stockMoves, setStockMoves] = usePersistedState<StockMove[]>("stockMoves", SAMPLE_DATA ? sampleMoves : []);
   const [readIds, setReadIds] = usePersistedState<string[]>("readIds", []);
   const [storedSettings, setSettings] = usePersistedState("settings", DEFAULT_SETTINGS);
   // Eski kayıtlarda bulunmayan alanlar varsayılanla tamamlanır
@@ -212,6 +232,9 @@ export default function App() {
     notes,
     readIds,
     settings: syncSettings(settings),
+    stockTabs,
+    products,
+    stockMoves,
   };
   // Paket sınırı uyarısı: hangi sınırın dolduğu ve paketler sayfasında gösterilecek neden
   const [limitNotice, setLimitNotice] = useState<LimitKind | null>(null);
@@ -397,6 +420,9 @@ export default function App() {
       const nextProfile = { ...DEFAULT_PROFILE, name: "", owner: "", ...(d.profile as object) };
       const nextNotes = Array.isArray(d.notes) ? (d.notes as typeof notes) : [];
       const nextRead = Array.isArray(d.readIds) ? (d.readIds as string[]) : [];
+      const nextStockTabs = Array.isArray(d.stockTabs) ? (d.stockTabs as StockTab[]) : [];
+      const nextProducts = Array.isArray(d.products) ? (d.products as Product[]) : [];
+      const nextMoves = Array.isArray(d.stockMoves) ? (d.stockMoves as StockMove[]) : [];
       // Cihaza özel tercihler (titreşim, yazı boyutu, liste sıralaması) uzaktaki veriyle değişmez
       const nextSettings = {
         ...DEFAULT_SETTINGS,
@@ -413,6 +439,9 @@ export default function App() {
       setNotes(nextNotes);
       setReadIds(nextRead);
       setSettings(nextSettings);
+      setStockTabs(nextStockTabs);
+      setProducts(nextProducts);
+      setStockMoves(nextMoves);
       return {
         groups: nextGroups,
         parties: nextParties,
@@ -422,6 +451,9 @@ export default function App() {
         notes: nextNotes,
         readIds: nextRead,
         settings: syncSettings({ ...DEFAULT_SETTINGS, ...nextSettings }),
+        stockTabs: nextStockTabs,
+        products: nextProducts,
+        stockMoves: nextMoves,
       };
     },
   });
@@ -435,6 +467,9 @@ export default function App() {
     setProfile({ ...DEFAULT_PROFILE, name, owner: "", logo: "" });
     setNotes([]);
     setReadIds([]);
+    setStockTabs([]);
+    setProducts([]);
+    setStockMoves([]);
     setActiveTab("customer");
   }
 
@@ -708,9 +743,13 @@ export default function App() {
   }
 
   // Silinmiş bir sekme etkin kalmasın
-  const currentTab = groups.some((g) => g.id === activeTab)
+  const currentTab = groups.some((g) => g.id === activeTab) || stockTabs.some((g) => g.id === activeTab)
     ? activeTab
     : "customer";
+  const stockActive = stockTabs.some((g) => g.id === currentTab);
+  const productsOf = (tabId: string) => products.filter((p) => p.tabId === tabId);
+  /** Toplam sekme sayısı (paket sınırı cari ve stok sekmelerini birlikte sayar) */
+  const tabCount = groups.length + stockTabs.length;
   // Arşivdeki kayıtlar ana listede görünmez; analizler ise tüm kayıtları kullanmaya devam eder
   const membersOf = (kind: PartyKind) => parties.filter((p) => p.kind === kind && !p.archived);
   // Paket sınırı arşivlenmiş kayıtları da sayar (arşivleyip yenisini eklemek sınırı aşmasın)
@@ -718,18 +757,103 @@ export default function App() {
   function setArchived(id: string, archived: boolean) {
     setParties((prev) => prev.map((p) => (p.id === id ? { ...p, archived: archived || undefined } : p)));
   }
-  const tabs: TabInfo[] = groups.map((g) => {
-    const members = membersOf(g.id);
+  const tabs: TabInfo[] = [
+    ...groups.map((g) => {
+      const members = membersOf(g.id);
+      return {
+        id: g.id,
+        name: g.name,
+        count: members.length,
+        total: members.reduce((sum, m) => sum + balanceOf(transactions, m.id), 0),
+      };
+    }),
+    ...stockTabs.map((g) => {
+      const items = productsOf(g.id);
+      return {
+        id: g.id,
+        name: g.name,
+        count: items.length,
+        total: items.reduce((sum, p) => sum + stockValue(p, stockMoves), 0),
+        stock: true,
+      };
+    }),
+  ];
+
+  /** Kişi silinince stok hareketleri kalır (mal gerçekten çıktı/girdi), yalnızca kişi bağlantısı kaldırılır */
+  function unlinkParties(ids: Set<string>) {
+    if (ids.size === 0) return;
+    setStockMoves((prev) =>
+      prev.some((m) => m.partyId && ids.has(m.partyId))
+        ? prev.map((m) => (m.partyId && ids.has(m.partyId) ? { ...m, partyId: undefined, txId: undefined } : m))
+        : prev,
+    );
+  }
+
+  /** Stok hareketi silinince cari hesaptaki bağlı işlem de silinir; ürün/sekme silinince işlemler kalır, bağlantı kalkar */
+  function unlinkTransactions(moveIds: Set<string>) {
+    if (moveIds.size === 0) return;
+    setTransactions((prev) =>
+      prev.some((t) => t.stockMoveId && moveIds.has(t.stockMoveId))
+        ? prev.map((t) => {
+            if (!t.stockMoveId || !moveIds.has(t.stockMoveId)) return t;
+            const { stockMoveId: _drop, ...rest } = t;
+            return rest;
+          })
+        : prev,
+    );
+  }
+
+  function deleteProduct(id: string) {
+    unlinkTransactions(new Set(stockMoves.filter((m) => m.productId === id).map((m) => m.id)));
+    setStockMoves((prev) => prev.filter((m) => m.productId !== id));
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  /** Cari hesaba yazılacak işlem (satışta SATIŞ, alışta ALIŞ) */
+  function txForMove(move: StockMove, id: string): Transaction | null {
+    const product = products.find((p) => p.id === move.productId);
+    if (!product || !move.partyId || !move.price || (move.kind !== "SATIŞ" && move.kind !== "ALIŞ")) return null;
     return {
-      id: g.id,
-      name: g.name,
-      count: members.length,
-      total: members.reduce((sum, m) => sum + balanceOf(transactions, m.id), 0),
+      id,
+      customerId: move.partyId,
+      type: move.kind,
+      date: move.date,
+      description: moveTxDescription(product, move.qty, money.format(move.price), move.description),
+      amount: Math.round(move.qty * move.price * 100) / 100,
+      stockMoveId: move.id,
     };
-  });
+  }
+
+  function saveMove(move: StockMove) {
+    const tx = txForMove(move, `t${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+    const saved = tx ? { ...move, txId: tx.id } : move;
+    setStockMoves((prev) => [...prev, saved]);
+    if (tx) setTransactions((prev) => [...prev, tx]);
+  }
+
+  function updateMove(move: StockMove) {
+    setStockMoves((prev) => prev.map((m) => (m.id === move.id ? move : m)));
+    if (!move.txId) return;
+    const existing = transactions.find((t) => t.id === move.txId);
+    const tx = txForMove(move, move.txId);
+    if (existing && tx) setTransactions((prev) => prev.map((t) => (t.id === tx.id ? { ...existing, ...tx } : t)));
+  }
+
+  function deleteMove(id: string) {
+    const move = stockMoves.find((m) => m.id === id);
+    setStockMoves((prev) => prev.filter((m) => m.id !== id));
+    if (move?.txId) setTransactions((prev) => prev.filter((t) => t.id !== move.txId));
+  }
+
+  /** Cari hesaptan stok kaynaklı işlem silinince stok hareketi de silinir (stok geri gelir) */
+  function deleteTransaction(id: string) {
+    const tx = transactions.find((t) => t.id === id);
+    setTransactions((prev) => prev.filter((t) => t.id !== id));
+    if (tx?.stockMoveId) setStockMoves((prev) => prev.filter((m) => m.id !== tx.stockMoveId));
+  }
 
   const backupText = JSON.stringify(
-    { version: 1, groups, parties, transactions, accounts, profile, notes, readIds, settings },
+    { version: 1, groups, parties, transactions, accounts, profile, notes, readIds, settings, stockTabs, products, stockMoves },
     null,
     2,
   );
@@ -760,6 +884,9 @@ export default function App() {
     setNotes(Array.isArray(data.notes) ? (data.notes as typeof notes) : []);
     setReadIds(Array.isArray(data.readIds) ? (data.readIds as string[]) : []);
     setSettings({ ...DEFAULT_SETTINGS, ...(data.settings as object) });
+    setStockTabs(Array.isArray(data.stockTabs) ? (data.stockTabs as StockTab[]) : []);
+    setProducts(Array.isArray(data.products) ? (data.products as Product[]) : []);
+    setStockMoves(Array.isArray(data.stockMoves) ? (data.stockMoves as StockMove[]) : []);
     setActiveTab("customer");
     return null;
   }
@@ -799,6 +926,9 @@ export default function App() {
     setNotes([]);
     setReadIds([]);
     setSettings(DEFAULT_SETTINGS);
+    setStockTabs([]);
+    setProducts([]);
+    setStockMoves([]);
     setActiveTab("customer");
   }
 
@@ -844,9 +974,15 @@ export default function App() {
   }
 
   /** Yeni sekme oluştur ve listesini göster */
-  function createTab(name: string) {
-    if (!canAddTab(groups.length, limitPlan)) {
+  function createTab(name: string, type: TabType = "cari") {
+    if (!canAddTab(tabCount, limitPlan)) {
       limitReached("tabs");
+      return;
+    }
+    if (type === "stock") {
+      const tab: StockTab = { id: `st${Date.now()}`, name };
+      setStockTabs((prev) => [...prev, tab]);
+      openTab(tab.id);
       return;
     }
     const group: Group = { id: `g${Date.now()}`, name };
@@ -855,6 +991,10 @@ export default function App() {
   }
 
   function renameTab(id: PartyKind, name: string) {
+    if (stockTabs.some((g) => g.id === id)) {
+      setStockTabs((prev) => prev.map((g) => (g.id === id ? { ...g, name } : g)));
+      return;
+    }
     setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, name } : g)));
   }
 
@@ -863,12 +1003,98 @@ export default function App() {
    * Müşteriler ana ekranın parçası olduğu için sekme kalır, yalnızca içi boşaltılır.
    */
   function deleteTab(id: PartyKind) {
+    if (stockTabs.some((g) => g.id === id)) {
+      const doomedProducts = new Set(productsOf(id).map((p) => p.id));
+      unlinkTransactions(new Set(stockMoves.filter((m) => doomedProducts.has(m.productId)).map((m) => m.id)));
+      setStockMoves((prev) => prev.filter((m) => !doomedProducts.has(m.productId)));
+      setProducts((prev) => prev.filter((p) => p.tabId !== id));
+      setStockTabs((prev) => prev.filter((g) => g.id !== id));
+      if (activeTab === id) setActiveTab("customer");
+      return;
+    }
     const doomed = new Set(parties.filter((p) => p.kind === id).map((p) => p.id));
+    unlinkParties(doomed);
     setParties((prev) => prev.filter((p) => p.kind !== id));
     setTransactions((prev) => prev.filter((t) => !doomed.has(t.customerId)));
     if (id === "customer") return;
     setGroups((prev) => prev.filter((g) => g.id !== id));
     if (activeTab === id) setActiveTab("customer");
+  }
+
+  if (view.name === "newProduct" || view.name === "editProduct") {
+    const editing = view.name === "editProduct" ? products.find((p) => p.id === view.id) : undefined;
+    const tabId = editing?.tabId ?? (view.name === "newProduct" ? view.tabId : "");
+    const back: View = view.name === "editProduct" ? view.back : { name: "home" };
+    return (
+      <NewProductPage
+        tabId={tabId}
+        tabName={stockTabs.find((g) => g.id === tabId)?.name ?? ""}
+        existingNames={productsOf(tabId)
+          .filter((p) => p.id !== editing?.id)
+          .map((p) => p.name)}
+        initial={editing}
+        onBack={() => go(back)}
+        onSave={(product, opening) => {
+          if (editing) {
+            setProducts((prev) => prev.map((p) => (p.id === product.id ? product : p)));
+            go(back);
+            return;
+          }
+          setProducts((prev) => [...prev, product]);
+          if (opening) {
+            setStockMoves((prev) => [
+              ...prev,
+              {
+                id: `sm${Date.now()}`,
+                productId: product.id,
+                kind: "DEVİR",
+                qty: opening,
+                ...(product.buyPrice ? { price: product.buyPrice } : {}),
+                date: new Date().toISOString(),
+                description: t("Açılış"),
+              },
+            ]);
+          }
+          setAddedId(product.id);
+          setActiveTab(tabId);
+          setView({ name: "home" });
+        }}
+      />
+    );
+  }
+
+  if (view.name === "product") {
+    const product = products.find((p) => p.id === view.id);
+    if (product) {
+      const here: View = view;
+      return (
+        <ProductPage
+          product={product}
+          moves={stockMoves}
+          parties={parties}
+          groups={groups}
+          onSaveMove={saveMove}
+          onUpdateMove={updateMove}
+          onDeleteMove={deleteMove}
+          onQuickAddParty={(kind, name) => {
+            if (!canAddItem(allOf(kind).length, limitPlan)) {
+              limitReached();
+              return null;
+            }
+            const party: Customer = { id: `${kind === "customer" ? "c" : "s"}${Date.now()}`, kind, name };
+            setParties((prev) => [...prev, party]);
+            return party;
+          }}
+          onOpenParty={(id) => go({ name: "party", id, back: here })}
+          onEdit={() => go({ name: "editProduct", id: product.id, back: here })}
+          onDelete={() => {
+            deleteProduct(product.id);
+            go(view.back ?? { name: "home" });
+          }}
+          onBack={() => go(view.back ?? { name: "home" })}
+        />
+      );
+    }
   }
 
   if (view.name === "new") {
@@ -1100,11 +1326,14 @@ export default function App() {
           onUpdate={(tx) =>
             setTransactions((prev) => prev.map((t) => (t.id === tx.id ? tx : t)))
           }
-          onDelete={(id) =>
-            setTransactions((prev) => prev.filter((t) => t.id !== id))
-          }
+          onDelete={deleteTransaction}
+          onOpenStock={(moveId) => {
+            const move = stockMoves.find((m) => m.id === moveId);
+            if (move) go({ name: "product", id: move.productId, back: view });
+          }}
           onEdit={() => go({ name: "edit", id: party.id, back: view })}
           onDeleteParty={() => {
+            unlinkParties(new Set([party.id]));
             setParties((prev) => prev.filter((p) => p.id !== party.id));
             setTransactions((prev) => prev.filter((t) => t.customerId !== party.id));
             go(view.back?.name === "menu" ? view.back : { name: "home" });
@@ -1178,10 +1407,25 @@ export default function App() {
       onSelectParty={(id) => go({ name: "party", id })}
       onArchive={(id) => setArchived(id, true)}
       onDeleteParty={(id) => {
+        unlinkParties(new Set([id]));
         setParties((prev) => prev.filter((p) => p.id !== id));
         setTransactions((prev) => prev.filter((t) => t.customerId !== id));
       }}
+      stockActive={stockActive}
+      tabProducts={stockActive ? productsOf(currentTab) : []}
+      products={products}
+      stockMoves={stockMoves}
+      onSelectProduct={(id) => go({ name: "product", id })}
+      onDeleteProduct={deleteProduct}
       onNewParty={() => {
+        if (stockActive) {
+          if (!canAddItem(productsOf(currentTab).length, limitPlan)) {
+            limitReached();
+            return;
+          }
+          go({ name: "newProduct", tabId: currentTab });
+          return;
+        }
         if (!canAddItem(allOf(currentTab).length, limitPlan)) {
           limitReached();
           return;

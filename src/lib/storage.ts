@@ -52,6 +52,9 @@ export function createWorkspace(name: string, profile: object, serverId?: string
       transactions: [],
       notes: [],
       readIds: [],
+      stockTabs: [],
+      products: [],
+      stockMoves: [],
       // Kasa hesapları sıfır açılış bakiyesiyle başlar
       accounts: [
         { id: "cash", name: "Nakit", opening: 0 },
@@ -89,6 +92,9 @@ export const STORAGE_KEYS = [
   "notes",
   "readIds",
   "settings",
+  "stockTabs",
+  "products",
+  "stockMoves",
 ] as const;
 
 function read<T>(key: string): T | undefined {
@@ -173,7 +179,7 @@ export function deleteWorkspace(id: string) {
 /** Yerel bir işletmenin verisini (taşıma için) okur */
 export function readWorkspaceSnapshot(id: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const key of ["profile", "parties", "transactions", "accounts", "notes", "readIds"]) {
+  for (const key of ["profile", "parties", "transactions", "accounts", "notes", "readIds", "stockTabs", "products", "stockMoves"]) {
     try {
       const raw = localStorage.getItem(`${BASE}ws:${id}:${key}`);
       if (raw) out[key] = JSON.parse(raw);

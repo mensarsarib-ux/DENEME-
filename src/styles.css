@@ -4910,3 +4910,233 @@ a.action-btn:visited {
   font-weight: 700;
   color: var(--text, #fff);
 }
+
+/* ---------- Stok ---------- */
+
+/* Ürün formu: birim seçimi ve yan yana alanlar */
+.field-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.field-row > .field:only-child {
+  grid-column: 1 / -1;
+}
+.unit-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.unit-grid button {
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.unit-grid button.is-active {
+  border-color: var(--blue);
+  background: rgba(60, 143, 217, 0.14);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Ürün listesinde miktar; kritik seviyede kırmızı */
+.row-qty {
+  font-variant-numeric: proportional-nums;
+}
+.cust-name small.is-critical,
+.tx-total strong.is-critical {
+  color: var(--red);
+}
+
+/* Stok girişi: miktar ve birim fiyat kutuları */
+.stock-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 12px 8px;
+}
+.stock-fields.is-single {
+  grid-template-columns: 1fr;
+}
+.stock-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.stock-field small {
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+.stock-field span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+.stock-field span.is-empty {
+  color: var(--muted);
+}
+.stock-field.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.stock-summary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 4px;
+}
+.stock-summary strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.stock-party {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.stock-party:disabled {
+  color: var(--muted);
+}
+.entry-tabs button:disabled {
+  opacity: 0.35;
+}
+
+/* Müşteri / tedarikçi seçimi */
+.party-picker {
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.picker-search {
+  flex: none;
+  margin: 4px 0 8px;
+}
+.picker-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.picker-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.picker-tabs button {
+  flex: none;
+  padding: 6px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+}
+.picker-tabs button.is-active {
+  border-color: var(--blue);
+  color: var(--text);
+}
+.picker-list {
+  flex: 1 1 auto;
+  min-height: 80px;
+  max-height: 38vh;
+  overflow-y: auto;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.picker-list button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+.picker-list button small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.picker-empty {
+  padding: 14px 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.picker-add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.picker-add input {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #161d26;
+  color: var(--text);
+  font: inherit;
+}
+.picker-add .primary-btn {
+  margin: 0;
+  padding: 10px 16px;
+}
+.picker-add .form-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+:root[data-theme="light"] .picker-add input { background: #f7f9fb; }
+:root[data-theme="light"] .picker-search { background: var(--surface-head); box-shadow: 0 0 0 1px var(--line); }
+
+/* Stok: beş işlem türü tek satıra sığsın (uzun çeviriler kayar) */
+.entry-tabs.is-fit button {
+  flex: 1 0 auto;
+  min-width: calc((100% - 16px) / 5);
+  padding-inline: 6px;
+}

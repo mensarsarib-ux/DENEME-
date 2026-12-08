@@ -15,7 +15,12 @@ export interface TabInfo {
   name: string;
   count: number;
   total: number;
+  /** Stok sekmesi: kayıt yerine ürün sayısı ve stok değeri gösterilir */
+  stock?: boolean;
 }
+
+/** Yeni sekmenin türü */
+export type TabType = "cari" | "stock";
 
 const MAX_NAME = 24;
 /** Basılı tutma süresi (ms) ve bu süre boyunca izin verilen parmak kayması (px) */
@@ -25,7 +30,8 @@ const MOVE_TOLERANCE = 8;
 const OPEN_GUARD_MS = 450;
 
 type Dialog =
-  | { type: "create" }
+  | { type: "choose" }
+  | { type: "create"; kind: TabType }
   | { type: "menu" | "rename" | "confirm"; tab: TabInfo };
 
 /**
@@ -44,8 +50,8 @@ export default function PartyTabs({
   tabs: TabInfo[];
   active: string;
   onSelect: (id: string) => void;
-  /** Yeni sekme adı (doğrulanmış) ile çağrılır */
-  onCreate: (name: string) => void;
+  /** Yeni sekme adı (doğrulanmış) ve türü ile çağrılır */
+  onCreate: (name: string, kind: TabType) => void;
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
 }) {
@@ -144,7 +150,7 @@ export default function PartyTabs({
   function submitName(event: FormEvent) {
     event.preventDefault();
     if (!canSubmit || !dialog) return;
-    if (dialog.type === "create") onCreate(trimmed);
+    if (dialog.type === "create") onCreate(trimmed, dialog.kind);
     else if (dialog.type === "rename") onRename(dialog.tab.id, trimmed);
     closeDialog();
   }
@@ -193,7 +199,7 @@ export default function PartyTabs({
                 )}
               </span>
               <span className="party-tab-meta">
-                {t("{n} kayıt", { n: tab.count })} · {money.format(tab.total)}
+                {tab.stock ? t("{n} ürün", { n: tab.count }) : t("{n} kayıt", { n: tab.count })} · {money.format(tab.total)}
               </span>
             </button>
           ))}
@@ -205,7 +211,7 @@ export default function PartyTabs({
             onClick={() => {
               haptic("light");
               setName("");
-              setDialog({ type: "create" });
+              setDialog({ type: "choose" });
             }}
           >
             +
@@ -236,7 +242,7 @@ export default function PartyTabs({
               <div className="action-summary">
                 <strong>{t(dialog.tab.name)}</strong>
                 <span className="party-tab-meta">
-                  {t("{n} kayıt", { n: dialog.tab.count })} · {money.format(dialog.tab.total)}
+                  {dialog.tab.stock ? t("{n} ürün", { n: dialog.tab.count }) : t("{n} kayıt", { n: dialog.tab.count })} · {money.format(dialog.tab.total)}
                 </span>
               </div>
               <button
@@ -280,7 +286,9 @@ export default function PartyTabs({
               <div className="action-handle" aria-hidden="true" />
               <h2 className="sheet-title">{t("Silmek istediğinize emin misiniz?")}</h2>
               <p className="sheet-note" id="confirm-text">
-                {dialog.tab.id === "customer"
+                {dialog.tab.stock
+                  ? t("“{name}” sekmesi, içindeki {n} ürün ve tüm stok hareketleri silinecek. Müşteri ve tedarikçi hesaplarına işlenmiş tutarlar silinmez. Bu işlem geri alınamaz.", { name: t(dialog.tab.name), n: dialog.tab.count })
+                  : dialog.tab.id === "customer"
                   ? t("“{name}” sekmesindeki {n} kayıt ve bu kayıtlara ait tüm işlemler silinecek. Ana ekranın parçası olduğu için sekme boş olarak kalacak. Bu işlem geri alınamaz.", { name: t(dialog.tab.name), n: dialog.tab.count })
                   : t("“{name}” sekmesi, içindeki {n} kayıt ve bu kayıtlara ait tüm işlemler silinecek. Bu işlem geri alınamaz.", { name: t(dialog.tab.name), n: dialog.tab.count })}
               </p>
@@ -306,6 +314,45 @@ export default function PartyTabs({
             </div>
           )}
 
+          {/* "+": önce sekmenin türü sorulur */}
+          {dialog.type === "choose" && (
+            <div className="action-sheet" role="dialog" aria-label={t("Ne eklemek istiyorsunuz?")} onClick={(e) => e.stopPropagation()}>
+              <div className="action-handle" aria-hidden="true" />
+              <h2 className="sheet-title">{t("Ne eklemek istiyorsunuz?")}</h2>
+              <button
+                type="button"
+                className="share-option"
+                onClick={() => {
+                  setName("");
+                  setDialog({ type: "create", kind: "cari" });
+                }}
+              >
+                <Svg d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M17 11a2.5 2.5 0 1 0 0-5M16 14a5 5 0 0 1 5 5" />
+                <span>
+                  <strong>{t("Cari hesap sekmesi")}</strong>
+                  <small>{t("Borç ve alacak takibi; örneğin Bayiler, Ortaklar")}</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="share-option"
+                onClick={() => {
+                  setName(t("Stok"));
+                  setDialog({ type: "create", kind: "stock" });
+                }}
+              >
+                <Svg d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" />
+                <span>
+                  <strong>{t("Stok sekmesi")}</strong>
+                  <small>{t("Ürünleriniz, eldeki miktar, stok alış ve satışları")}</small>
+                </span>
+              </button>
+              <button className="action-btn is-cancel" type="button" onClick={closeDialog}>
+                {t("Vazgeç")}
+              </button>
+            </div>
+          )}
+
           {/* Yeni sekme ve sekme adı düzenleme */}
           {(dialog.type === "create" || dialog.type === "rename") && (
             <form
@@ -318,10 +365,12 @@ export default function PartyTabs({
             >
               <div className="action-handle" aria-hidden="true" />
               <h2 className="sheet-title">
-                {dialog.type === "create" ? t("Yeni sekme") : t("Sekmeyi düzenle")}
+                {dialog.type === "create" ? (dialog.kind === "stock" ? t("Yeni stok sekmesi") : t("Yeni sekme")) : t("Sekmeyi düzenle")}
               </h2>
               <p className="sheet-note">
-                {dialog.type === "create"
+                {dialog.type === "create" && dialog.kind === "stock"
+                  ? t("Stok sekmesini adlandırın; örneğin Stok, Hammadde, Ürünler.")
+                  : dialog.type === "create"
                   ? t("Kendi sekmenizi adlandırın; örneğin Vergi Giderleri.")
                   : t("Sekmenin yeni adını yazın. Kayıtlar ve işlemler aynen kalır.")}
               </p>
