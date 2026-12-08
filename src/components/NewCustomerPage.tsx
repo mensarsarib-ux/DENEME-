@@ -6,8 +6,6 @@ import PhoneField from "./PhoneField";
 import { haptic } from "../lib/haptics";
 import { normalizePhone } from "../lib/cloud";
 import { contactPickerAvailable, pickContact } from "../lib/contacts";
-import CurrencyField from "./CurrencyField";
-import { currencyCode } from "../lib/format";
 
 interface FormText {
   title: string;
@@ -55,12 +53,9 @@ export default function NewCustomerPage({
   groupName,
   existingNames,
   initial,
-  locked,
   onSave,
   onBack,
 }: {
-  /** Düzenlenen hesapta işlem varsa para birimi değiştirilemez */
-  locked?: boolean;
   kind: PartyKind;
   /** Verilirse sayfa düzenleme modunda açılır: alanlar bu kaydın bilgileriyle dolar */
   initial?: Customer;
@@ -86,7 +81,6 @@ export default function NewCustomerPage({
   const [address, setAddress] = useState(initial?.address ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
-  const [currency, setCurrency] = useState(initial?.currency || currencyCode());
 
   const trimmed = name.trim();
   const lower = trimmed.toLocaleLowerCase("tr-TR");
@@ -100,8 +94,7 @@ export default function NewCustomerPage({
     phone.trim() !== (initial.phone ?? "") ||
     address.trim() !== (initial.address ?? "") ||
     email.trim() !== (initial.email ?? "") ||
-    note.trim() !== (initial.note ?? "") ||
-    currency !== (initial.currency || currencyCode());
+    note.trim() !== (initial.note ?? "");
   const canSave = trimmed !== "" && !duplicate && changed;
 
   function submit(event: FormEvent) {
@@ -115,8 +108,6 @@ export default function NewCustomerPage({
       address: address.trim() || undefined,
       email: email.trim() || undefined,
       note: note.trim() || undefined,
-      // Ana para birimi seçiliyse alan boş kalır (ana birim değişirse hesap da onu izler)
-      currency: currency === currencyCode() ? undefined : currency,
     });
   }
 
@@ -183,13 +174,6 @@ export default function NewCustomerPage({
           )}
           {!trimmed && <p className="field-hint">{text.hint}</p>}
         </div>
-
-        <CurrencyField
-          id="customer-currency"
-          value={currency}
-          onChange={setCurrency}
-          locked={locked}
-        />
 
         <h2 className="form-section-title">{t("EK BİLGİLER (İSTEĞE BAĞLI)")}</h2>
 

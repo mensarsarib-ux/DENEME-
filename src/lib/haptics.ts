@@ -142,13 +142,29 @@ export function haptic(kind: Haptic = "light"): void {
  * eklenen düğmeler de ayrıca kod yazmadan titreşir. data-no-haptic taşıyan öğeler hariç tutulur.
  */
 const TAPPABLE = 'button, a[href], [role="button"], [role="radio"], [role="switch"], [role="tab"], input[type="checkbox"], input[type="radio"], select, summary';
+/** Parmağın ekrana değdiği an: aynı dokunuşta (basma → bırakma) verilen titreşimi tanımak için */
+let pressStartAt = 0;
 if (typeof document !== "undefined") {
-  // React olayları kök öğede işlenir; belge düzeyindeki bu dinleyici onlardan sonra çalışır
-  document.addEventListener("click", (event) => {
-    const target = (event.target as Element | null)?.closest?.(TAPPABLE);
-    if (!target || target.closest("[data-no-haptic]")) return;
-    if ((target as HTMLButtonElement).disabled) return;
-    if (Date.now() - lastHapticAt < 350) return;
-    haptic("light");
-  });
+  document.addEventListener("pointerdown", () => (pressStartAt = Date.now()), { capture: true, passive: true });
+  // Yakalama aşamasında dinlenir: açılır pencereler "dışarı dokununca kapan" için tıklamanın yayılmasını
+  // durdurduğundan (stopPropagation), belge düzeyindeki normal dinleyiciye hiç ulaşmıyordu ve pencere
+  // içindeki düğmeler titreşmiyordu. Karar, düğmenin kendi işleyicisi çalıştıktan sonra verilir:
+  // bu dokunuşta (parmak değdiğinden beri) zaten titreşim verildiyse (tuş takımı, kaydetme, uyarı)
+  // ikinci kez titreşilmez. Önceki dokunuşun titreşimi ise yeni dokunuşu engellemez (hızlı art arda dokunuşlar).
+  document.addEventListener(
+    "click",
+    (event) => {
+      const target = (event.target as Element | null)?.closest?.(TAPPABLE);
+      if (!target || target.closest("[data-no-haptic]")) return;
+      if ((target as HTMLButtonElement).disabled) return;
+      const now = Date.now();
+      // Klavyeyle ya da programla tıklamada parmak dokunuşu yoktur; o durumda tıklama anı esas alınır
+      const gestureStart = now - pressStartAt < 2000 ? pressStartAt : now;
+      window.setTimeout(() => {
+        if (lastHapticAt >= gestureStart) return;
+        haptic("light");
+      }, 0);
+    },
+    { capture: true },
+  );
 }

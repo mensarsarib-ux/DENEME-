@@ -4963,7 +4963,7 @@ a.action-btn:visited {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  padding: 10px 12px 8px;
+  padding: 8px 12px 4px;
 }
 .stock-fields.is-single {
   grid-template-columns: 1fr;
@@ -4972,9 +4972,9 @@ a.action-btn:visited {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
   background: transparent;
@@ -4993,7 +4993,7 @@ a.action-btn:visited {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   font-variant-numeric: tabular-nums;
 }
 .stock-field span.is-empty {
@@ -5151,12 +5151,44 @@ a.action-btn:visited {
 }
 .entry-tabs.is-fit { gap: 2px; }
 
-/* Para birimi: form alanı ve toplam ekranlarındaki seçici (kur yoktur, her birim ayrı gösterilir) */
-.currency-current.is-field:disabled { cursor: default; opacity: 0.75; }
-.currency-switch { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 4px; }
-.currency-switch button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-.currency-switch button span { font-weight: 700; }
-.currency-switch button.is-active { background: var(--blue); border-color: var(--blue); color: #fff; }
-.summary .currency-switch { padding: 0 0 8px; }
-.summary .currency-switch button { border-color: rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.8); }
-.summary .currency-switch button.is-active { background: rgba(255, 255, 255, 0.92); border-color: transparent; color: #12314d; }
+/*
+ * Hesap ve ürün ekranları (giriş panelli sayfalar) hiçbir zaman bütünüyle kaymaz: iPhone'da sayfanın
+ * esneyip başlığın aşağı inmesi, STOK/TOPLAM satırının panelin üstüne binmesi böyle önlenir.
+ * Yer darsa önce hareket listesi küçülür (kendi içinde kayar); yine sığmazsa yalnızca panelin tarih ve
+ * açıklama satırları daralır. Başlık, toplam satırı, EKLE, sekmeler ve tuş takımı her zaman görünür kalır.
+ */
+.cust-page.is-ledger {
+  overflow: hidden;
+}
+.cust-page.is-ledger > .cust-header,
+.cust-page.is-ledger > .tx-total {
+  flex: none;
+}
+.cust-page.is-ledger > .tx-list {
+  flex: 1 1 0;
+}
+.cust-page.is-ledger > .entry-dock {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.cust-page.is-ledger .entry {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+/* Yer çok darsa (küçük ekran, büyük yazı) yalnızca tarih ve açıklama satırları daralır;
+   alanlar, EKLE düğmesi ve tür sekmeleri her zaman tam görünür */
+.cust-page.is-ledger .entry > * {
+  flex: none;
+}
+.cust-page.is-ledger .entry > .entry-field,
+.cust-page.is-ledger .entry > .entry-desc {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.cust-page.is-ledger .keypad-wrap {
+  flex: none;
+}
+li.tx-empty {
+  list-style: none;
+}

@@ -15,9 +15,7 @@ import {
   type StockMove,
 } from "../data/stock";
 import { parseAmount } from "../lib/amount";
-import { formatDateTime, money } from "../lib/format";
-import { currencyOf } from "../lib/currencies";
-import { currencyOfParty } from "../lib/fx";
+import { currencySymbol, formatDateTime, money } from "../lib/format";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { findMatch } from "../lib/search";
@@ -103,7 +101,8 @@ export default function ProductPage({
   const [keypadOpen, setKeypadOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const [dateValue, setDateValue] = useState<string | null>(null);
-  const [description, setDescription] = useState("");
+  // Açıklama ürünün adıyla dolu gelir; kullanıcı yeniden yazmak zorunda kalmaz, isterse değiştirir
+  const [description, setDescription] = useState(product.name);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selected, setSelected] = useState<StockMove | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -122,6 +121,14 @@ export default function ProductPage({
     return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => setConfirmingDelete(false), [selected]);
+  // Yeni ya da güncellenen hareket listede görünür alana kaydırılır
+  useEffect(() => {
+    if (!justAdded) return;
+    const timer = window.setTimeout(() => {
+      document.querySelector(`[data-move="${justAdded}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [justAdded]);
   useEffect(() => {
     if (!keypadOpen) return;
     const close = (event: MouseEvent) => {
@@ -153,11 +160,6 @@ export default function ProductPage({
   const withPrice = hasPrice(kind);
   const total = qtyV && priceV && withPrice ? qtyV * priceV : 0;
   const partyName = (id?: string | null) => (id ? parties.find((p) => p.id === id)?.name ?? t("Silinmiş kayıt") : "");
-  // Fiyatın para birimi: cari hesaba işlenecekse o hesabın birimi (kur yoktur), değilse ürünün birimi
-  const productCode = currencyOfParty(product.currency);
-  const partyCode = (id: string) => currencyOfParty(parties.find((p) => p.id === id)?.currency);
-  const priceCode = typeof partyId === "string" ? partyCode(partyId) : productCode;
-  const moveCode = (m: StockMove) => m.currency || productCode;
   // Cariye işlenecekse fiyat şart; değilse isteğe bağlı
   const needsPriceNow = hasParty(kind) && typeof partyId === "string";
   const canSave =
@@ -166,9 +168,7 @@ export default function ProductPage({
     (kind !== "SAYIM" || dir !== null) &&
     (!needsPriceNow || (priceV !== null && priceV > 0));
 
-  /** Karttaki fiyat yalnızca ürünün para biriminde önerilir */
-  function defaultPrice(k: StockKind, code = productCode): string {
-    if (code !== productCode) return "";
+  function defaultPrice(k: StockKind): string {
     if (k === "SATIŞ") return asText(product.sellPrice);
     if (k === "ALIŞ" || k === "DEVİR") return asText(product.buyPrice);
     return "";
@@ -186,12 +186,12 @@ export default function ProductPage({
 
   function reset() {
     setQty("");
-    setPrice(defaultPrice(kind, productCode));
+    setPrice(defaultPrice(kind));
     setPriceTouched(false);
     setField("qty");
     setDir(null);
     setPartyId(undefined);
-    setDescription("");
+    setDescription(product.name);
     setDateValue(null);
     setEditingId(null);
   }
@@ -199,7 +199,6 @@ export default function ProductPage({
   function build(forParty: string | null | undefined): StockMove | null {
     if (qtyV === null || qtyV <= 0) return null;
     const p = withPrice && priceV && priceV > 0 ? priceV : undefined;
-    const code = hasParty(kind) && typeof forParty === "string" ? partyCode(forParty) : productCode;
     return {
       id: editingId ?? `sm${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       productId: product.id,
@@ -207,9 +206,9 @@ export default function ProductPage({
       qty: qtyV,
       ...(kind === "SAYIM" && dir ? { dir } : {}),
       ...(p ? { price: p } : {}),
-      ...(p && code !== productCode ? { currency: code } : {}),
       date: dateValue ? new Date(dateValue).toISOString() : new Date().toISOString(),
-      description: description.trim(),
+      // Yalnızca ürün adıysa ayrıca kaydedilmez (ad zaten ürün ekranında ve cari kayıtta yazıyor)
+      description: description.trim() === product.name.trim() ? "" : description.trim(),
       ...(hasParty(kind) && forParty ? { partyId: forParty } : {}),
     };
   }
@@ -221,12 +220,9 @@ export default function ProductPage({
       setPicker({ kind: kind as "SATIŞ" | "ALIŞ", then: "save" });
       return;
     }
-    // Cariye işlenecekse fiyat şart; hesap başka para birimindeyse fiyat o birimde elle girilir (öneri kullanılmaz)
-    const code = typeof forParty === "string" ? partyCode(forParty) : productCode;
-    const priceOk = !!(priceV && priceV > 0) && (code === productCode || priceTouched);
-    if (hasParty(kind) && typeof forParty === "string" && !priceOk) {
+    // Cariye işlenecekse fiyat şart
+    if (hasParty(kind) && typeof forParty === "string" && !(priceV && priceV > 0)) {
       setPartyId(forParty);
-      if (!priceTouched) setPrice(defaultPrice(kind, code));
       setField("price");
       setKeypadOpen(true);
       return;
@@ -254,6 +250,8 @@ export default function ProductPage({
     } else onSaveMove(move);
     setJustAdded(move.id);
     reset();
+    // Kayıttan sonra panel kapanır: girilen hareket listede görünsün
+    setKeypadOpen(false);
   }
 
   function startEdit(m: StockMove) {
@@ -264,7 +262,7 @@ export default function ProductPage({
     setPriceTouched(true);
     setDir(m.dir ?? null);
     setPartyId(m.partyId ?? null);
-    setDescription(m.description);
+    setDescription(m.description || product.name);
     setDateValue(toLocalInput(m.date));
     setSelected(null);
     setField("qty");
@@ -275,7 +273,7 @@ export default function ProductPage({
   const critical = isCritical(product, stock);
 
   return (
-    <div className="cust-page">
+    <div className="cust-page is-ledger">
       <header className="cust-header">
         <button className="round-btn" data-back aria-label={t("Geri")} onClick={onBack}>
           <Svg d="M15 5l-7 7 7 7" />
@@ -288,7 +286,7 @@ export default function ProductPage({
             <strong>{product.name}</strong>
             <small className={critical ? "is-critical" : ""}>
               {t("Stokta {q} {u}", { q: formatQty(stock), u: unit })}
-              {product.sellPrice ? ` · ${t("Satış")} ${money.format(product.sellPrice, product.currency)}` : ""}
+              {product.sellPrice ? ` · ${t("Satış")} ${money.format(product.sellPrice)}` : ""}
             </small>
           </div>
         </div>
@@ -323,7 +321,7 @@ export default function ProductPage({
         {history.map((m) => {
           const sign = moveSign(m);
           return (
-            <li key={m.id} className={`tx ${justAdded === m.id ? "is-new" : ""} ${editingId === m.id ? "is-editing" : ""}`}>
+            <li key={m.id} data-move={m.id} className={`tx ${justAdded === m.id ? "is-new" : ""} ${editingId === m.id ? "is-editing" : ""}`}>
               <button
                 className="tx-hit"
                 type="button"
@@ -344,7 +342,7 @@ export default function ProductPage({
                   </div>
                   {(m.description || m.price) && (
                     <p>
-                      {m.price ? `${formatQty(m.qty)} × ${money.format(m.price, moveCode(m))} = ${money.format(m.qty * m.price, moveCode(m))}` : ""}
+                      {m.price ? `${formatQty(m.qty)} × ${money.format(m.price)} = ${money.format(m.qty * m.price)}` : ""}
                       {m.price && m.description ? " · " : ""}
                       {m.description}
                     </p>
@@ -358,9 +356,9 @@ export default function ProductPage({
             </li>
           );
         })}
+        {/* Boş durum listenin içinde durur: yer darsa liste gibi küçülür, sayfayı uzatmaz */}
+        {history.length === 0 && <li className="tx-empty">{t("Henüz stok hareketi yok.")}</li>}
       </ul>
-
-      {history.length === 0 && <p className="tx-empty">{t("Henüz stok hareketi yok.")}</p>}
 
       <div className="tx-total">
         <span>{t("STOK")}</span>
@@ -401,9 +399,11 @@ export default function ProductPage({
                   rows={1}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  onFocus={() => {
+                  onFocus={(e) => {
                     setTyping(true);
                     setKeypadOpen(false);
+                    // Yalnızca ürün adı yazılıysa tamamı seçilir: yazmaya başlayınca yerine geçer
+                    if (e.target.value.trim() === product.name.trim()) e.target.select();
                   }}
                   onBlur={() => setTyping(false)}
                 />
@@ -434,7 +434,7 @@ export default function ProductPage({
                   setKeypadOpen(true);
                 }}
               >
-                <small>{t("Birim fiyat")} ({currencyOf(priceCode).symbol})</small>
+                <small>{t("Birim fiyat")} ({currencySymbol()})</small>
                 <span className={price ? "" : "is-empty"}>{price || "0"}</span>
               </button>
             )}
@@ -462,7 +462,7 @@ export default function ProductPage({
                 </button>
               )}
               {!hasParty(kind) && <span className="stock-note">{t("Yalnızca stok değişir; müşteri ve kasa etkilenmez")}</span>}
-              {withPrice && <strong>{money.format(total, priceCode)}</strong>}
+              {withPrice && <strong>{money.format(total)}</strong>}
             </div>
             <button
               className="save-btn"
@@ -543,7 +543,6 @@ export default function ProductPage({
             const then = picker.then;
             setPicker(null);
             setPartyId(id);
-            if (!priceTouched) setPrice(defaultPrice(kind, typeof id === "string" ? partyCode(id) : productCode));
             if (then === "save") save(id);
           }}
           onClose={() => setPicker(null)}

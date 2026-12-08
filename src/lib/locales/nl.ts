@@ -1012,11 +1012,6 @@ const dict: Record<string, string> = {
   "set": "set",
   "çuval": "zak",
   "bidon": "jerrycan",
-  // Para birimi
-  "Ana para birimi": "Hoofdvaluta",
-  "İşlem olduğu için para birimi değiştirilemez.": "De valuta kan niet worden gewijzigd omdat er boekingen zijn.",
-  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Bedragen blijven in {code} en worden niet omgerekend. Rapporten en kas tonen elke valuta apart.",
-  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Nieuwe klanten, leveranciers en producten starten in deze valuta. Wijzigen verandert alleen het symbool; bedragen worden niet omgerekend. Rekeningen in andere valuta behouden hun valuta.",
   "Stok eksiye düşüyor": "Voorraad wordt negatief",
   "YİNE DE KAYDET": "TOCH OPSLAAN",
   // Stok türleri
@@ -1024,7 +1019,6 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "UIT",
   "BAŞLANGIÇ": "BEGIN",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Alleen de voorraad verandert; klanten en kas blijven ongewijzigd",
-  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Kies de valuta waarin u de goederen inkoopt; de voorraadwaarde wordt daarin berekend. Bij verkoop wordt de prijs in de valuta van de klant gevraagd.",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "De huidige voorraad wordt als beginvoorraad geboekt. Op kritiek niveau wordt hij rood.",
 };
 

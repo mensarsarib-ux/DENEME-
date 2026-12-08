@@ -3,8 +3,6 @@ import { UNITS, type Product } from "../data/stock";
 import { parseAmount } from "../lib/amount";
 import { t } from "../lib/i18n";
 import { Svg } from "./Icon";
-import CurrencyField from "./CurrencyField";
-import { currencyCode } from "../lib/format";
 
 /** Ürün kutusu simgesi (stok sekmesi ve ürün sayfalarında) */
 export const BOX_ICON = "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10";
@@ -27,12 +25,9 @@ export default function NewProductPage({
   tabName,
   existingNames,
   initial,
-  locked,
   onSave,
   onBack,
 }: {
-  /** Hareketi olan üründe para birimi değiştirilemez */
-  locked?: boolean;
   tabId: string;
   tabName: string;
   existingNames: string[];
@@ -48,7 +43,6 @@ export default function NewProductPage({
   const [critical, setCritical] = useState(asText(initial?.critical));
   const [opening, setOpening] = useState("");
   const [note, setNote] = useState(initial?.note ?? "");
-  const [currency, setCurrency] = useState(initial?.currency || currencyCode());
 
   const trimmed = name.trim();
   const lower = trimmed.toLocaleLowerCase("tr-TR");
@@ -72,7 +66,6 @@ export default function NewProductPage({
       ...(sellV !== undefined && sellV !== null ? { sellPrice: sellV } : {}),
       ...(criticalV !== undefined && criticalV !== null ? { critical: criticalV } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
-      ...(currency !== currencyCode() ? { currency } : {}),
     };
     onSave(product, !initial && openingV ? openingV : undefined);
   }
@@ -132,14 +125,6 @@ export default function NewProductPage({
             ))}
           </div>
         </div>
-
-        <CurrencyField
-          id="product-currency"
-          value={currency}
-          onChange={setCurrency}
-          hint={t("Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.")}
-          locked={locked}
-        />
 
         <div className="field-row">
           <div className="field">

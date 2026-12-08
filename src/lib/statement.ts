@@ -125,10 +125,10 @@ export function buildStatement({ party, accounts, transactions, range }: Stateme
 }
 
 /** "Alacağınız: ₺1.000,00" / "Borcunuz: ₺500,00" */
-export function balanceText(balance: number, code?: string): string {
-  if (balance > 0) return t("Alacağınız: {amount}", { amount: money.format(balance, code) });
-  if (balance < 0) return t("Borcunuz: {amount}", { amount: money.format(-balance, code) });
-  return t("Bakiye: {amount}", { amount: money.format(0, code) });
+export function balanceText(balance: number): string {
+  if (balance > 0) return t("Alacağınız: {amount}", { amount: money.format(balance) });
+  if (balance < 0) return t("Borcunuz: {amount}", { amount: money.format(-balance) });
+  return t("Bakiye: {amount}", { amount: money.format(0) });
 }
 
 /**
@@ -145,9 +145,9 @@ export function statementText(input: StatementInput): string {
   const recent = transactionsOf(input.transactions, input.party.id).slice(-5);
   const balanceLine =
     data.balance > 0
-      ? t("Güncel bakiye: {amount} (ödenecek)", { amount: money.format(data.balance, input.party.currency) })
+      ? t("Güncel bakiye: {amount} (ödenecek)", { amount: money.format(data.balance) })
       : data.balance < 0
-        ? t("Güncel bakiye: {amount} (lehinize)", { amount: money.format(-data.balance, input.party.currency) })
+        ? t("Güncel bakiye: {amount} (lehinize)", { amount: money.format(-data.balance) })
         : t("Hesabınızda açık bakiye bulunmuyor.");
   const business = input.profile.name.trim();
   const lines = [
@@ -159,7 +159,7 @@ export function statementText(input: StatementInput): string {
   ];
   if (recent.length > 0) {
     lines.push("", t("Son hareketler:"));
-    for (const tx of recent) lines.push(`• ${day(tx.date)} · ${title(t(kindOf(tx)))} · ${money.format(tx.amount, input.party.currency)}`);
+    for (const tx of recent) lines.push(`• ${day(tx.date)} · ${title(t(kindOf(tx)))} · ${money.format(tx.amount)}`);
   }
   lines.push("", t("Sorularınız için bize yazabilirsiniz."));
   if (business) lines.push(business);
@@ -298,7 +298,7 @@ export async function renderStatement(input: StatementInput, links: PageLink[] =
   rule(y + 2, 3, RULE);
   y += 5;
   const baseT = y + 44;
-  text(`${t("TOPLAM")} ${party.currency || currencyCode()}`, col.date, baseT, 19, INK, "600");
+  text(`${t("TOPLAM")} ${currencyCode()}`, col.date, baseT, 19, INK, "600");
   text(`${plain(data.totalDebit)}${data.totalCredit ? `  -${plain(data.totalCredit)}` : ""}`, miktarR, baseT, 19, INK, "600", "right");
   text(plain(data.balance), toplamR, baseT + 1, 25, data.balance < 0 ? "#c0392b" : INK, "600", "right");
   y += 60;

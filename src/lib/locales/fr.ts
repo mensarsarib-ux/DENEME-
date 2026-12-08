@@ -1012,11 +1012,6 @@ const dict: Record<string, string> = {
   "set": "lot",
   "çuval": "sac",
   "bidon": "bidon",
-  // Para birimi
-  "Ana para birimi": "Devise principale",
-  "İşlem olduğu için para birimi değiştirilemez.": "La devise ne peut pas être modifiée car des opérations existent.",
-  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Les montants restent en {code} et ne sont pas convertis. Rapports et caisse affichent chaque devise séparément.",
-  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Les nouveaux clients, fournisseurs et produits utilisent cette devise. La changer ne modifie que le symbole ; les montants ne sont pas convertis. Les comptes en autres devises gardent la leur.",
   "Stok eksiye düşüyor": "Le stock devient négatif",
   "YİNE DE KAYDET": "ENREGISTRER QUAND MÊME",
   // Stok türleri
@@ -1024,7 +1019,6 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "SORTIE",
   "BAŞLANGIÇ": "INITIAL",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Seul le stock change ; clients et caisse ne sont pas touchés",
-  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Choisissez la devise d’achat de la marchandise ; la valeur du stock y est calculée. À la vente, le prix est demandé dans la devise du client.",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "La quantité en stock est enregistrée comme stock initial. Au seuil critique, elle s’affiche en rouge.",
 };
 

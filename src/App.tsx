@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Dashboard from "./components/Dashboard";
 import CustomerPage from "./components/CustomerPage";
 import KasaPage from "./components/KasaPage";
@@ -65,9 +65,7 @@ import {
 import { setHapticsEnabled } from "./lib/haptics";
 import type { MenuPage } from "./lib/menu";
 import { useSwipeBack } from "./lib/useSwipeBack";
-import { setCurrency, setDisplayCurrency } from "./lib/format";
-import { currencyOfParty, sortCodes, sumByCurrency } from "./lib/fx";
-import CurrencySwitch from "./components/CurrencySwitch";
+import { setCurrency } from "./lib/format";
 import { getLanguage, locale, setLanguage, t, type Language } from "./lib/i18n";
 import { setDarkHeader } from "./lib/theme";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
@@ -172,51 +170,6 @@ export default function App() {
   const settings = { ...DEFAULT_SETTINGS, ...storedSettings };
   // Alt bileşenler çizilmeden önce para birimi biçimi güncellenir
   setCurrency(settings.currency);
-  /**
-   * Para birimleri: döviz cinsinden hesaplar ana para birimine çevrilmez. Toplam ekranları (ana kart, kasa,
-   * hesaplar, raporlar) seçilen birimin hesaplarını ve işlemlerini gösterir; seçici yalnızca birden çok birim varsa çıkar.
-   */
-  const currencyCodes = sortCodes([settings.currency, ...parties.map((p) => currencyOfParty(p.currency))]);
-  const [viewCurrencyState, setViewCurrency] = useState(settings.currency);
-  const viewCurrency = currencyCodes.includes(viewCurrencyState) ? viewCurrencyState : settings.currency;
-  const viewParties = useMemo(
-    () => (currencyCodes.length < 2 ? parties : parties.filter((p) => currencyOfParty(p.currency) === viewCurrency)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [parties, viewCurrency, currencyCodes.length],
-  );
-  const viewTx = useMemo(() => {
-    if (viewParties === parties) return transactions;
-    const ids = new Set(viewParties.map((p) => p.id));
-    return transactions.filter((tx) => ids.has(tx.customerId));
-  }, [transactions, parties, viewParties]);
-  // Kasa açılış bakiyeleri ana para birimindedir; başka birim seçiliyken sıfır sayılır
-  const viewAccounts = viewCurrency === settings.currency ? accounts : accounts.map((a) => ({ ...a, opening: 0 }));
-  // Toplam ekranlarında varsayılan biçim seçilen birimdir; diğer ekranlar ana para birimini (ya da hesabın birimini) kullanır
-  setDisplayCurrency(
-    view.name === "home" || view.name === "kasa" || (view.name === "menu" && (view.page === "accounts" || view.page === "reports"))
-      ? viewCurrency
-      : null,
-  );
-  /**
-   * Ana para birimi değişirken döviz cinsinden hesap varsa: birimi boş (ana birimi izleyen) hesaplar ve ürünler
-   * eski ana birimde sabitlenir, yeni ana birimdekilerin alanı boşaltılır. Böylece TL hesaplar bir anda $ görünmez.
-   */
-  function changeSettings(next: typeof settings) {
-    const oldMain = settings.currency;
-    const newMain = next.currency;
-    if (oldMain !== newMain && [...parties, ...products].some((x) => x.currency)) {
-      const pin = <T extends { currency?: string }>(x: T): T => {
-        const code = x.currency || oldMain;
-        return code === newMain ? { ...x, currency: undefined } : { ...x, currency: code };
-      };
-      setParties((prev) => prev.map(pin));
-      setProducts((prev) => prev.map(pin));
-    }
-    setSettings(next);
-  }
-  const currencySwitch = (
-    <CurrencySwitch codes={currencyCodes} value={viewCurrency} onChange={setViewCurrency} />
-  );
   // Yazı boyutu kök yazı boyutunu değiştirir; tüm metinler rem ile ölçeklenir
   document.documentElement.style.fontSize = { small: "16px", medium: "18px", large: "20px" }[settings.textSize] ?? "16px";
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -811,7 +764,7 @@ export default function App() {
         id: g.id,
         name: g.name,
         count: members.length,
-        totals: sumByCurrency(members, (m) => m.currency, (m) => balanceOf(transactions, m.id)),
+        total: members.reduce((sum, m) => sum + balanceOf(transactions, m.id), 0),
       };
     }),
     ...stockTabs.map((g) => {
@@ -820,7 +773,7 @@ export default function App() {
         id: g.id,
         name: g.name,
         count: items.length,
-        totals: sumByCurrency(items, (p) => p.currency, (p) => stockValue(p, stockMoves)),
+        total: items.reduce((sum, p) => sum + stockValue(p, stockMoves), 0),
         stock: true,
       };
     }),
@@ -865,8 +818,7 @@ export default function App() {
       customerId: move.partyId,
       type: move.kind,
       date: move.date,
-      // Fiyat cari hesabın para birimindedir (ürününkinden farklıysa hareketin currency alanı dolu)
-      description: moveTxDescription(product, move.qty, money.format(move.price, move.currency || product.currency), move.description),
+      description: moveTxDescription(product, move.qty, money.format(move.price), move.description),
       amount: Math.round(move.qty * move.price * 100) / 100,
       stockMoveId: move.id,
     };
@@ -1081,7 +1033,6 @@ export default function App() {
           .filter((p) => p.id !== editing?.id)
           .map((p) => p.name)}
         initial={editing}
-        locked={!!editing && stockMoves.some((m) => m.productId === editing.id && m.price)}
         onBack={() => go(back)}
         onSave={(product, opening) => {
           if (editing) {
@@ -1118,6 +1069,7 @@ export default function App() {
       const here: View = view;
       return (
         <ProductPage
+          key={product.id}
           product={product}
           moves={stockMoves}
           parties={parties}
@@ -1177,7 +1129,6 @@ export default function App() {
             .filter((p) => p.id !== party.id)
             .map((p) => p.name)}
           initial={party}
-          locked={transactions.some((tx) => tx.customerId === party.id)}
           onBack={() => go(back)}
           onSave={(updated) => {
             // Formda olmayan alanlar (arşiv durumu) korunur
@@ -1192,11 +1143,10 @@ export default function App() {
   if (view.name === "kasa") {
     return (
       <KasaPage
-        accounts={viewAccounts}
+        accounts={accounts}
         initialAccount={view.account}
-        parties={viewParties}
-        transactions={viewTx}
-        currencySwitch={currencySwitch}
+        parties={parties}
+        transactions={transactions}
         onBack={() => go(view.back ?? { name: "home" })}
       />
     );
@@ -1212,10 +1162,8 @@ export default function App() {
       case "accounts":
         return (
           <AccountsPage
-            accounts={viewAccounts}
-            transactions={viewTx}
-            currencySwitch={currencySwitch}
-            canEditOpening={viewCurrency === settings.currency}
+            accounts={accounts}
+            transactions={transactions}
             onUpdateOpening={(id, opening) =>
               setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, opening } : a)))
             }
@@ -1226,10 +1174,9 @@ export default function App() {
       case "reports":
         return (
           <ReportsPage
-            parties={viewParties}
-            transactions={viewTx}
-            currencySwitch={currencySwitch}
-            accounts={viewAccounts}
+            parties={parties}
+            transactions={transactions}
+            accounts={accounts}
             businessName={profile.name}
             onOpenParty={openParty}
             onBack={toHome}
@@ -1285,7 +1232,7 @@ export default function App() {
             language={language}
             onLanguage={changeLanguage}
             backupText={backupText}
-            onChange={changeSettings}
+            onChange={setSettings}
             account={
               session
                 ? {
@@ -1458,10 +1405,6 @@ export default function App() {
       activeTab={currentTab}
       tabs={tabs}
       transactions={transactions}
-      viewTransactions={viewTx}
-      viewParties={viewParties}
-      viewAccounts={viewAccounts}
-      currencySwitch={currencySwitch}
       highlightId={addedId}
       onSelectParty={(id) => go({ name: "party", id })}
       onArchive={(id) => setArchived(id, true)}

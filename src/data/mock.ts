@@ -45,8 +45,6 @@ export interface Customer {
   note?: string;
   /** Arşivdeki kayıt ana listede görünmez; verileri ve analizleri silinmez */
   archived?: boolean;
-  /** Hesabın para birimi (USD, EUR…). Boşsa uygulamanın ana para birimidir; işlem tutarları bu birimdedir, çevrilmez */
-  currency?: string;
 }
 
 export const initialCustomers: Customer[] = [

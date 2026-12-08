@@ -1012,11 +1012,6 @@ const dict: Record<string, string> = {
   "set": "组",
   "çuval": "袋",
   "bidon": "桶",
-  // Para birimi
-  "Ana para birimi": "主币种",
-  "İşlem olduğu için para birimi değiştirilemez.": "已有记录，无法更改币种。",
-  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "金额以 {code} 保存，不做换算。报表和现金按币种分别显示。",
-  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "新客户、供应商和商品默认使用此币种。更改只会改变符号，金额不换算。其他币种的账户保持其币种。",
   "Stok eksiye düşüyor": "库存将低于零",
   "YİNE DE KAYDET": "仍然保存",
   // Stok türleri
@@ -1024,7 +1019,6 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "出库",
   "BAŞLANGIÇ": "期初",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "仅库存变化；客户和现金不受影响",
-  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "请选择采购该商品所用的币种；库存价值按此币种计算。销售时按客户的币种填写价格。",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "现有数量将作为期初记录。降到警戒库存时显示为红色。",
 };
 

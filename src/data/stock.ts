@@ -58,8 +58,6 @@ export interface Product {
   /** Varsayılan alış ve satış birim fiyatı (girişte önerilir) */
   buyPrice?: number;
   sellPrice?: number;
-  /** Fiyatların para birimi; boşsa ana para birimi (stok değeri bu birimde toplanır) */
-  currency?: string;
   /** Bu miktarın altına düşünce listede uyarı */
   critical?: number;
   note?: string;
@@ -84,11 +82,6 @@ export interface StockMove {
   dir?: 1 | -1;
   /** Birim fiyat (satışta satış, alışta ve devirde maliyet fiyatı) */
   price?: number;
-  /**
-   * Fiyatın para birimi, yalnızca ürünün biriminden farklıysa dolu: döviz cinsinden bir hesaba satış/alışta
-   * fiyat o hesabın biriminde girilir (kur yoktur). Bu hareketler stok maliyetine katılmaz.
-   */
-  currency?: string;
   /** ISO tarih-saat */
   date: string;
   description: string;
@@ -139,12 +132,12 @@ export function qtyOf(moves: StockMove[], productId: string): number {
 export function unitCost(p: Product, moves: StockMove[]): number {
   if (p.buyPrice) return p.buyPrice;
   const last = movesOf(moves, p.id)
-    .filter((m) => (m.kind === "ALIŞ" || m.kind === "DEVİR") && m.price && !m.currency)
+    .filter((m) => (m.kind === "ALIŞ" || m.kind === "DEVİR") && m.price)
     .pop();
   return last?.price ?? 0;
 }
 
-/** Stok değeri: eldeki miktar × birim maliyet, ürünün para biriminde (eksi stok değeri sıfır sayılır) */
+/** Stok değeri: eldeki miktar × birim maliyet (eksi stok değeri sıfır sayılır) */
 export function stockValue(p: Product, moves: StockMove[]): number {
   return Math.max(0, qtyOf(moves, p.id)) * unitCost(p, moves);
 }
@@ -162,7 +155,9 @@ export function isCritical(p: Product, qty: number): boolean {
 /** Cari hesaba yazılan işlemin açıklaması: "Keten kumaş · 12,5 m × 85,00 ₺ · not" */
 export function moveTxDescription(p: Product, qty: number, priceText: string, note: string): string {
   const head = `${p.name} · ${formatQty(qty)} ${unitShort(p.unit)} × ${priceText}`;
-  return note.trim() ? `${head} · ${note.trim()}` : head;
+  // Not yalnızca ürünün adıysa tekrar yazılmaz
+  const extra = note.trim();
+  return extra && extra !== p.name.trim() ? `${head} · ${extra}` : head;
 }
 
 /** Örnek veriler: yalnızca hesapsız denemede (demo) gösterilir */

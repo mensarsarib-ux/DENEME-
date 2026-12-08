@@ -758,11 +758,6 @@ export const extra: Record<string, string> = {
   "set": "set",
   "çuval": "sack",
   "bidon": "can",
-  // Para birimi
-  "Ana para birimi": "Main currency",
-  "İşlem olduğu için para birimi değiştirilemez.": "The currency can’t be changed because there are entries.",
-  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Amounts are kept in {code} and not converted. Reports and cash show each currency separately.",
-  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "New customers, suppliers and products start in this currency. Changing it only changes the symbol; existing amounts are not converted. Accounts in other currencies keep their own currency.",
   "Stok eksiye düşüyor": "Stock goes below zero",
   "YİNE DE KAYDET": "SAVE ANYWAY",
   // Stok türleri
@@ -770,6 +765,5 @@ export const extra: Record<string, string> = {
   "ÇIKIŞ": "OUT",
   "BAŞLANGIÇ": "OPENING",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Only stock changes; customers and cash are not affected",
-  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Choose the currency you buy the goods in; stock value is calculated in it. When selling, the price is asked in the customer’s currency.",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "The quantity on hand is recorded as the opening amount. When stock falls to the critical level it shows in red.",
 };

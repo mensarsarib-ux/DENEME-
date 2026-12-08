@@ -1012,11 +1012,6 @@ const dict: Record<string, string> = {
   "set": "सेट",
   "çuval": "बोरी",
   "bidon": "कनस्तर",
-  // Para birimi
-  "Ana para birimi": "मुख्य मुद्रा",
-  "İşlem olduğu için para birimi değiştirilemez.": "लेनदेन होने के कारण मुद्रा नहीं बदली जा सकती।",
-  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "राशियां {code} में रहती हैं, बदली नहीं जातीं। रिपोर्ट और नकद हर मुद्रा अलग दिखाते हैं।",
-  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "नए ग्राहक, आपूर्तिकर्ता और उत्पाद इसी मुद्रा में शुरू होते हैं। बदलने पर केवल चिह्न बदलता है; राशियां नहीं बदलतीं। अन्य मुद्रा वाले खाते अपनी मुद्रा में रहते हैं।",
   "Stok eksiye düşüyor": "स्टॉक शून्य से नीचे जा रहा है",
   "YİNE DE KAYDET": "फिर भी सहेजें",
   // Stok türleri
@@ -1024,7 +1019,6 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "जावक",
   "BAŞLANGIÇ": "प्रारंभ",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "केवल स्टॉक बदलता है; ग्राहक और नकद प्रभावित नहीं होते",
-  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "जिस मुद्रा में माल खरीदते हैं वही चुनें; स्टॉक मूल्य उसी में गिना जाता है। बिक्री में मूल्य ग्राहक की मुद्रा में पूछा जाता है।",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "उपलब्ध मात्रा प्रारंभिक के रूप में दर्ज होगी। महत्वपूर्ण स्तर पर यह लाल दिखेगी।",
 };
 

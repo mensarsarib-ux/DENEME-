@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BusinessPlus from "./BusinessPlus";
 import { activeWorkspace, businessList, switchWorkspace } from "../lib/storage";
 import { businessColor } from "../lib/business-colors";
@@ -21,7 +21,6 @@ import PartyTabs, { type TabInfo } from "./PartyTabs";
 import { Svg } from "./Icon";
 import { haptic } from "../lib/haptics";
 import { formatQty, isCritical, qtyOf, unitShort, type Product, type StockMove } from "../data/stock";
-import { currencyOfParty } from "../lib/fx";
 
 /** Logo yoksa firma kutusunda görünen dükkân simgesi */
 const SHOP_ICON = "M5 21V6l7-3 7 3v15M9 21v-5h6v5M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15";
@@ -68,8 +67,6 @@ interface Row {
   id: string;
   name: string;
   balance: number;
-  /** Hesabın para birimi (boşsa ana para birimi) */
-  currency?: string;
   /** Aramada eşleşen kısım; arama yoksa null */
   range: MatchRange | null;
   /** Ürün satırı: bakiye yerine eldeki miktar */
@@ -78,15 +75,12 @@ interface Row {
 
 export default function Dashboard({
   profile,
+  accounts,
   members,
   parties,
   activeTab,
   tabs,
   transactions,
-  viewTransactions,
-  viewParties,
-  viewAccounts,
-  currencySwitch,
   highlightId,
   onSelectParty,
   onArchive,
@@ -129,14 +123,7 @@ export default function Dashboard({
   activeTab: string;
   /** Müşteriler, Tedarikçiler ve kullanıcının sekmeleri */
   tabs: TabInfo[];
-  /** Tüm işlemler, hesapların kendi para biriminde (satırdaki bakiye bu birimde yazılır) */
   transactions: Transaction[];
-  /** Ana karttaki özet ve kasa: yalnızca seçilen para birimindeki hesaplar ve işlemleri (kur yoktur) */
-  viewTransactions: Transaction[];
-  viewParties: Customer[];
-  viewAccounts: Account[];
-  /** Birden çok para birimi varsa seçici */
-  currencySwitch?: ReactNode;
   /** Az önce eklenen kayıt: listede kaydırılıp vurgulanır */
   highlightId?: string | null;
   onSelectParty: (id: string) => void;
@@ -233,7 +220,6 @@ export default function Dashboard({
         id: c.id,
         name: c.name,
         balance: balanceOf(transactions, c.id),
-        currency: c.currency,
         range: null,
       })))
     .sort((a, b) => {
@@ -254,7 +240,7 @@ export default function Dashboard({
     ? [
         ...parties
           .filter((c) => !c.archived)
-          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), currency: c.currency, range: findMatch(c.name, query) })),
+          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), range: findMatch(c.name, query) })),
         ...products.map((p) => productRow(p, findMatch(p.name, query))),
       ]
         .filter((r) => r.range !== null)
@@ -431,8 +417,7 @@ export default function Dashboard({
               durur, alt bölüm kayarak üzerini kapatır. */}
           {!searchOpen && (
             <section className="summary" ref={summaryRef}>
-              {currencySwitch}
-              <StatsCarousel transactions={viewTransactions} parties={viewParties} />
+              <StatsCarousel transactions={transactions} parties={parties} />
             </section>
           )}
 
@@ -457,7 +442,7 @@ export default function Dashboard({
               >
                 <span className="row-name">{t("Kasa")}</span>
                 <span className="row-amount">
-                  {cashRevealed ? money.format(cashTotal(viewTransactions, viewAccounts)) : "••••••"}
+                  {cashRevealed ? money.format(cashTotal(transactions, accounts)) : "••••••"}
                   <span className="row-chevron" aria-hidden="true">
                     ›
                   </span>
@@ -529,7 +514,7 @@ export default function Dashboard({
                     </span>
                   ) : (
                     <span className={`row-amount ${r.balance < 0 ? "is-debt" : ""}`}>
-                      {money.format(r.balance, currencyOfParty(r.currency))}
+                      {money.format(r.balance)}
                     </span>
                   )}
                 </PartyRow>

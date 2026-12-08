@@ -7,13 +7,12 @@ import { currentDeviceId, listDevices, removeDevice, type DeviceInfo, type Sessi
 import type { Settings } from "../data/mock";
 import { LANGUAGES, currencyName, locale, t, type Language } from "../lib/i18n";
 import { onIOS } from "../lib/platform";
-import { currencyOf } from "../lib/currencies";
+import { CURRENCIES, currencyOf } from "../lib/currencies";
 import { haptic } from "../lib/haptics";
 import { saveTextFile } from "../lib/saveBackup";
 import { MENU_ITEMS } from "../lib/menu";
 import type { SyncStatus } from "../lib/useCloudSync";
 import PageHeader from "./PageHeader";
-import CurrencySheet from "./CurrencySheet";
 
 const ICON = MENU_ITEMS.find((m) => m.page === "settings")!.icon;
 
@@ -531,7 +530,7 @@ export default function SettingsPage({
             </span>
             <span className="drawer-chevron" aria-hidden="true">›</span>
           </button>
-          <p className="field-hint">{t("Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.")}</p>
+          <p className="field-hint">{t("Yalnızca gösterilen simge değişir; mevcut tutarlar başka bir para birimine çevrilmez.")}</p>
         </section>
 
           </>
@@ -635,14 +634,35 @@ export default function SettingsPage({
       </div>
 
       {pickingCurrency && (
-        <CurrencySheet
-          value={settings.currency}
-          onPick={(code) => {
-            set("currency", code);
-            setPickingCurrency(false);
-          }}
-          onClose={() => setPickingCurrency(false)}
-        />
+        <div className="action-backdrop" onClick={() => setPickingCurrency(false)}>
+          <div className="action-sheet currency-sheet" role="dialog" aria-label={t("Para birimi seç")} onClick={(e) => e.stopPropagation()}>
+            <div className="action-handle" aria-hidden="true" />
+            <h2 className="sheet-title">{t("Para birimi seç")}</h2>
+            <ul className="currency-list">
+              {CURRENCIES.map((c) => (
+                <li key={c.code}>
+                  <button
+                    type="button"
+                    className={`currency-option ${c.code === settings.currency ? "is-active" : ""}`}
+                    aria-pressed={c.code === settings.currency}
+                    onClick={() => {
+                      haptic("success");
+                      set("currency", c.code);
+                      setPickingCurrency(false);
+                    }}
+                  >
+                    <span className="currency-badge" aria-hidden="true">{c.symbol}</span>
+                    <span className="setting-text">
+                      <strong>{c.flag} {currencyName(c.code, c.name)}</strong>
+                      <small>{c.code}</small>
+                    </span>
+                    {c.code === settings.currency && <span className="currency-check" aria-hidden="true">✓</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
 
       {confirmDelete && account && (

@@ -1012,11 +1012,6 @@ const dict: Record<string, string> = {
   "set": "наб.",
   "çuval": "міш.",
   "bidon": "каністра",
-  // Para birimi
-  "Ana para birimi": "Основна валюта",
-  "İşlem olduğu için para birimi değiştirilemez.": "Валюту не можна змінити: вже є операції.",
-  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Суми зберігаються в {code} і не перераховуються. Звіти та каса показують кожну валюту окремо.",
-  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Нові клієнти, постачальники й товари створюються в цій валюті. У разі зміни змінюється лише символ; суми не перераховуються. Рахунки в інших валютах залишаються у своїй валюті.",
   "Stok eksiye düşüyor": "Залишок іде в мінус",
   "YİNE DE KAYDET": "УСЕ ОДНО ЗБЕРЕГТИ",
   // Stok türleri
@@ -1024,7 +1019,6 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "ВИДАТОК",
   "BAŞLANGIÇ": "ПОЧАТОК",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Змінюється лише залишок; клієнти та каса не зачіпаються",
-  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Виберіть валюту, в якій закуповуєте товар; вартість залишку рахується в ній. Під час продажу ціна запитується у валюті клієнта.",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "Поточний залишок записується як початковий. На критичному рівні він виділяється червоним.",
 };
 

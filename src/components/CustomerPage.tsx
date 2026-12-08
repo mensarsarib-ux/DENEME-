@@ -311,7 +311,7 @@ export default function CustomerPage({
   }
 
   return (
-    <div className="cust-page">
+    <div className="cust-page is-ledger">
       <header className="cust-header">
         <button className="round-btn" data-back aria-label={t("Geri")} onClick={onBack}>
           <Svg d="M15 5l-7 7 7 7" />
@@ -425,19 +425,19 @@ export default function CustomerPage({
                 </div>
                 <span className={`tx-amount ${row.type === "TAHSİLAT" ? "is-in" : outflow ? "is-debt" : ""}`}>
                   {outflow ? "-" : ""}
-                  {money.format(row.amount, customer.currency)}
+                  {money.format(row.amount)}
                 </span>
               </button>
             </li>
           );
         })}
+        {/* Boş durum listenin içinde durur: yer darsa liste gibi küçülür, sayfayı uzatmaz */}
+        {history.length === 0 && <li className="tx-empty">{t("Henüz hareket yok.")}</li>}
       </ul>
-
-      {history.length === 0 && <p className="tx-empty">{t("Henüz hareket yok.")}</p>}
 
       <div className="tx-total">
         <span>{t("TOPLAM")}</span>
-        <strong>{money.format(balanceOf(transactions, customer.id), customer.currency)}</strong>
+        <strong>{money.format(balanceOf(transactions, customer.id))}</strong>
       </div>
 
       {/* Alt bölüm: işlem girişi ve tuş takımı */}
@@ -712,7 +712,7 @@ export default function CustomerPage({
                 className={`tx-amount ${selected.type === "TAHSİLAT" ? "is-in" : signOf(selected.type) < 0 ? "is-debt" : ""}`}
               >
                 {signOf(selected.type) < 0 ? "-" : ""}
-                {money.format(selected.amount, customer.currency)}
+                {money.format(selected.amount)}
               </span>
             </div>
             {selected.stockMoveId && (
@@ -811,8 +811,8 @@ export default function CustomerPage({
             </h2>
             <p className="sheet-note">
               {asking.type === "TAHSİLAT"
-                ? t("{amount} nakit mi alındı, bankaya mı geldi?", { amount: money.format(asking.amount, customer.currency) })
-                : t("{amount} nakit mi ödendi, bankadan mı çıktı?", { amount: money.format(asking.amount, customer.currency) })}
+                ? t("{amount} nakit mi alındı, bankaya mı geldi?", { amount: money.format(asking.amount) })
+                : t("{amount} nakit mi ödendi, bankadan mı çıktı?", { amount: money.format(asking.amount) })}
             </p>
             <div className="period-options">
               {accounts.map((a) => (
