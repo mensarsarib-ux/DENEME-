@@ -977,7 +977,6 @@ const dict: Record<string, string> = {
   "Eldeki miktar": "Поточний залишок",
   "Kritik seviye": "Критичний рівень",
   "Stok bu seviyeye düşünce listede kırmızı görünür.": "У разі досягнення цього рівня залишок виділяється червоним.",
-  "Eldeki miktar açılış (devir) olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "Поточний залишок записується як початковий. На критичному рівні він виділяється червоним.",
   "SAYIM": "ІНВЕНТАРИЗАЦІЯ",
   "FİRE": "СПИСАННЯ",
   "Adet": "Штука",
@@ -1020,6 +1019,13 @@ const dict: Record<string, string> = {
   "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Нові клієнти, постачальники й товари створюються в цій валюті. У разі зміни змінюється лише символ; суми не перераховуються. Рахунки в інших валютах залишаються у своїй валюті.",
   "Stok eksiye düşüyor": "Залишок іде в мінус",
   "YİNE DE KAYDET": "УСЕ ОДНО ЗБЕРЕГТИ",
+  // Stok türleri
+  "GİRİŞ": "НАДХОДЖЕННЯ",
+  "ÇIKIŞ": "ВИДАТОК",
+  "BAŞLANGIÇ": "ПОЧАТОК",
+  "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Змінюється лише залишок; клієнти та каса не зачіпаються",
+  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Виберіть валюту, в якій закуповуєте товар; вартість залишку рахується в ній. Під час продажу ціна запитується у валюті клієнта.",
+  "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "Поточний залишок записується як початковий. На критичному рівні він виділяється червоним.",
 };
 
 export default dict;

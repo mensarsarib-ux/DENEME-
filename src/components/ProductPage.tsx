@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Customer, Group } from "../data/mock";
 import {
-  STOCK_KINDS,
+  ENTRY_KINDS,
   formatQty,
   hasParty,
   hasPrice,
@@ -30,6 +30,8 @@ import { Svg } from "./Icon";
 export const STOCK_ACCENT: Record<StockKind, { color: string; fill: string; glow: string }> = {
   SATIŞ: { color: "#3c8fd9", fill: "#3c8fd9", glow: "rgba(60, 143, 217, 0.55)" },
   ALIŞ: { color: "#e4574a", fill: "#e4574a", glow: "rgba(228, 87, 74, 0.55)" },
+  GİRİŞ: { color: "#3fbf82", fill: "#3fbf82", glow: "rgba(63, 191, 130, 0.55)" },
+  ÇIKIŞ: { color: "#f0913f", fill: "#e07f2c", glow: "rgba(240, 145, 63, 0.55)" },
   DEVİR: { color: "#a786f2", fill: "#8f6be8", glow: "rgba(167, 134, 242, 0.55)" },
   SAYIM: { color: "#2bb3b1", fill: "#1f9e9c", glow: "rgba(43, 179, 177, 0.55)" },
   FİRE: { color: "#f0913f", fill: "#e07f2c", glow: "rgba(240, 145, 63, 0.55)" },
@@ -39,7 +41,10 @@ export const STOCK_ACCENT: Record<StockKind, { color: string; fill: string; glow
 const KIND_LABEL: Record<StockKind, string> = {
   SATIŞ: "SATIŞ",
   ALIŞ: "ALIŞ",
-  DEVİR: "DEVİR",
+  GİRİŞ: "GİRİŞ",
+  ÇIKIŞ: "ÇIKIŞ",
+  // Kayıtta DEVİR olarak durur (eski kayıtlar bozulmasın), ekranda BAŞLANGIÇ yazar
+  DEVİR: "BAŞLANGIÇ",
   SAYIM: "SAYIM",
   FİRE: "FİRE",
 };
@@ -456,6 +461,7 @@ export default function ProductPage({
                         : t("Tedarikçi seç ›")}
                 </button>
               )}
+              {!hasParty(kind) && <span className="stock-note">{t("Yalnızca stok değişir; müşteri ve kasa etkilenmez")}</span>}
               {withPrice && <strong>{money.format(total, priceCode)}</strong>}
             </div>
             <button
@@ -494,7 +500,8 @@ export default function ProductPage({
           )}
 
           <div className="entry-tabs is-fit" role="tablist" aria-label={t("İşlem türü")}>
-            {STOCK_KINDS.map((k) => (
+            {/* Eski bir SAYIM/FİRE kaydı düzenlenirken kendi türü de sekmelerde görünür */}
+            {(ENTRY_KINDS.includes(kind) ? ENTRY_KINDS : [...ENTRY_KINDS, kind]).map((k) => (
               <button
                 key={k}
                 role="tab"

@@ -65,9 +65,14 @@ export interface Product {
   note?: string;
 }
 
-/** Hareket türleri: ekrandaki sıra bu sıradır */
-export const STOCK_KINDS = ["SATIŞ", "ALIŞ", "DEVİR", "SAYIM", "FİRE"] as const;
+/**
+ * Hareket türleri. Ekranda girilebilenler ENTRY_KINDS sırasıyla gösterilir:
+ * SATIŞ ve ALIŞ müşteri/tedarikçi hesabına yazılır; GİRİŞ, ÇIKIŞ ve BAŞLANGIÇ (DEVİR) yalnızca miktarı değiştirir,
+ * müşteriyle ve kasayla bağlantısı yoktur. SAYIM ve FİRE eski kayıtlar içindir (görünür ve düzenlenebilir, yeni girilmez).
+ */
+export const STOCK_KINDS = ["SATIŞ", "ALIŞ", "GİRİŞ", "ÇIKIŞ", "DEVİR", "SAYIM", "FİRE"] as const;
 export type StockKind = (typeof STOCK_KINDS)[number];
+export const ENTRY_KINDS: StockKind[] = ["SATIŞ", "ALIŞ", "GİRİŞ", "ÇIKIŞ", "DEVİR"];
 
 export interface StockMove {
   id: string;
@@ -97,9 +102,11 @@ export interface StockMove {
 export function moveSign(m: Pick<StockMove, "kind" | "dir">): number {
   switch (m.kind) {
     case "ALIŞ":
+    case "GİRİŞ":
     case "DEVİR":
       return 1;
     case "SATIŞ":
+    case "ÇIKIŞ":
     case "FİRE":
       return -1;
     case "SAYIM":
@@ -178,11 +185,11 @@ export const sampleProducts: Product[] = [
 export const sampleMoves: StockMove[] = [
   { id: "sm1", productId: "p1", kind: "DEVİR", qty: 300, price: 85, date: ago(30, 9), description: "Açılış" },
   { id: "sm2", productId: "p1", kind: "SATIŞ", qty: 60, price: 120, date: ago(5, 11), description: "Örnek satış" },
-  { id: "sm3", productId: "p1", kind: "FİRE", qty: 4, date: ago(3, 16), description: "Lekeli parça" },
+  { id: "sm3", productId: "p1", kind: "ÇIKIŞ", qty: 4, date: ago(3, 16), description: "Lekeli parça (fire)" },
   { id: "sm4", productId: "p2", kind: "DEVİR", qty: 120, price: 210, date: ago(30, 9), description: "Açılış" },
   { id: "sm5", productId: "p2", kind: "ALIŞ", qty: 50, price: 205, date: ago(8, 10), description: "Örnek alış" },
   { id: "sm6", productId: "p2", kind: "SATIŞ", qty: 140, price: 285, date: ago(2, 14), description: "Örnek satış" },
   { id: "sm7", productId: "p3", kind: "DEVİR", qty: 8, price: 2400, date: ago(30, 9), description: "Açılış" },
   { id: "sm8", productId: "p4", kind: "DEVİR", qty: 1500, price: 4.5, date: ago(30, 9), description: "Açılış" },
-  { id: "sm9", productId: "p4", kind: "SAYIM", qty: 12, dir: -1, date: ago(1, 18), description: "Ay sonu sayımı" },
+  { id: "sm9", productId: "p4", kind: "GİRİŞ", qty: 200, date: ago(1, 18), description: "Atölyeden geldi" },
 ];

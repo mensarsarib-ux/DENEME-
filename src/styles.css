@@ -5016,6 +5016,13 @@ a.action-btn:visited {
   font-size: 1.15rem;
   font-variant-numeric: tabular-nums;
 }
+/* GİRİŞ, ÇIKIŞ, BAŞLANGIÇ: cariye ve kasaya dokunmadığını hatırlatan kısa not */
+.stock-note {
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: end;
+}
 .stock-party {
   max-width: 100%;
   overflow: hidden;
@@ -5138,8 +5145,11 @@ a.action-btn:visited {
 .entry-tabs.is-fit button {
   flex: 1 0 auto;
   min-width: calc((100% - 16px) / 5);
-  padding-inline: 6px;
+  padding-inline: 2px;
+  letter-spacing: 0;
+  font-size: 0.72rem;
 }
+.entry-tabs.is-fit { gap: 2px; }
 
 /* Para birimi: form alanı ve toplam ekranlarındaki seçici (kur yoktur, her birim ayrı gösterilir) */
 .currency-current.is-field:disabled { cursor: default; opacity: 0.75; }

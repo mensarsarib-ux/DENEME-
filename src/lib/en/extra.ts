@@ -723,7 +723,6 @@ export const extra: Record<string, string> = {
   "Eldeki miktar": "Quantity on hand",
   "Kritik seviye": "Critical level",
   "Stok bu seviyeye düşünce listede kırmızı görünür.": "When stock falls to this level it shows in red in the list.",
-  "Eldeki miktar açılış (devir) olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "The quantity on hand is recorded as the opening balance. When stock falls to the critical level it shows in red.",
   "SAYIM": "COUNT",
   "FİRE": "WASTE",
   "Adet": "Piece",
@@ -766,4 +765,11 @@ export const extra: Record<string, string> = {
   "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "New customers, suppliers and products start in this currency. Changing it only changes the symbol; existing amounts are not converted. Accounts in other currencies keep their own currency.",
   "Stok eksiye düşüyor": "Stock goes below zero",
   "YİNE DE KAYDET": "SAVE ANYWAY",
+  // Stok türleri
+  "GİRİŞ": "IN",
+  "ÇIKIŞ": "OUT",
+  "BAŞLANGIÇ": "OPENING",
+  "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Only stock changes; customers and cash are not affected",
+  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Choose the currency you buy the goods in; stock value is calculated in it. When selling, the price is asked in the customer’s currency.",
+  "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "The quantity on hand is recorded as the opening amount. When stock falls to the critical level it shows in red.",
 };

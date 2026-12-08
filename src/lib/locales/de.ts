@@ -1013,7 +1013,6 @@ const dict: Record<string, string> = {
   "Eldeki miktar": "Aktueller Bestand",
   "Kritik seviye": "Mindestbestand",
   "Stok bu seviyeye düşünce listede kırmızı görünür.": "Fällt der Bestand auf diesen Wert, wird er rot angezeigt.",
-  "Eldeki miktar açılış (devir) olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "Der aktuelle Bestand wird als Eröffnungsbestand gebucht. Erreicht er den Mindestbestand, wird er rot angezeigt.",
   "SAYIM": "INVENTUR",
   "FİRE": "SCHWUND",
   "Adet": "Stück",
@@ -1056,6 +1055,13 @@ const dict: Record<string, string> = {
   "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Neue Kunden, Lieferanten und Produkte starten in dieser Währung. Eine Änderung ändert nur das Symbol; Beträge werden nicht umgerechnet. Konten in anderen Währungen behalten ihre Währung.",
   "Stok eksiye düşüyor": "Bestand wird negativ",
   "YİNE DE KAYDET": "TROTZDEM SPEICHERN",
+  // Stok türleri
+  "GİRİŞ": "EINGANG",
+  "ÇIKIŞ": "AUSGANG",
+  "BAŞLANGIÇ": "ANFANG",
+  "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Nur der Bestand ändert sich; Kunden und Kasse bleiben unberührt",
+  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Wählen Sie die Währung, in der Sie die Ware einkaufen; der Bestandswert wird darin berechnet. Beim Verkauf wird der Preis in der Währung des Kunden abgefragt.",
+  "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "Der aktuelle Bestand wird als Anfangsbestand gebucht. Erreicht er den Mindestbestand, wird er rot angezeigt.",
 };
 
 export default dict;

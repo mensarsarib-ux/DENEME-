@@ -977,7 +977,6 @@ const dict: Record<string, string> = {
   "Eldeki miktar": "الكمية المتوفرة",
   "Kritik seviye": "المستوى الحرج",
   "Stok bu seviyeye düşünce listede kırmızı görünür.": "عند وصول المخزون لهذا المستوى يظهر بالأحمر في القائمة.",
-  "Eldeki miktar açılış (devir) olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "تُسجَّل الكمية المتوفرة كرصيد افتتاحي. وعند المستوى الحرج تظهر بالأحمر.",
   "SAYIM": "جرد",
   "FİRE": "هالك",
   "Adet": "قطعة",
@@ -1020,6 +1019,13 @@ const dict: Record<string, string> = {
   "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "يبدأ العملاء والموردون والمنتجات الجدد بهذه العملة. تغييرها يغيّر الرمز فقط؛ ولا تُحوَّل المبالغ. تبقى الحسابات بعملات أخرى بعملتها.",
   "Stok eksiye düşüyor": "المخزون يصبح سالبًا",
   "YİNE DE KAYDET": "احفظ على أي حال",
+  // Stok türleri
+  "GİRİŞ": "إدخال",
+  "ÇIKIŞ": "إخراج",
+  "BAŞLANGIÇ": "افتتاحي",
+  "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "يتغير المخزون فقط؛ لا يتأثر العملاء والصندوق",
+  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "اختر العملة التي تشتري بها البضاعة؛ تُحسب قيمة المخزون بها. عند البيع يُطلب السعر بعملة العميل.",
+  "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "تُسجَّل الكمية المتوفرة كرصيد افتتاحي. وعند المستوى الحرج تظهر بالأحمر.",
 };
 
 export default dict;

@@ -137,6 +137,7 @@ export default function NewProductPage({
           id="product-currency"
           value={currency}
           onChange={setCurrency}
+          hint={t("Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.")}
           locked={locked}
         />
 
@@ -167,7 +168,7 @@ export default function NewProductPage({
         <p className="field-hint">
           {initial
             ? t("Stok bu seviyeye düşünce listede kırmızı görünür.")
-            : t("Eldeki miktar açılış (devir) olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.")}
+            : t("Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.")}
         </p>
 
         <div className="field">

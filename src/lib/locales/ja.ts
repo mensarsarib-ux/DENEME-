@@ -977,7 +977,6 @@ const dict: Record<string, string> = {
   "Eldeki miktar": "現在の在庫",
   "Kritik seviye": "最低在庫",
   "Stok bu seviyeye düşünce listede kırmızı görünür.": "在庫がこの数値まで減ると一覧で赤く表示されます。",
-  "Eldeki miktar açılış (devir) olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "現在の在庫は期首（繰越）として記録されます。最低在庫に達すると赤く表示されます。",
   "SAYIM": "棚卸",
   "FİRE": "ロス",
   "Adet": "個",
@@ -1020,6 +1019,13 @@ const dict: Record<string, string> = {
   "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "新しい顧客・仕入先・商品はこの通貨で作成されます。変更しても記号が変わるだけで、金額は換算されません。他の通貨の口座はその通貨のままです。",
   "Stok eksiye düşüyor": "在庫がマイナスになります",
   "YİNE DE KAYDET": "このまま保存",
+  // Stok türleri
+  "GİRİŞ": "入庫",
+  "ÇIKIŞ": "出庫",
+  "BAŞLANGIÇ": "期首",
+  "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "在庫だけが変わり、顧客と現金には影響しません",
+  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "仕入れる通貨を選んでください。在庫金額はその通貨で計算されます。販売時の価格は顧客の通貨で入力します。",
+  "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "現在の在庫は期首として記録されます。最低在庫に達すると赤く表示されます。",
 };
 
 export default dict;

@@ -977,7 +977,6 @@ const dict: Record<string, string> = {
   "Eldeki miktar": "Huidige voorraad",
   "Kritik seviye": "Kritiek niveau",
   "Stok bu seviyeye düşünce listede kırmızı görünür.": "Bij dit niveau wordt de voorraad rood weergegeven.",
-  "Eldeki miktar açılış (devir) olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "De huidige voorraad wordt als beginvoorraad geboekt. Op kritiek niveau wordt hij rood.",
   "SAYIM": "TELLING",
   "FİRE": "VERLIES",
   "Adet": "Stuk",
@@ -1020,6 +1019,13 @@ const dict: Record<string, string> = {
   "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Nieuwe klanten, leveranciers en producten starten in deze valuta. Wijzigen verandert alleen het symbool; bedragen worden niet omgerekend. Rekeningen in andere valuta behouden hun valuta.",
   "Stok eksiye düşüyor": "Voorraad wordt negatief",
   "YİNE DE KAYDET": "TOCH OPSLAAN",
+  // Stok türleri
+  "GİRİŞ": "IN",
+  "ÇIKIŞ": "UIT",
+  "BAŞLANGIÇ": "BEGIN",
+  "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Alleen de voorraad verandert; klanten en kas blijven ongewijzigd",
+  "Malı hangi para birimiyle alıyorsanız onu seçin; stok değeri bu birimde hesaplanır. Satışta fiyat, müşterinin para biriminde sorulur.": "Kies de valuta waarin u de goederen inkoopt; de voorraadwaarde wordt daarin berekend. Bij verkoop wordt de prijs in de valuta van de klant gevraagd.",
+  "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "De huidige voorraad wordt als beginvoorraad geboekt. Op kritiek niveau wordt hij rood.",
 };
 
 export default dict;

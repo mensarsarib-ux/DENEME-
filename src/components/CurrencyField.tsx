@@ -13,7 +13,10 @@ export default function CurrencyField({
   value,
   onChange,
   locked,
+  hint,
 }: {
+  /** Her zaman gösterilen açıklama (verilmezse yalnızca döviz seçilince genel açıklama çıkar) */
+  hint?: string;
   id: string;
   /** Seçili para birimi (ana para birimi de olabilir) */
   value: string;
@@ -37,6 +40,8 @@ export default function CurrencyField({
       </button>
       {locked ? (
         <p className="field-hint">{t("İşlem olduğu için para birimi değiştirilemez.")}</p>
+      ) : hint ? (
+        <p className="field-hint">{hint}</p>
       ) : (
         value !== main && (
           <p className="field-hint">
