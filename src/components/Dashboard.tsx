@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import BusinessPlus from "./BusinessPlus";
 import { activeWorkspace, businessList, switchWorkspace } from "../lib/storage";
 import { businessColor } from "../lib/business-colors";
@@ -21,6 +21,7 @@ import PartyTabs, { type TabInfo } from "./PartyTabs";
 import { Svg } from "./Icon";
 import { haptic } from "../lib/haptics";
 import { formatQty, isCritical, qtyOf, unitShort, type Product, type StockMove } from "../data/stock";
+import { currencyOfParty } from "../lib/fx";
 
 /** Logo yoksa firma kutusunda görünen dükkân simgesi */
 const SHOP_ICON = "M5 21V6l7-3 7 3v15M9 21v-5h6v5M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15";
@@ -67,9 +68,8 @@ interface Row {
   id: string;
   name: string;
   balance: number;
-  /** Döviz hesabında satırdaki tutarın para birimi; sıralama ana para birimine çevrilmiş bakiyeyle yapılır */
+  /** Hesabın para birimi (boşsa ana para birimi) */
   currency?: string;
-  own?: number;
   /** Aramada eşleşen kısım; arama yoksa null */
   range: MatchRange | null;
   /** Ürün satırı: bakiye yerine eldeki miktar */
@@ -78,13 +78,15 @@ interface Row {
 
 export default function Dashboard({
   profile,
-  accounts,
   members,
   parties,
   activeTab,
   tabs,
   transactions,
-  ownTransactions,
+  viewTransactions,
+  viewParties,
+  viewAccounts,
+  currencySwitch,
   highlightId,
   onSelectParty,
   onArchive,
@@ -127,9 +129,14 @@ export default function Dashboard({
   activeTab: string;
   /** Müşteriler, Tedarikçiler ve kullanıcının sekmeleri */
   tabs: TabInfo[];
+  /** Tüm işlemler, hesapların kendi para biriminde (satırdaki bakiye bu birimde yazılır) */
   transactions: Transaction[];
-  /** Hesapların kendi para birimindeki işlemleri (satırdaki bakiye bu birimde yazılır) */
-  ownTransactions: Transaction[];
+  /** Ana karttaki özet ve kasa: yalnızca seçilen para birimindeki hesaplar ve işlemleri (kur yoktur) */
+  viewTransactions: Transaction[];
+  viewParties: Customer[];
+  viewAccounts: Account[];
+  /** Birden çok para birimi varsa seçici */
+  currencySwitch?: ReactNode;
   /** Az önce eklenen kayıt: listede kaydırılıp vurgulanır */
   highlightId?: string | null;
   onSelectParty: (id: string) => void;
@@ -227,7 +234,6 @@ export default function Dashboard({
         name: c.name,
         balance: balanceOf(transactions, c.id),
         currency: c.currency,
-        own: c.currency ? balanceOf(ownTransactions, c.id) : undefined,
         range: null,
       })))
     .sort((a, b) => {
@@ -238,6 +244,8 @@ export default function Dashboard({
 
   /** Basılı tutulan kayıt: altında arşivle / sil kartı açılır */
   const [sheetFor, setSheetFor] = useState<{ id: string; name: string } | null>(null);
+  /** Basılı tutulan ürün: silme onayı */
+  const [productSheet, setProductSheet] = useState<{ id: string; name: string } | null>(null);
 
   const searching = searchOpen && query.trim() !== "";
   // Aramada isim başında eşleşenler öne gelir, sonra alfabetik sıra
@@ -246,7 +254,7 @@ export default function Dashboard({
     ? [
         ...parties
           .filter((c) => !c.archived)
-          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), currency: c.currency, own: c.currency ? balanceOf(ownTransactions, c.id) : undefined, range: findMatch(c.name, query) })),
+          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), currency: c.currency, range: findMatch(c.name, query) })),
         ...products.map((p) => productRow(p, findMatch(p.name, query))),
       ]
         .filter((r) => r.range !== null)
@@ -278,6 +286,30 @@ export default function Dashboard({
           }}
           onClose={() => setSheetFor(null)}
         />
+      )}
+      {productSheet && (
+        <div className="party-sheet-layer" onClick={() => setProductSheet(null)}>
+          <div className="party-sheet" role="alertdialog" aria-label={productSheet.name} onClick={(e) => e.stopPropagation()}>
+            <p className="party-sheet-title">{productSheet.name}</p>
+            <p className="party-sheet-sub">
+              {t("{name} silinsin mi? Ürünün tüm stok hareketleri de silinir; müşteri ve tedarikçi hesaplarına işlenmiş tutarlar kalır.", { name: productSheet.name })}
+            </p>
+            <button
+              type="button"
+              className="party-sheet-btn is-danger"
+              onClick={() => {
+                haptic("warning");
+                onDeleteProduct(productSheet.id);
+                setProductSheet(null);
+              }}
+            >
+              {t("Sil")}
+            </button>
+            <button type="button" className="party-sheet-btn is-cancel" onClick={() => setProductSheet(null)}>
+              {t("Vazgeç")}
+            </button>
+          </div>
+        </div>
       )}
       {searchOpen ? (
         <header className="topbar topbar-search">
@@ -399,7 +431,8 @@ export default function Dashboard({
               durur, alt bölüm kayarak üzerini kapatır. */}
           {!searchOpen && (
             <section className="summary" ref={summaryRef}>
-              <StatsCarousel transactions={transactions} parties={parties} />
+              {currencySwitch}
+              <StatsCarousel transactions={viewTransactions} parties={viewParties} />
             </section>
           )}
 
@@ -424,7 +457,7 @@ export default function Dashboard({
               >
                 <span className="row-name">{t("Kasa")}</span>
                 <span className="row-amount">
-                  {cashRevealed ? money.format(cashTotal(transactions, accounts)) : "••••••"}
+                  {cashRevealed ? money.format(cashTotal(viewTransactions, viewAccounts)) : "••••••"}
                   <span className="row-chevron" aria-hidden="true">
                     ›
                   </span>
@@ -481,9 +514,7 @@ export default function Dashboard({
                   onOpen={() => (r.product ? onSelectProduct(r.id) : onSelectParty(r.id))}
                   onHold={() => {
                     if (r.product) {
-                      if (window.confirm(t("{name} silinsin mi? Ürünün tüm stok hareketleri de silinir; müşteri ve tedarikçi hesaplarına işlenmiş tutarlar kalır.", { name: r.name }))) {
-                        onDeleteProduct(r.id);
-                      }
+                      setProductSheet({ id: r.id, name: r.name });
                       return;
                     }
                     setSheetFor({ id: r.id, name: r.name });
@@ -498,7 +529,7 @@ export default function Dashboard({
                     </span>
                   ) : (
                     <span className={`row-amount ${r.balance < 0 ? "is-debt" : ""}`}>
-                      {r.own !== undefined ? money.format(r.own, r.currency) : money.format(r.balance)}
+                      {money.format(r.balance, currencyOfParty(r.currency))}
                     </span>
                   )}
                 </PartyRow>

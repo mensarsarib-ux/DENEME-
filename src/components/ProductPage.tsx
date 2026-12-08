@@ -16,6 +16,8 @@ import {
 } from "../data/stock";
 import { parseAmount } from "../lib/amount";
 import { formatDateTime, money } from "../lib/format";
+import { currencyOf } from "../lib/currencies";
+import { currencyOfParty } from "../lib/fx";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { findMatch } from "../lib/search";
@@ -104,6 +106,8 @@ export default function ProductPage({
   const [menu, setMenu] = useState(false);
   const [confirmProduct, setConfirmProduct] = useState(false);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  // Stok eksiye düşecekse kaydetmeden önce sorulur
+  const [pendingMove, setPendingMove] = useState<{ move: StockMove; after: number } | null>(null);
   const entryRef = useRef<HTMLDivElement>(null);
   const toolsRef = useRef<HTMLDivElement>(null);
   useKeyboardLift(entryRef);
@@ -144,6 +148,11 @@ export default function ProductPage({
   const withPrice = hasPrice(kind);
   const total = qtyV && priceV && withPrice ? qtyV * priceV : 0;
   const partyName = (id?: string | null) => (id ? parties.find((p) => p.id === id)?.name ?? t("Silinmiş kayıt") : "");
+  // Fiyatın para birimi: cari hesaba işlenecekse o hesabın birimi (kur yoktur), değilse ürünün birimi
+  const productCode = currencyOfParty(product.currency);
+  const partyCode = (id: string) => currencyOfParty(parties.find((p) => p.id === id)?.currency);
+  const priceCode = typeof partyId === "string" ? partyCode(partyId) : productCode;
+  const moveCode = (m: StockMove) => m.currency || productCode;
   // Cariye işlenecekse fiyat şart; değilse isteğe bağlı
   const needsPriceNow = hasParty(kind) && typeof partyId === "string";
   const canSave =
@@ -152,7 +161,9 @@ export default function ProductPage({
     (kind !== "SAYIM" || dir !== null) &&
     (!needsPriceNow || (priceV !== null && priceV > 0));
 
-  function defaultPrice(k: StockKind): string {
+  /** Karttaki fiyat yalnızca ürünün para biriminde önerilir */
+  function defaultPrice(k: StockKind, code = productCode): string {
+    if (code !== productCode) return "";
     if (k === "SATIŞ") return asText(product.sellPrice);
     if (k === "ALIŞ" || k === "DEVİR") return asText(product.buyPrice);
     return "";
@@ -170,7 +181,7 @@ export default function ProductPage({
 
   function reset() {
     setQty("");
-    setPrice(defaultPrice(kind));
+    setPrice(defaultPrice(kind, productCode));
     setPriceTouched(false);
     setField("qty");
     setDir(null);
@@ -183,6 +194,7 @@ export default function ProductPage({
   function build(forParty: string | null | undefined): StockMove | null {
     if (qtyV === null || qtyV <= 0) return null;
     const p = withPrice && priceV && priceV > 0 ? priceV : undefined;
+    const code = hasParty(kind) && typeof forParty === "string" ? partyCode(forParty) : productCode;
     return {
       id: editingId ?? `sm${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       productId: product.id,
@@ -190,6 +202,7 @@ export default function ProductPage({
       qty: qtyV,
       ...(kind === "SAYIM" && dir ? { dir } : {}),
       ...(p ? { price: p } : {}),
+      ...(p && code !== productCode ? { currency: code } : {}),
       date: dateValue ? new Date(dateValue).toISOString() : new Date().toISOString(),
       description: description.trim(),
       ...(hasParty(kind) && forParty ? { partyId: forParty } : {}),
@@ -203,9 +216,12 @@ export default function ProductPage({
       setPicker({ kind: kind as "SATIŞ" | "ALIŞ", then: "save" });
       return;
     }
-    // Cariye işlenecekse fiyat şart
-    if (hasParty(kind) && typeof forParty === "string" && !(priceV && priceV > 0)) {
+    // Cariye işlenecekse fiyat şart; hesap başka para birimindeyse fiyat o birimde elle girilir (öneri kullanılmaz)
+    const code = typeof forParty === "string" ? partyCode(forParty) : productCode;
+    const priceOk = !!(priceV && priceV > 0) && (code === productCode || priceTouched);
+    if (hasParty(kind) && typeof forParty === "string" && !priceOk) {
       setPartyId(forParty);
+      if (!priceTouched) setPrice(defaultPrice(kind, code));
       setField("price");
       setKeypadOpen(true);
       return;
@@ -219,11 +235,13 @@ export default function ProductPage({
     })() : stock;
     const after = before + moveSign(move) * move.qty;
     if (after < 0 && moveSign(move) < 0) {
-      const ok = window.confirm(
-        t("Stok {q} {u} olacak (eksiye düşüyor). Yine de kaydedilsin mi?", { q: formatQty(after), u: unit }),
-      );
-      if (!ok) return;
+      setPendingMove({ move, after });
+      return;
     }
+    commit(move);
+  }
+
+  function commit(move: StockMove) {
     haptic("success");
     if (editingId) {
       const old = history.find((m) => m.id === editingId);
@@ -321,7 +339,7 @@ export default function ProductPage({
                   </div>
                   {(m.description || m.price) && (
                     <p>
-                      {m.price ? `${formatQty(m.qty)} × ${money.format(m.price, product.currency)} = ${money.format(m.qty * m.price, product.currency)}` : ""}
+                      {m.price ? `${formatQty(m.qty)} × ${money.format(m.price, moveCode(m))} = ${money.format(m.qty * m.price, moveCode(m))}` : ""}
                       {m.price && m.description ? " · " : ""}
                       {m.description}
                     </p>
@@ -411,7 +429,7 @@ export default function ProductPage({
                   setKeypadOpen(true);
                 }}
               >
-                <small>{t("Birim fiyat")}</small>
+                <small>{t("Birim fiyat")} ({currencyOf(priceCode).symbol})</small>
                 <span className={price ? "" : "is-empty"}>{price || "0"}</span>
               </button>
             )}
@@ -438,7 +456,7 @@ export default function ProductPage({
                         : t("Tedarikçi seç ›")}
                 </button>
               )}
-              {withPrice && <strong>{money.format(total, product.currency)}</strong>}
+              {withPrice && <strong>{money.format(total, priceCode)}</strong>}
             </div>
             <button
               className="save-btn"
@@ -518,6 +536,7 @@ export default function ProductPage({
             const then = picker.then;
             setPicker(null);
             setPartyId(id);
+            if (!priceTouched) setPrice(defaultPrice(kind, typeof id === "string" ? partyCode(id) : productCode));
             if (then === "save") save(id);
           }}
           onClose={() => setPicker(null)}
@@ -600,6 +619,32 @@ export default function ProductPage({
                 </button>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {pendingMove && (
+        <div className="action-backdrop" data-keep-keypad onClick={() => setPendingMove(null)}>
+          <div className="action-sheet is-centered" role="alertdialog" aria-label={t("Stok eksiye düşüyor")} onClick={(e) => e.stopPropagation()}>
+            <div className="action-handle" aria-hidden="true" />
+            <h2 className="sheet-title">{t("Stok eksiye düşüyor")}</h2>
+            <p className="sheet-note">
+              {t("Stok {q} {u} olacak (eksiye düşüyor). Yine de kaydedilsin mi?", { q: formatQty(pendingMove.after), u: unit })}
+            </p>
+            <button
+              className="primary-btn"
+              type="button"
+              onClick={() => {
+                const m = pendingMove.move;
+                setPendingMove(null);
+                commit(m);
+              }}
+            >
+              {t("YİNE DE KAYDET")}
+            </button>
+            <button className="action-btn is-cancel" type="button" autoFocus onClick={() => setPendingMove(null)}>
+              {t("Vazgeç")}
+            </button>
           </div>
         </div>
       )}

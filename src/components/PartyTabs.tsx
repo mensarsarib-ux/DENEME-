@@ -6,7 +6,7 @@ import {
   type PointerEvent,
 } from "react";
 import { haptic } from "../lib/haptics";
-import { money } from "../lib/format";
+import { currencyCode, money } from "../lib/format";
 import { Svg } from "./Icon";
 import { t } from "../lib/i18n";
 
@@ -14,10 +14,19 @@ export interface TabInfo {
   id: string;
   name: string;
   count: number;
-  total: number;
+  /** Para birimine göre toplamlar (ana birim önce); kur yoktur, birimler ayrı yazılır */
+  totals: { code: string; amount: number }[];
   /** Stok sekmesi: kayıt yerine ürün sayısı ve stok değeri gösterilir */
   stock?: boolean;
 }
+
+/** Para birimine göre toplam satırları ["680.225,00 ₺", "1.200,00 $"]: sıfır olanlar yazılmaz; hepsi sıfırsa tek bir 0 */
+export function totalsList(totals: { code: string; amount: number }[]): string[] {
+  const shown = totals.filter((x) => Math.abs(x.amount) >= 0.005);
+  const list = shown.length ? shown : [{ code: totals[0]?.code ?? currencyCode(), amount: 0 }];
+  return list.map((x) => money.format(x.amount, x.code));
+}
+export const totalsText = (totals: { code: string; amount: number }[]) => totalsList(totals).join(" + ");
 
 /** Yeni sekmenin türü */
 export type TabType = "cari" | "stock";
@@ -199,8 +208,12 @@ export default function PartyTabs({
                 )}
               </span>
               <span className="party-tab-meta">
-                {tab.stock ? t("{n} ürün", { n: tab.count }) : t("{n} kayıt", { n: tab.count })} · {money.format(tab.total)}
+                {tab.stock ? t("{n} ürün", { n: tab.count }) : t("{n} kayıt", { n: tab.count })} · {totalsList(tab.totals)[0]}
               </span>
+              {/* Başka para birimlerinin toplamları ayrı satırda (kur yoktur, toplanmaz) */}
+              {totalsList(tab.totals).slice(1).map((line) => (
+                <span key={line} className="party-tab-meta">+ {line}</span>
+              ))}
             </button>
           ))}
           {/* Sekme satırının sonunda: sağa kaydırınca görünür */}
@@ -242,7 +255,7 @@ export default function PartyTabs({
               <div className="action-summary">
                 <strong>{t(dialog.tab.name)}</strong>
                 <span className="party-tab-meta">
-                  {dialog.tab.stock ? t("{n} ürün", { n: dialog.tab.count }) : t("{n} kayıt", { n: dialog.tab.count })} · {money.format(dialog.tab.total)}
+                  {dialog.tab.stock ? t("{n} ürün", { n: dialog.tab.count }) : t("{n} kayıt", { n: dialog.tab.count })} · {totalsText(dialog.tab.totals)}
                 </span>
               </div>
               <button

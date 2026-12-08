@@ -58,7 +58,7 @@ export interface Product {
   /** Varsayılan alış ve satış birim fiyatı (girişte önerilir) */
   buyPrice?: number;
   sellPrice?: number;
-  /** Fiyatların para birimi; boşsa ana para birimi (stok değeri toplamda ana birime çevrilir) */
+  /** Fiyatların para birimi; boşsa ana para birimi (stok değeri bu birimde toplanır) */
   currency?: string;
   /** Bu miktarın altına düşünce listede uyarı */
   critical?: number;
@@ -79,6 +79,11 @@ export interface StockMove {
   dir?: 1 | -1;
   /** Birim fiyat (satışta satış, alışta ve devirde maliyet fiyatı) */
   price?: number;
+  /**
+   * Fiyatın para birimi, yalnızca ürünün biriminden farklıysa dolu: döviz cinsinden bir hesaba satış/alışta
+   * fiyat o hesabın biriminde girilir (kur yoktur). Bu hareketler stok maliyetine katılmaz.
+   */
+  currency?: string;
   /** ISO tarih-saat */
   date: string;
   description: string;
@@ -127,12 +132,12 @@ export function qtyOf(moves: StockMove[], productId: string): number {
 export function unitCost(p: Product, moves: StockMove[]): number {
   if (p.buyPrice) return p.buyPrice;
   const last = movesOf(moves, p.id)
-    .filter((m) => (m.kind === "ALIŞ" || m.kind === "DEVİR") && m.price)
+    .filter((m) => (m.kind === "ALIŞ" || m.kind === "DEVİR") && m.price && !m.currency)
     .pop();
   return last?.price ?? 0;
 }
 
-/** Stok değeri: eldeki miktar × birim maliyet (eksi stok değeri sıfır sayılır) */
+/** Stok değeri: eldeki miktar × birim maliyet, ürünün para biriminde (eksi stok değeri sıfır sayılır) */
 export function stockValue(p: Product, moves: StockMove[]): number {
   return Math.max(0, qtyOf(moves, p.id)) * unitCost(p, moves);
 }

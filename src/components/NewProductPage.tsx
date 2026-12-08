@@ -3,9 +3,8 @@ import { UNITS, type Product } from "../data/stock";
 import { parseAmount } from "../lib/amount";
 import { t } from "../lib/i18n";
 import { Svg } from "./Icon";
-import CurrencyField, { initialRateText, rateValue } from "./CurrencyField";
+import CurrencyField from "./CurrencyField";
 import { currencyCode } from "../lib/format";
-import { rateOf } from "../lib/fx";
 
 /** Ürün kutusu simgesi (stok sekmesi ve ürün sayfalarında) */
 export const BOX_ICON = "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10";
@@ -39,7 +38,7 @@ export default function NewProductPage({
   existingNames: string[];
   initial?: Product;
   /** opening: yeni üründe girilen açılış miktarı (DEVİR) */
-  onSave: (product: Product, opening?: number, rate?: number) => void;
+  onSave: (product: Product, opening?: number) => void;
   onBack: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
@@ -50,8 +49,6 @@ export default function NewProductPage({
   const [opening, setOpening] = useState("");
   const [note, setNote] = useState(initial?.note ?? "");
   const [currency, setCurrency] = useState(initial?.currency || currencyCode());
-  const [rate, setRate] = useState(() => initialRateText(rateOf(initial?.currency || currencyCode())));
-  const rateV = rateValue(currency, rate);
 
   const trimmed = name.trim();
   const lower = trimmed.toLocaleLowerCase("tr-TR");
@@ -61,7 +58,7 @@ export default function NewProductPage({
   const criticalV = numberOrEmpty(critical);
   const openingV = numberOrEmpty(opening);
   const invalid = buyV === null || sellV === null || criticalV === null || openingV === null;
-  const canSave = trimmed !== "" && !duplicate && !invalid && rateV !== null;
+  const canSave = trimmed !== "" && !duplicate && !invalid;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -77,7 +74,7 @@ export default function NewProductPage({
       ...(note.trim() ? { note: note.trim() } : {}),
       ...(currency !== currencyCode() ? { currency } : {}),
     };
-    onSave(product, !initial && openingV ? openingV : undefined, currency !== currencyCode() ? rateV ?? undefined : undefined);
+    onSave(product, !initial && openingV ? openingV : undefined);
   }
 
   return (
@@ -139,12 +136,7 @@ export default function NewProductPage({
         <CurrencyField
           id="product-currency"
           value={currency}
-          onChange={(code) => {
-            setCurrency(code);
-            setRate(initialRateText(rateOf(code)));
-          }}
-          rate={rate}
-          onRate={setRate}
+          onChange={setCurrency}
           locked={locked}
         />
 

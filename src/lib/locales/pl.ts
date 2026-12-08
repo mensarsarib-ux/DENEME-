@@ -1013,18 +1013,13 @@ const dict: Record<string, string> = {
   "set": "zest.",
   "çuval": "worek",
   "bidon": "kan.",
-  // Stok
+  // Para birimi
   "Ana para birimi": "Waluta główna",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "Nie można zmienić waluty, bo konto ma operacje.",
-  "Sabit kur": "Stały kurs",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Sumy, kasa i raporty są liczone w {main} po tym kursie. Zmienisz go w Ustawienia › Waluta.",
-  "Döviz kurları": "Kursy walut",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Jeśli wybierzesz inną walutę dla klienta, dostawcy lub produktu, jej kurs pojawi się tutaj.",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "Brak kursu; w sumach liczone 1:1",
-  "{code} kuru": "Kurs {code}",
-  "Kur ekle": "Dodaj kurs",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Kursy są stałe i nie aktualizują się z internetu. Po zmianie sumy i raporty używają nowego kursu; kwoty na kontach się nie zmieniają.",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "To waluta główna: sumy, kasa i raporty są w niej pokazywane. Zmiana zmienia tylko symbol; kwoty nie są przeliczane.",
+  "İşlem olduğu için para birimi değiştirilemez.": "Nie można zmienić waluty, bo są już operacje.",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Kwoty są w {code} i nie są przeliczane. Raporty i kasa pokazują każdą walutę osobno.",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Nowi klienci, dostawcy i produkty zaczynają w tej walucie. Zmiana zmienia tylko symbol; kwoty nie są przeliczane. Konta w innych walutach zachowują swoją walutę.",
+  "Stok eksiye düşüyor": "Stan spada poniżej zera",
+  "YİNE DE KAYDET": "ZAPISZ MIMO TO",
 };
 
 export default dict;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { cashTotal, type Account, type Customer, type Transaction } from "../data/mock";
 import { money } from "../lib/format";
 import { haptic } from "../lib/haptics";
@@ -61,6 +61,7 @@ export default function ReportsPage({
   parties,
   transactions,
   accounts,
+  currencySwitch,
   businessName,
   onOpenParty,
   onBack,
@@ -68,6 +69,8 @@ export default function ReportsPage({
   parties: Customer[];
   transactions: Transaction[];
   accounts: Account[];
+  /** Birden çok para birimi varsa seçici: rapor yalnızca seçilen birimin hesaplarıyla hazırlanır */
+  currencySwitch?: ReactNode;
   businessName: string;
   onOpenParty: (id: string) => void;
   onBack: () => void;
@@ -95,6 +98,7 @@ export default function ReportsPage({
   return (
     <div className="cust-page">
       <PageHeader title={t("Raporlar")} subtitle={t("{period} özeti", { period: label })} icon={ICON} onBack={onBack} />
+      {currencySwitch}
 
       <div className="chip-row" role="tablist" aria-label={t("Rapor dönemi")}>
         {periods.map((p) => (

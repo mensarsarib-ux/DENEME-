@@ -17,7 +17,6 @@ import {
   type Transaction,
 } from "../data/mock";
 import { formatDateTime, money } from "../lib/format";
-import { isForeign, toMain } from "../lib/fx";
 import { ACCENT } from "../lib/accents";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
@@ -438,12 +437,7 @@ export default function CustomerPage({
 
       <div className="tx-total">
         <span>{t("TOPLAM")}</span>
-        <strong>
-          {money.format(balanceOf(transactions, customer.id), customer.currency)}
-          {isForeign(customer.currency) && (
-            <small className="fx-approx">≈ {money.format(toMain(balanceOf(transactions, customer.id), customer.currency))}</small>
-          )}
-        </strong>
+        <strong>{money.format(balanceOf(transactions, customer.id), customer.currency)}</strong>
       </div>
 
       {/* Alt bölüm: işlem girişi ve tuş takımı */}

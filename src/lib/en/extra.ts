@@ -759,16 +759,11 @@ export const extra: Record<string, string> = {
   "set": "set",
   "çuval": "sack",
   "bidon": "can",
-  // Stok
+  // Para birimi
   "Ana para birimi": "Main currency",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "The currency can’t be changed because this account has entries.",
-  "Sabit kur": "Fixed rate",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Totals, cash and reports are calculated in {main} at this rate. You can change it later in Settings › Currency.",
-  "Döviz kurları": "Exchange rates",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "If you choose a different currency for a customer, supplier or product, its rate appears here.",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "No rate set; counted 1:1 in totals",
-  "{code} kuru": "{code} rate",
-  "Kur ekle": "Add rate",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Rates are fixed and not updated from the internet. When you change one, all totals and reports use the new rate; amounts in the accounts themselves don’t change.",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "This is the main currency: totals, cash and reports are shown in it. Changing it only changes the symbol; existing amounts are not converted.",
+  "İşlem olduğu için para birimi değiştirilemez.": "The currency can’t be changed because there are entries.",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Amounts are kept in {code} and not converted. Reports and cash show each currency separately.",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "New customers, suppliers and products start in this currency. Changing it only changes the symbol; existing amounts are not converted. Accounts in other currencies keep their own currency.",
+  "Stok eksiye düşüyor": "Stock goes below zero",
+  "YİNE DE KAYDET": "SAVE ANYWAY",
 };

@@ -14,8 +14,6 @@ import { MENU_ITEMS } from "../lib/menu";
 import type { SyncStatus } from "../lib/useCloudSync";
 import PageHeader from "./PageHeader";
 import CurrencySheet from "./CurrencySheet";
-import RatesCard from "./RatesCard";
-import { rebaseRates } from "../lib/fx";
 
 const ICON = MENU_ITEMS.find((m) => m.page === "settings")!.icon;
 
@@ -135,7 +133,6 @@ const SHOW_DEVICES = false;
 
 export default function SettingsPage({
   settings,
-  usedCurrencies = [],
   language,
   onLanguage,
   backupText,
@@ -153,8 +150,6 @@ export default function SettingsPage({
   onRemoteStatus,
 }: {
   settings: Settings;
-  /** Hesaplarda ve ürünlerde kullanılan dövizler (kur listesinde gösterilir) */
-  usedCurrencies?: string[];
   /** Uygulama dili (bu telefona özel) */
   language: Language;
   onLanguage: (code: Language) => void;
@@ -536,14 +531,8 @@ export default function SettingsPage({
             </span>
             <span className="drawer-chevron" aria-hidden="true">›</span>
           </button>
-          <p className="field-hint">{t("Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.")}</p>
+          <p className="field-hint">{t("Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.")}</p>
         </section>
-        <RatesCard
-          main={settings.currency}
-          rates={settings.rates ?? {}}
-          used={usedCurrencies}
-          onChange={(rates) => set("rates", rates)}
-        />
 
           </>
         )}
@@ -649,8 +638,7 @@ export default function SettingsPage({
         <CurrencySheet
           value={settings.currency}
           onPick={(code) => {
-            // Kurlar yeni ana para birimine göre yeniden hesaplanır (USD=35 iken ana USD olursa TRY=1/35)
-            onChange({ ...settings, currency: code, rates: rebaseRates(settings.rates, settings.currency, code) });
+            set("currency", code);
             setPickingCurrency(false);
           }}
           onClose={() => setPickingCurrency(false)}

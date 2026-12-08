@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { haptic } from "../lib/haptics";
 import {
   accountBalance,
@@ -22,6 +22,7 @@ export default function KasaPage({
   initialAccount = "cash",
   parties,
   transactions,
+  currencySwitch,
   onBack,
 }: {
   accounts: Account[];
@@ -29,6 +30,8 @@ export default function KasaPage({
   initialAccount?: AccountId;
   parties: Customer[];
   transactions: Transaction[];
+  /** Birden çok para birimi varsa seçici (yalnızca seçilen birimin hareketleri gösterilir) */
+  currencySwitch?: ReactNode;
   onBack: () => void;
 }) {
   const [active, setActive] = useState<AccountId>(initialAccount);
@@ -80,6 +83,8 @@ export default function KasaPage({
           </div>
         </div>
       </header>
+
+      {currencySwitch}
 
       {/* Nakit ve banka seçenekleri */}
       <div className="party-bar">

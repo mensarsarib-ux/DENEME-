@@ -65,8 +65,9 @@ import {
 import { setHapticsEnabled } from "./lib/haptics";
 import type { MenuPage } from "./lib/menu";
 import { useSwipeBack } from "./lib/useSwipeBack";
-import { setCurrency } from "./lib/format";
-import { convert, round2, setRates, toMain } from "./lib/fx";
+import { setCurrency, setDisplayCurrency } from "./lib/format";
+import { currencyOfParty, sortCodes, sumByCurrency } from "./lib/fx";
+import CurrencySwitch from "./components/CurrencySwitch";
 import { getLanguage, locale, setLanguage, t, type Language } from "./lib/i18n";
 import { setDarkHeader } from "./lib/theme";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
@@ -171,24 +172,51 @@ export default function App() {
   const settings = { ...DEFAULT_SETTINGS, ...storedSettings };
   // Alt bileşenler çizilmeden önce para birimi biçimi güncellenir
   setCurrency(settings.currency);
-  setRates(settings.rates);
-  /** Döviz kurunu ayarlara yazar (1 birim = kaç ana para birimi) */
-  const saveRate = (code: string, value: number) =>
-    setSettings({ ...settings, rates: { ...(settings.rates ?? {}), [code]: value } });
   /**
-   * Döviz cinsinden hesapların işlemleri ana para birimine sabit kurla çevrilmiş hâli.
-   * Toplamlar, kasa, raporlar ve grafikler bunu kullanır; hesap sayfası kendi para biriminde kalır.
+   * Para birimleri: döviz cinsinden hesaplar ana para birimine çevrilmez. Toplam ekranları (ana kart, kasa,
+   * hesaplar, raporlar) seçilen birimin hesaplarını ve işlemlerini gösterir; seçici yalnızca birden çok birim varsa çıkar.
    */
-  const ratesKey = JSON.stringify(settings.rates ?? {});
-  const mainTx = useMemo(() => {
-    const cur = new Map(parties.filter((p) => p.currency && p.currency !== settings.currency).map((p) => [p.id, p.currency!]));
-    if (cur.size === 0) return transactions;
-    return transactions.map((tx) => {
-      const code = cur.get(tx.customerId);
-      return code ? { ...tx, amount: round2(toMain(tx.amount, code)) } : tx;
-    });
+  const currencyCodes = sortCodes([settings.currency, ...parties.map((p) => currencyOfParty(p.currency))]);
+  const [viewCurrencyState, setViewCurrency] = useState(settings.currency);
+  const viewCurrency = currencyCodes.includes(viewCurrencyState) ? viewCurrencyState : settings.currency;
+  const viewParties = useMemo(
+    () => (currencyCodes.length < 2 ? parties : parties.filter((p) => currencyOfParty(p.currency) === viewCurrency)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transactions, parties, settings.currency, ratesKey]);
+    [parties, viewCurrency, currencyCodes.length],
+  );
+  const viewTx = useMemo(() => {
+    if (viewParties === parties) return transactions;
+    const ids = new Set(viewParties.map((p) => p.id));
+    return transactions.filter((tx) => ids.has(tx.customerId));
+  }, [transactions, parties, viewParties]);
+  // Kasa açılış bakiyeleri ana para birimindedir; başka birim seçiliyken sıfır sayılır
+  const viewAccounts = viewCurrency === settings.currency ? accounts : accounts.map((a) => ({ ...a, opening: 0 }));
+  // Toplam ekranlarında varsayılan biçim seçilen birimdir; diğer ekranlar ana para birimini (ya da hesabın birimini) kullanır
+  setDisplayCurrency(
+    view.name === "home" || view.name === "kasa" || (view.name === "menu" && (view.page === "accounts" || view.page === "reports"))
+      ? viewCurrency
+      : null,
+  );
+  /**
+   * Ana para birimi değişirken döviz cinsinden hesap varsa: birimi boş (ana birimi izleyen) hesaplar ve ürünler
+   * eski ana birimde sabitlenir, yeni ana birimdekilerin alanı boşaltılır. Böylece TL hesaplar bir anda $ görünmez.
+   */
+  function changeSettings(next: typeof settings) {
+    const oldMain = settings.currency;
+    const newMain = next.currency;
+    if (oldMain !== newMain && [...parties, ...products].some((x) => x.currency)) {
+      const pin = <T extends { currency?: string }>(x: T): T => {
+        const code = x.currency || oldMain;
+        return code === newMain ? { ...x, currency: undefined } : { ...x, currency: code };
+      };
+      setParties((prev) => prev.map(pin));
+      setProducts((prev) => prev.map(pin));
+    }
+    setSettings(next);
+  }
+  const currencySwitch = (
+    <CurrencySwitch codes={currencyCodes} value={viewCurrency} onChange={setViewCurrency} />
+  );
   // Yazı boyutu kök yazı boyutunu değiştirir; tüm metinler rem ile ölçeklenir
   document.documentElement.style.fontSize = { small: "16px", medium: "18px", large: "20px" }[settings.textSize] ?? "16px";
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -783,7 +811,7 @@ export default function App() {
         id: g.id,
         name: g.name,
         count: members.length,
-        total: members.reduce((sum, m) => sum + balanceOf(mainTx, m.id), 0),
+        totals: sumByCurrency(members, (m) => m.currency, (m) => balanceOf(transactions, m.id)),
       };
     }),
     ...stockTabs.map((g) => {
@@ -792,7 +820,7 @@ export default function App() {
         id: g.id,
         name: g.name,
         count: items.length,
-        total: items.reduce((sum, p) => sum + toMain(stockValue(p, stockMoves), p.currency), 0),
+        totals: sumByCurrency(items, (p) => p.currency, (p) => stockValue(p, stockMoves)),
         stock: true,
       };
     }),
@@ -837,9 +865,9 @@ export default function App() {
       customerId: move.partyId,
       type: move.kind,
       date: move.date,
-      description: moveTxDescription(product, move.qty, money.format(move.price, product.currency), move.description),
-      // Ürün ile cari hesabın para birimi farklıysa tutar sabit kurla hesabın birimine çevrilir
-      amount: round2(convert(move.qty * move.price, product.currency, parties.find((p) => p.id === move.partyId)?.currency)),
+      // Fiyat cari hesabın para birimindedir (ürününkinden farklıysa hareketin currency alanı dolu)
+      description: moveTxDescription(product, move.qty, money.format(move.price, move.currency || product.currency), move.description),
+      amount: Math.round(move.qty * move.price * 100) / 100,
       stockMoveId: move.id,
     };
   }
@@ -1055,8 +1083,7 @@ export default function App() {
         initial={editing}
         locked={!!editing && stockMoves.some((m) => m.productId === editing.id && m.price)}
         onBack={() => go(back)}
-        onSave={(product, opening, rate) => {
-          if (product.currency && rate) saveRate(product.currency, rate);
+        onSave={(product, opening) => {
           if (editing) {
             setProducts((prev) => prev.map((p) => (p.id === product.id ? product : p)));
             go(back);
@@ -1128,8 +1155,7 @@ export default function App() {
         groupName={t(group?.name ?? "")}
         existingNames={membersOf(kind).map((p) => p.name)}
         onBack={() => setView({ name: "home" })}
-        onSave={(party, rate) => {
-          if (party.currency && rate) saveRate(party.currency, rate);
+        onSave={(party) => {
           setParties((prev) => [...prev, party]);
           setAddedId(party.id);
           setActiveTab(kind);
@@ -1153,9 +1179,9 @@ export default function App() {
           initial={party}
           locked={transactions.some((tx) => tx.customerId === party.id)}
           onBack={() => go(back)}
-          onSave={(updated, rate) => {
-            if (updated.currency && rate) saveRate(updated.currency, rate);
-            setParties((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+          onSave={(updated) => {
+            // Formda olmayan alanlar (arşiv durumu) korunur
+            setParties((prev) => prev.map((p) => (p.id === updated.id ? { ...p, ...updated } : p)));
             go(back);
           }}
         />
@@ -1166,10 +1192,11 @@ export default function App() {
   if (view.name === "kasa") {
     return (
       <KasaPage
-        accounts={accounts}
+        accounts={viewAccounts}
         initialAccount={view.account}
-        parties={parties}
-        transactions={mainTx}
+        parties={viewParties}
+        transactions={viewTx}
+        currencySwitch={currencySwitch}
         onBack={() => go(view.back ?? { name: "home" })}
       />
     );
@@ -1185,8 +1212,10 @@ export default function App() {
       case "accounts":
         return (
           <AccountsPage
-            accounts={accounts}
-            transactions={mainTx}
+            accounts={viewAccounts}
+            transactions={viewTx}
+            currencySwitch={currencySwitch}
+            canEditOpening={viewCurrency === settings.currency}
             onUpdateOpening={(id, opening) =>
               setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, opening } : a)))
             }
@@ -1197,9 +1226,10 @@ export default function App() {
       case "reports":
         return (
           <ReportsPage
-            parties={parties}
-            transactions={mainTx}
-            accounts={accounts}
+            parties={viewParties}
+            transactions={viewTx}
+            currencySwitch={currencySwitch}
+            accounts={viewAccounts}
             businessName={profile.name}
             onOpenParty={openParty}
             onBack={toHome}
@@ -1252,11 +1282,10 @@ export default function App() {
         return (
           <SettingsPage
             settings={settings}
-            usedCurrencies={[...new Set([...parties, ...products].map((x) => x.currency).filter((c): c is string => !!c))]}
             language={language}
             onLanguage={changeLanguage}
             backupText={backupText}
-            onChange={setSettings}
+            onChange={changeSettings}
             account={
               session
                 ? {
@@ -1428,8 +1457,11 @@ export default function App() {
       members={membersOf(currentTab)}
       activeTab={currentTab}
       tabs={tabs}
-      transactions={mainTx}
-      ownTransactions={transactions}
+      transactions={transactions}
+      viewTransactions={viewTx}
+      viewParties={viewParties}
+      viewAccounts={viewAccounts}
+      currencySwitch={currencySwitch}
       highlightId={addedId}
       onSelectParty={(id) => go({ name: "party", id })}
       onArchive={(id) => setArchived(id, true)}

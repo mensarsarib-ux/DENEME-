@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import {
   accountBalance,
   cashTotal,
@@ -19,12 +19,17 @@ const ICON = MENU_ITEMS.find((m) => m.page === "accounts")!.icon;
 export default function AccountsPage({
   accounts,
   transactions,
+  currencySwitch,
+  canEditOpening = true,
   onUpdateOpening,
   onOpenKasa,
   onBack,
 }: {
   accounts: Account[];
   transactions: Transaction[];
+  currencySwitch?: ReactNode;
+  /** Açılış bakiyeleri ana para birimindedir; başka birim seçiliyken düzenlenmez */
+  canEditOpening?: boolean;
   onUpdateOpening: (id: AccountId, opening: number) => void;
   /** Hareketleri gör: Kasa sayfasında o hesap açılır */
   onOpenKasa: (id: AccountId) => void;
@@ -58,6 +63,8 @@ export default function AccountsPage({
         onBack={onBack}
       />
 
+      {currencySwitch}
+
       <div className="stack">
         {accounts.map((a) => {
           const moves = movementsOf(transactions, a.id);
@@ -81,9 +88,11 @@ export default function AccountsPage({
                 <button type="button" className="action-btn" onClick={() => onOpenKasa(a.id)}>
                   {t("Hareketleri gör")}
                 </button>
-                <button type="button" className="action-btn" onClick={() => startEdit(a)}>
-                  {t("Açılış bakiyesini düzenle")}
-                </button>
+                {canEditOpening && (
+                  <button type="button" className="action-btn" onClick={() => startEdit(a)}>
+                    {t("Açılış bakiyesini düzenle")}
+                  </button>
+                )}
               </div>
             </section>
           );

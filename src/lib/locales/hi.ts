@@ -1013,18 +1013,13 @@ const dict: Record<string, string> = {
   "set": "सेट",
   "çuval": "बोरी",
   "bidon": "कनस्तर",
-  // Stok
+  // Para birimi
   "Ana para birimi": "मुख्य मुद्रा",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "इस खाते में लेनदेन होने के कारण मुद्रा नहीं बदली जा सकती।",
-  "Sabit kur": "निश्चित दर",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "कुल, नकद और रिपोर्ट इस दर पर {main} में गिने जाते हैं। इसे बाद में सेटिंग्स › मुद्रा में बदल सकते हैं।",
-  "Döviz kurları": "विनिमय दरें",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "ग्राहक, आपूर्तिकर्ता या उत्पाद के लिए अलग मुद्रा चुनने पर उसकी दर यहां दिखेगी।",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "दर नहीं दी गई; कुल में 1:1 गिना जाएगा",
-  "{code} kuru": "{code} दर",
-  "Kur ekle": "दर जोड़ें",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "दरें निश्चित हैं, इंटरनेट से अपडेट नहीं होतीं। बदलने पर सभी कुल और रिपोर्ट नई दर से गिने जाते हैं; खातों की अपनी राशियां नहीं बदलतीं।",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "यह मुख्य मुद्रा है: कुल, नकद और रिपोर्ट इसी में दिखते हैं। बदलने पर केवल चिह्न बदलता है; मौजूदा राशियां नहीं बदलतीं।",
+  "İşlem olduğu için para birimi değiştirilemez.": "लेनदेन होने के कारण मुद्रा नहीं बदली जा सकती।",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "राशियां {code} में रहती हैं, बदली नहीं जातीं। रिपोर्ट और नकद हर मुद्रा अलग दिखाते हैं।",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "नए ग्राहक, आपूर्तिकर्ता और उत्पाद इसी मुद्रा में शुरू होते हैं। बदलने पर केवल चिह्न बदलता है; राशियां नहीं बदलतीं। अन्य मुद्रा वाले खाते अपनी मुद्रा में रहते हैं।",
+  "Stok eksiye düşüyor": "स्टॉक शून्य से नीचे जा रहा है",
+  "YİNE DE KAYDET": "फिर भी सहेजें",
 };
 
 export default dict;

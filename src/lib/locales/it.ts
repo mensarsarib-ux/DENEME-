@@ -1013,18 +1013,13 @@ const dict: Record<string, string> = {
   "set": "set",
   "çuval": "sacco",
   "bidon": "tanica",
-  // Stok
+  // Para birimi
   "Ana para birimi": "Valuta principale",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "La valuta non può essere cambiata perché il conto ha movimenti.",
-  "Sabit kur": "Cambio fisso",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Totali, cassa e report sono calcolati in {main} con questo cambio. Puoi modificarlo in Impostazioni › Valuta.",
-  "Döviz kurları": "Tassi di cambio",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Se scegli un’altra valuta per un cliente, fornitore o prodotto, il cambio appare qui.",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "Nessun cambio; conteggiato 1:1 nei totali",
-  "{code} kuru": "Cambio {code}",
-  "Kur ekle": "Aggiungi cambio",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "I cambi sono fissi e non si aggiornano da internet. Se li modifichi, totali e report usano il nuovo cambio; gli importi dei conti non cambiano.",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "È la valuta principale: totali, cassa e report sono mostrati in essa. Cambiandola cambia solo il simbolo; gli importi non vengono convertiti.",
+  "İşlem olduğu için para birimi değiştirilemez.": "La valuta non può essere cambiata perché ci sono movimenti.",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Gli importi restano in {code} e non vengono convertiti. Report e cassa mostrano ogni valuta separatamente.",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Nuovi clienti, fornitori e prodotti partono in questa valuta. Cambiandola cambia solo il simbolo; gli importi non vengono convertiti. I conti in altre valute mantengono la propria.",
+  "Stok eksiye düşüyor": "La giacenza diventa negativa",
+  "YİNE DE KAYDET": "SALVA COMUNQUE",
 };
 
 export default dict;

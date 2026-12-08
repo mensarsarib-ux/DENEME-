@@ -1013,18 +1013,13 @@ const dict: Record<string, string> = {
   "set": "set",
   "çuval": "karung",
   "bidon": "jeriken",
-  // Stok
+  // Para birimi
   "Ana para birimi": "Mata uang utama",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "Mata uang tidak bisa diubah karena akun ini sudah ada transaksi.",
-  "Sabit kur": "Kurs tetap",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Total, kas, dan laporan dihitung dalam {main} dengan kurs ini. Anda bisa mengubahnya di Pengaturan › Mata uang.",
-  "Döviz kurları": "Kurs mata uang",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Jika memilih mata uang lain untuk pelanggan, pemasok, atau produk, kursnya muncul di sini.",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "Kurs belum diisi; dihitung 1:1 di total",
-  "{code} kuru": "Kurs {code}",
-  "Kur ekle": "Tambah kurs",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Kurs bersifat tetap dan tidak diperbarui dari internet. Jika diubah, semua total dan laporan memakai kurs baru; jumlah di akun tidak berubah.",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "Ini mata uang utama: total, kas, dan laporan ditampilkan dalam mata uang ini. Jika diubah hanya simbolnya yang berubah; jumlah tidak dikonversi.",
+  "İşlem olduğu için para birimi değiştirilemez.": "Mata uang tidak bisa diubah karena sudah ada transaksi.",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Jumlah disimpan dalam {code} dan tidak dikonversi. Laporan dan kas menampilkan tiap mata uang terpisah.",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Pelanggan, pemasok, dan produk baru memakai mata uang ini. Jika diubah hanya simbolnya yang berubah; jumlah tidak dikonversi. Akun dengan mata uang lain tetap memakai mata uangnya.",
+  "Stok eksiye düşüyor": "Stok menjadi minus",
+  "YİNE DE KAYDET": "TETAP SIMPAN",
 };
 
 export default dict;

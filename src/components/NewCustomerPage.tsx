@@ -6,9 +6,8 @@ import PhoneField from "./PhoneField";
 import { haptic } from "../lib/haptics";
 import { normalizePhone } from "../lib/cloud";
 import { contactPickerAvailable, pickContact } from "../lib/contacts";
-import CurrencyField, { initialRateText, rateValue } from "./CurrencyField";
+import CurrencyField from "./CurrencyField";
 import { currencyCode } from "../lib/format";
-import { rateOf } from "../lib/fx";
 
 interface FormText {
   title: string;
@@ -69,8 +68,7 @@ export default function NewCustomerPage({
   groupName: string;
   /** Aynı türdeki mevcut kayıtların isimleri (tekrar kontrolü için) */
   existingNames: string[];
-  /** `rate`: döviz hesabında girilen sabit kur (1 birim = kaç ana para birimi) */
-  onSave: (customer: Customer, rate?: number) => void;
+  onSave: (customer: Customer) => void;
   onBack: () => void;
 }) {
   const base = textFor(kind, groupName);
@@ -89,8 +87,6 @@ export default function NewCustomerPage({
   const [email, setEmail] = useState(initial?.email ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
   const [currency, setCurrency] = useState(initial?.currency || currencyCode());
-  const [rate, setRate] = useState(() => initialRateText(rateOf(initial?.currency || currencyCode())));
-  const rateV = rateValue(currency, rate);
 
   const trimmed = name.trim();
   const lower = trimmed.toLocaleLowerCase("tr-TR");
@@ -105,9 +101,8 @@ export default function NewCustomerPage({
     address.trim() !== (initial.address ?? "") ||
     email.trim() !== (initial.email ?? "") ||
     note.trim() !== (initial.note ?? "") ||
-    currency !== (initial.currency || currencyCode()) ||
-    (rateV !== null && rateV !== rateOf(currency));
-  const canSave = trimmed !== "" && !duplicate && changed && rateV !== null;
+    currency !== (initial.currency || currencyCode());
+  const canSave = trimmed !== "" && !duplicate && changed;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -122,7 +117,7 @@ export default function NewCustomerPage({
       note: note.trim() || undefined,
       // Ana para birimi seçiliyse alan boş kalır (ana birim değişirse hesap da onu izler)
       currency: currency === currencyCode() ? undefined : currency,
-    }, currency === currencyCode() ? undefined : rateV ?? undefined);
+    });
   }
 
   /** Rehberden seçilen kişinin adı, telefonu ve e-postası forma yazılır (boş alanlar değişmez) */
@@ -192,12 +187,7 @@ export default function NewCustomerPage({
         <CurrencyField
           id="customer-currency"
           value={currency}
-          onChange={(code) => {
-            setCurrency(code);
-            setRate(initialRateText(rateOf(code)));
-          }}
-          rate={rate}
-          onRate={setRate}
+          onChange={setCurrency}
           locked={locked}
         />
 

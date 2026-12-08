@@ -1013,18 +1013,13 @@ const dict: Record<string, string> = {
   "set": "conj.",
   "çuval": "saco",
   "bidon": "galão",
-  // Stok
+  // Para birimi
   "Ana para birimi": "Moeda principal",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "A moeda não pode ser alterada porque esta conta tem lançamentos.",
-  "Sabit kur": "Taxa fixa",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Totais, caixa e relatórios são calculados em {main} com esta taxa. Você pode alterá-la em Ajustes › Moeda.",
-  "Döviz kurları": "Taxas de câmbio",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Se escolher outra moeda para um cliente, fornecedor ou produto, a taxa aparece aqui.",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "Sem taxa; conta 1:1 nos totais",
-  "{code} kuru": "Taxa {code}",
-  "Kur ekle": "Adicionar taxa",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "As taxas são fixas e não são atualizadas pela internet. Ao alterar, totais e relatórios usam a nova taxa; os valores das contas não mudam.",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "É a moeda principal: totais, caixa e relatórios aparecem nela. Ao mudar, só o símbolo muda; os valores não são convertidos.",
+  "İşlem olduğu için para birimi değiştirilemez.": "A moeda não pode ser alterada porque há lançamentos.",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Os valores ficam em {code} e não são convertidos. Relatórios e caixa mostram cada moeda separadamente.",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Novos clientes, fornecedores e produtos começam nesta moeda. Ao mudar, só o símbolo muda; os valores não são convertidos. Contas em outras moedas mantêm a sua.",
+  "Stok eksiye düşüyor": "O estoque fica negativo",
+  "YİNE DE KAYDET": "SALVAR MESMO ASSIM",
 };
 
 export default dict;

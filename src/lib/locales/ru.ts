@@ -1013,18 +1013,13 @@ const dict: Record<string, string> = {
   "set": "наб.",
   "çuval": "меш.",
   "bidon": "канистра",
-  // Stok
+  // Para birimi
   "Ana para birimi": "Основная валюта",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "Валюту нельзя изменить: по счёту есть операции.",
-  "Sabit kur": "Фиксированный курс",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Итоги, касса и отчёты считаются в {main} по этому курсу. Изменить его можно в Настройки › Валюта.",
-  "Döviz kurları": "Курсы валют",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Если выбрать другую валюту для клиента, поставщика или товара, её курс появится здесь.",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "Курс не задан; в итогах считается 1:1",
-  "{code} kuru": "Курс {code}",
-  "Kur ekle": "Добавить курс",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Курсы фиксированные и не обновляются из интернета. После изменения итоги и отчёты считаются по новому курсу; суммы на самих счетах не меняются.",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "Это основная валюта: итоги, касса и отчёты показываются в ней. При смене меняется только символ; суммы не пересчитываются.",
+  "İşlem olduğu için para birimi değiştirilemez.": "Валюту нельзя изменить: уже есть операции.",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Суммы хранятся в {code} и не пересчитываются. Отчёты и касса показывают каждую валюту отдельно.",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Новые клиенты, поставщики и товары создаются в этой валюте. При смене меняется только символ; суммы не пересчитываются. Счета в других валютах остаются в своей валюте.",
+  "Stok eksiye düşüyor": "Остаток уходит в минус",
+  "YİNE DE KAYDET": "ВСЁ РАВНО СОХРАНИТЬ",
 };
 
 export default dict;

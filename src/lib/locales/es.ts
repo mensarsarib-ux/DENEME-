@@ -1013,18 +1013,13 @@ const dict: Record<string, string> = {
   "set": "set",
   "çuval": "saco",
   "bidon": "bidón",
-  // Stok
+  // Para birimi
   "Ana para birimi": "Moneda principal",
-  "Bu hesapta işlem olduğu için para birimi değiştirilemez.": "No se puede cambiar la moneda porque esta cuenta tiene movimientos.",
-  "Sabit kur": "Tipo de cambio fijo",
-  "Toplamlar, kasa ve raporlar bu kurla {main} olarak hesaplanır. Kuru daha sonra Ayarlar › Para birimi bölümünden değiştirebilirsiniz.": "Totales, caja e informes se calculan en {main} con este tipo. Puede cambiarlo luego en Ajustes › Moneda.",
-  "Döviz kurları": "Tipos de cambio",
-  "Müşteri, tedarikçi ya da ürün eklerken farklı bir para birimi seçerseniz kuru burada görünür.": "Si elige otra moneda para un cliente, proveedor o producto, su tipo aparece aquí.",
-  "Kur girilmedi; toplamlarda 1:1 sayılır": "Sin tipo; cuenta 1:1 en los totales",
-  "{code} kuru": "Tipo {code}",
-  "Kur ekle": "Añadir tipo",
-  "Kurlar sabittir, internetten güncellenmez. Değiştirdiğinizde tüm toplamlar ve raporlar yeni kurla hesaplanır; hesapların kendi tutarları değişmez.": "Los tipos son fijos y no se actualizan desde internet. Al cambiarlos, totales e informes usan el nuevo tipo; los importes de las cuentas no cambian.",
-  "Ana para birimidir: toplamlar, kasa ve raporlar bu birimde gösterilir. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez.": "Es la moneda principal: totales, caja e informes se muestran en ella. Al cambiarla solo cambia el símbolo; los importes no se convierten.",
+  "İşlem olduğu için para birimi değiştirilemez.": "No se puede cambiar la moneda porque hay movimientos.",
+  "Tutarlar {code} olarak tutulur ve çevrilmez. Raporlar ve kasa her para birimini ayrı gösterir.": "Los importes se guardan en {code} y no se convierten. Informes y caja muestran cada moneda por separado.",
+  "Yeni müşteri, tedarikçi ve ürünler bu para birimiyle açılır. Değiştirilince yalnızca simge değişir; mevcut tutarlar çevrilmez. Başka para birimindeki hesaplar kendi biriminde kalır.": "Los nuevos clientes, proveedores y productos empiezan en esta moneda. Al cambiarla solo cambia el símbolo; los importes no se convierten. Las cuentas en otras monedas conservan la suya.",
+  "Stok eksiye düşüyor": "El stock queda en negativo",
+  "YİNE DE KAYDET": "GUARDAR IGUALMENTE",
 };
 
 export default dict;
