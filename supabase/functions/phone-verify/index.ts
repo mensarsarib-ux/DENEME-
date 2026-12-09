@@ -57,7 +57,7 @@ const WA_DAILY_LIMIT = 400;
  * (istekte sms: true) için 24 saatte kod gönderilen farklı numara bu sayıya ulaşınca WhatsApp denenmez, "use_sms" döner;
  * uygulama aynı ekranda kodu Google SMS ile gönderir. Eski sürümlerde davranış aynı kalır.
  */
-const WA_SMS_SWITCH = 240;
+const WA_SMS_SWITCH = 248;
 
 async function waCodeFor(phone: string, win: number): Promise<string> {
   const enc = new TextEncoder();
