@@ -302,6 +302,42 @@ export default function CustomerPage({
     }
   }
 
+  /** Borç hatırlatması metni: müşteriye kendi WhatsApp'ından gönderilir (uygulamanın WhatsApp hesabı kullanılmaz) */
+  const owed = balanceOf(transactions, customer.id);
+  function reminderText(): string {
+    return t("Merhaba {name}, {business} olarak hatırlatmak isteriz: güncel borç bakiyeniz {amount}. Ödemeniz için şimdiden teşekkür ederiz.", {
+      name: customer.name,
+      business: profile.name || t("Hesabım"),
+      amount: money.format(owed),
+    });
+  }
+
+  /** Telefon numarası kayıtlıysa WhatsApp doğrudan o kişiyle açılır; değilse paylaşım penceresi (WhatsApp seçilebilir) */
+  async function sendReminder() {
+    setMenu(null);
+    haptic("light");
+    const text = reminderText();
+    const digits = (customer.phone ?? "").replace(/\D/g, "");
+    if (digits.length >= 10) {
+      const w = window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank");
+      if (w || !navigator.share) return;
+    }
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch (error) {
+      if ((error as DOMException)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareNote(t("Paylaşım bu cihazda açılamadı; hatırlatma metni panoya kopyalandı."));
+    } catch {
+      setShareNote(t("Paylaşım bu cihazda kullanılamıyor."));
+    }
+  }
+
   function undoDelete() {
     if (!undoTx) return;
     haptic("light");
@@ -622,6 +658,15 @@ export default function CustomerPage({
                 <small>{t("Hesap özetini telefonunuzdaki uygulamalardan biriyle gönderin")}</small>
               </span>
             </button>
+            {owed > 0 && (
+              <button type="button" className="share-option" onClick={() => void sendReminder()}>
+                <Svg d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0" />
+                <span>
+                  <strong>{t("Ödeme hatırlatması")}</strong>
+                  <small>{t("Borç bakiyesini müşteriye WhatsApp'tan hatırlatın")}</small>
+                </span>
+              </button>
+            )}
             <button
               type="button"
               className="share-option"

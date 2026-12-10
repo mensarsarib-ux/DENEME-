@@ -584,6 +584,16 @@ button {
   color: var(--muted);
   font-size: 0.75rem;
 }
+.month-note.is-warn { color: var(--red); }
+.aging-sub { color: var(--muted); font-size: 0.78rem; }
+.aging-card .month-title-block { min-width: 0; }
+.aging-card .month-net strong { font-size: 1.25rem; white-space: nowrap; }
+@media (max-width: 380px) { .aging-sub { display: none; } }
+/* Geciken alacaklar: dört satır sığsın diye daha sık */
+.flow-rows.is-aging { gap: 6px; }
+.flow-rows.is-aging .flow-row-top { margin-bottom: 3px; }
+.flow-rows.is-aging .flow-track { height: 8px; }
+.flow-rows.is-aging .flow-label, .flow-rows.is-aging .flow-amount { font-size: 0.78rem; }
 
 /* ---------- Alt sayfa ---------- */
 
@@ -2200,7 +2210,10 @@ body {
 .rank-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .rank-top { display: flex; justify-content: space-between; gap: 8px; }
 .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank-amount { font-weight: 600; }
+.rank-amount { font-weight: 600; white-space: nowrap; }
+.rank-amount.is-out { color: var(--red); }
+.rank-sub { color: var(--muted); font-size: 0.78rem; }
+.card-subtitle { margin: 14px 0 6px; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; }
 .rank-track { height: 6px; border-radius: 3px; background: var(--surface-head); overflow: hidden; }
 .rank-fill { display: block; height: 100%; border-radius: 3px; background: var(--blue); }
 
@@ -3231,6 +3244,17 @@ a.action-btn {
 .pie-pct {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  min-width: 2.6em;
+  text-align: right;
+}
+.pie-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.pie-text .pie-name { flex: none; }
+.pie-amt {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 .pie-note {
@@ -5077,6 +5101,7 @@ a.action-btn:visited {
   outline: none;
 }
 .picker-tabs {
+  flex: none;
   display: flex;
   gap: 6px;
   overflow-x: auto;
@@ -5096,6 +5121,11 @@ a.action-btn:visited {
   border-color: var(--blue);
   color: var(--text);
 }
+/* Satış seçiminde peşin satış: para seçilen kasa hesabına girer */
+.picker-cash { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(63, 191, 130, 0.1); border: 1px solid rgba(63, 191, 130, 0.35); }
+.picker-cash-label { flex: 1; min-width: 0; font-size: 0.8rem; font-weight: 600; color: var(--text); line-height: 1.25; }
+.picker-cash-row { flex: none; display: flex; gap: 6px; }
+.picker-cash-row .action-btn { width: auto; min-height: 38px; margin: 0; padding: 6px 14px; justify-content: center; }
 .picker-list {
   flex: 1 1 auto;
   min-height: 80px;

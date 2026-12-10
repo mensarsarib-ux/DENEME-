@@ -38,7 +38,8 @@ export function FlowRow({
 type Sheet = "menu" | "custom" | null;
 
 /**
- * Gelir ve gider grafiği: gelir = satış toplamı, gider = alış toplamı, net = gelir − gider.
+ * Satış ve alış grafiği: satış toplamı, alış toplamı ve aradaki fark. Kâr değildir (alınan mal satılana kadar
+ * gider sayılmaz, kira gibi ödemeler alış değildir); bu yüzden "net" yerine "fark" yazılır.
  * Varsayılan aylıktır. Üzerine basılı tutunca günlük, haftalık, aylık, yıllık veya özel tarih aralığı seçilir.
  */
 export default function FlowChart({
@@ -66,9 +67,9 @@ export default function FlowChart({
 
   const note =
     gelir > 0
-      ? t("Giderler, gelirin %{n} kadarı", { n: Math.round((gider / gelir) * 100) })
+      ? t("Alışlar, satışların %{n} kadarı", { n: Math.round((gider / gelir) * 100) })
       : gider > 0
-        ? t("Bu dönemde gelir yok.")
+        ? t("Bu dönemde satış yok.")
         : t("Bu dönemde işlem yok.");
 
   function choosePeriod(next: Period) {
@@ -112,14 +113,14 @@ export default function FlowChart({
             </div>
           </div>
           <div className="month-net">
-            <span className="month-net-label">{t("NET")}</span>
+            <span className="month-net-label">{t("FARK")}</span>
             <strong className={net < 0 ? "is-loss" : ""}>{money.format(net)}</strong>
           </div>
         </div>
 
         <div className="flow-rows">
-          <FlowRow label={t("GELİR")} value={gelir} max={max} tone="in" />
-          <FlowRow label={t("GİDER")} value={gider} max={max} tone="out" />
+          <FlowRow label={t("SATIŞ")} value={gelir} max={max} tone="in" />
+          <FlowRow label={t("ALIŞ")} value={gider} max={max} tone="out" />
         </div>
 
         <p className="month-note">{note}</p>

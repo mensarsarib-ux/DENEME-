@@ -1,11 +1,22 @@
 import { useState } from "react";
 import { cashTotal, type Account, type Customer, type Transaction } from "../data/mock";
+import {
+  formatQty,
+  isCritical,
+  productProfits,
+  qtyOf,
+  stockValue,
+  unitShort,
+  type Product,
+  type StockMove,
+} from "../data/stock";
 import { money } from "../lib/format";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { MENU_ITEMS } from "../lib/menu";
 import {
   reportPeriods,
+  reportRange,
   buildReport,
   reportText,
   type RankedParty,
@@ -62,14 +73,20 @@ export default function ReportsPage({
   transactions,
   accounts,
   businessName,
+  products,
+  stockMoves,
   onOpenParty,
+  onOpenProduct,
   onBack,
 }: {
   parties: Customer[];
   transactions: Transaction[];
   accounts: Account[];
   businessName: string;
+  products: Product[];
+  stockMoves: StockMove[];
   onOpenParty: (id: string) => void;
+  onOpenProduct: (id: string) => void;
   onBack: () => void;
 }) {
   const [period, setPeriod] = useState<ReportPeriod>("month");
@@ -80,6 +97,15 @@ export default function ReportsPage({
   const label = periods.find((p) => p.value === period)?.label ?? "";
   const net = report.totals.satis - report.totals.alis;
   const text = reportText(businessName || t("Hesabım"), label, report);
+  const cashNet = report.cashIn - report.cashOut;
+  // Stok: yalnızca ürün varsa gösterilir
+  const profits = productProfits(products, stockMoves, reportRange(period)).slice(0, 5);
+  const profitTotal = productProfits(products, stockMoves, reportRange(period)).reduce((s, r) => s + r.profit, 0);
+  const critical = products
+    .map((p) => ({ p, qty: qtyOf(stockMoves, p.id) }))
+    .filter(({ p, qty }) => isCritical(p, qty))
+    .sort((a, b) => a.qty - b.qty);
+  const stockTotal = products.reduce((s, p) => s + stockValue(p, stockMoves), 0);
 
   async function copy() {
     haptic("light");
@@ -115,15 +141,26 @@ export default function ReportsPage({
       </div>
 
       <div className="stack">
-        <section className="card" aria-label={t("Gelir ve gider")}>
+        <section className="card" aria-label={t("Satış ve alış")}>
           <div className="card-head">
-            <h2>{t("Net sonuç")}</h2>
+            <h2>{t("Satış − alış farkı")}</h2>
             <strong className={`card-amount ${net < 0 ? "is-out" : "is-in"}`}>{money.format(net)}</strong>
           </div>
           <dl className="stat-list">
-            <div><dt>{t("Gelir (satış)")}</dt><dd className="is-in">{money.format(report.totals.satis)}</dd></div>
-            <div><dt>{t("Gider (alış)")}</dt><dd className="is-out">{money.format(report.totals.alis)}</dd></div>
-            <div><dt>{t("Tahsilat")}</dt><dd>{money.format(report.totals.tahsilat)}</dd></div>
+            <div><dt>{t("Satış")}</dt><dd className="is-in">{money.format(report.totals.satis)}</dd></div>
+            <div><dt>{t("Alış")}</dt><dd className="is-out">{money.format(report.totals.alis)}</dd></div>
+          </dl>
+          <p className="field-hint">{t("Kâr değildir: alınan mal satılana kadar gider sayılmaz.")}</p>
+        </section>
+
+        <section className="card" aria-label={t("Nakit akışı")}>
+          <div className="card-head">
+            <h2>{t("Nakit akışı")}</h2>
+            <strong className={`card-amount ${cashNet < 0 ? "is-out" : "is-in"}`}>{money.format(cashNet)}</strong>
+          </div>
+          <dl className="stat-list">
+            <div><dt>{t("Kasaya giren (tahsilat)")}</dt><dd className="is-in">{money.format(report.cashIn)}</dd></div>
+            <div><dt>{t("Kasadan çıkan (ödeme)")}</dt><dd className="is-out">{money.format(report.cashOut)}</dd></div>
           </dl>
         </section>
 
@@ -148,6 +185,65 @@ export default function ReportsPage({
           empty={t("Bu dönemde alış yok.")}
           onOpenParty={onOpenParty}
         />
+
+        {products.length > 0 && (
+          <section className="card" aria-label={t("Stok")}>
+            <div className="card-head">
+              <h2>{t("Ürünlerden brüt kâr")}</h2>
+              <strong className={`card-amount ${profitTotal < 0 ? "is-out" : "is-in"}`}>{money.format(profitTotal)}</strong>
+            </div>
+            {profits.length === 0 ? (
+              <p className="card-empty">{t("Bu dönemde fiyatlı stok satışı yok.")}</p>
+            ) : (
+              <ol className="rank-list">
+                {profits.map((r, i) => (
+                  <li key={r.id}>
+                    <button type="button" className="rank-row" onClick={() => onOpenProduct(r.id)}>
+                      <span className="rank-no">{i + 1}</span>
+                      <span className="rank-body">
+                        <span className="rank-top">
+                          <span className="rank-name">{r.name}</span>
+                          <span className={`rank-amount ${r.profit < 0 ? "is-out" : ""}`}>{money.format(r.profit)}</span>
+                        </span>
+                        <small className="rank-sub">
+                          {t("Satış {a} · Maliyet {b}", { a: money.format(r.revenue), b: money.format(r.cost) })}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p className="field-hint">{t("Maliyet, alışların ortalama fiyatıyla hesaplanır.")}</p>
+            <dl className="stat-list">
+              <div><dt>{t("Eldeki stok değeri")}</dt><dd>{money.format(stockTotal)}</dd></div>
+            </dl>
+            <h3 className="card-subtitle">{t("Kritik stok")}</h3>
+            {critical.length === 0 ? (
+              <p className="card-empty">{t("Kritik seviyede ürün yok.")}</p>
+            ) : (
+              <ul className="rank-list">
+                {critical.map(({ p, qty }) => (
+                  <li key={p.id}>
+                    <button type="button" className="rank-row" onClick={() => onOpenProduct(p.id)}>
+                      <span className="rank-body">
+                        <span className="rank-top">
+                          <span className="rank-name">{p.name}</span>
+                          <span className="rank-amount is-out">
+                            {formatQty(qty)} {unitShort(p.unit)}
+                          </span>
+                        </span>
+                        <small className="rank-sub">
+                          {t("Kritik seviye {q} {u}", { q: formatQty(p.critical ?? 0), u: unitShort(p.unit) })}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         <button type="button" className="primary-btn" onClick={copy}>
           {t("RAPORU KOPYALA")}

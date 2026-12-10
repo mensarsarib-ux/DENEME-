@@ -7,6 +7,7 @@ import NewProductPage from "./components/NewProductPage";
 import ProductPage from "./components/ProductPage";
 import {
   moveTxDescription,
+  CASH_SALE_PARTY,
   sampleMoves,
   sampleProducts,
   sampleStockTabs,
@@ -753,7 +754,8 @@ export default function App() {
   // Arşivdeki kayıtlar ana listede görünmez; analizler ise tüm kayıtları kullanmaya devam eder
   const membersOf = (kind: PartyKind) => parties.filter((p) => p.kind === kind && !p.archived);
   // Paket sınırı arşivlenmiş kayıtları da sayar (arşivleyip yenisini eklemek sınırı aşmasın)
-  const allOf = (kind: PartyKind) => parties.filter((p) => p.kind === kind);
+  // Peşin satış kaydı otomatik açılır; paket sınırına sayılmaz
+  const allOf = (kind: PartyKind) => parties.filter((p) => p.kind === kind && p.id !== CASH_SALE_PARTY);
   function setArchived(id: string, archived: boolean) {
     setParties((prev) => prev.map((p) => (p.id === id ? { ...p, archived: archived || undefined } : p)));
   }
@@ -784,7 +786,9 @@ export default function App() {
     if (ids.size === 0) return;
     setStockMoves((prev) =>
       prev.some((m) => m.partyId && ids.has(m.partyId))
-        ? prev.map((m) => (m.partyId && ids.has(m.partyId) ? { ...m, partyId: undefined, txId: undefined } : m))
+        ? prev.map((m) =>
+            m.partyId && ids.has(m.partyId) ? { ...m, partyId: undefined, txId: undefined, payTxId: undefined, account: undefined } : m,
+          )
         : prev,
     );
   }
@@ -809,55 +813,93 @@ export default function App() {
     setProducts((prev) => prev.filter((p) => p.id !== id));
   }
 
-  /** Cari hesaba yazılacak işlem (satışta SATIŞ, alışta ALIŞ) */
-  function txForMove(move: StockMove, id: string): Transaction | null {
+  const newTxId = () => `t${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  /**
+   * Hareketin cari hesaba yazılan işlemleri: satışta SATIŞ, alışta ALIŞ. Peşin satışta ayrıca aynı tutarda
+   * seçilen kasa hesabına TAHSİLAT yazılır (peşin satış kaydının bakiyesi sıfır kalır, para kasaya girer).
+   */
+  function txsForMove(move: StockMove, saleId: string, payId: string): Transaction[] {
     const product = products.find((p) => p.id === move.productId);
-    if (!product || !move.partyId || !move.price || (move.kind !== "SATIŞ" && move.kind !== "ALIŞ")) return null;
-    return {
-      id,
+    if (!product || !move.partyId || !move.price || (move.kind !== "SATIŞ" && move.kind !== "ALIŞ")) return [];
+    const amount = Math.round(move.qty * move.price * 100) / 100;
+    const description = moveTxDescription(product, move.qty, money.format(move.price), move.description);
+    const sale: Transaction = {
+      id: saleId,
       customerId: move.partyId,
       type: move.kind,
       date: move.date,
-      description: moveTxDescription(product, move.qty, money.format(move.price), move.description),
-      amount: Math.round(move.qty * move.price * 100) / 100,
+      description,
+      amount,
       stockMoveId: move.id,
+    };
+    if (move.kind !== "SATIŞ" || !move.account) return [sale];
+    return [
+      sale,
+      { id: payId, customerId: move.partyId, type: "TAHSİLAT", account: move.account, date: move.date, description, amount, stockMoveId: move.id },
+    ];
+  }
+
+  /** Peşin satış kaydı yoksa oluşturulur (paket sınırına sayılmaz; bakiyesi hep sıfırdır) */
+  function ensureCashSaleParty() {
+    setParties((prev) =>
+      prev.some((p) => p.id === CASH_SALE_PARTY)
+        ? prev.map((p) => (p.id === CASH_SALE_PARTY && p.archived ? { ...p, archived: false } : p))
+        : [...prev, { id: CASH_SALE_PARTY, kind: "customer", name: t("Peşin satış") }],
+    );
+  }
+
+  /** Hareketi kaydeder, bağlı cari işlemlerini yazar ve kimliklerini harekette saklar */
+  function linkMove(move: StockMove): { move: StockMove; txs: Transaction[] } {
+    const txs = txsForMove(move, move.txId ?? newTxId(), move.payTxId ?? `${newTxId()}p`);
+    const { txId: _t, payTxId: _p, ...base } = move;
+    if (txs.length === 0) {
+      // Cariye yazılamıyorsa (giriş/çıkış, fiyat ya da kişi yok) bağlantı alanları da kalkar
+      const { partyId: _party, account: _account, ...rest } = base;
+      return { move: rest, txs };
+    }
+    return {
+      move: { ...base, txId: txs[0].id, ...(txs[1] ? { payTxId: txs[1].id } : {}), ...(txs[1] ? {} : { account: undefined }) },
+      txs,
     };
   }
 
   function saveMove(move: StockMove) {
-    const tx = txForMove(move, `t${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
-    const saved = tx ? { ...move, txId: tx.id } : move;
-    setStockMoves((prev) => [...prev, saved]);
-    if (tx) setTransactions((prev) => [...prev, tx]);
+    if (move.partyId === CASH_SALE_PARTY) ensureCashSaleParty();
+    const linked = linkMove(move);
+    setStockMoves((prev) => [...prev, linked.move]);
+    if (linked.txs.length) setTransactions((prev) => [...prev, ...linked.txs]);
   }
 
+  /**
+   * Hareket güncellenince bağlı işlemler yeniden yazılır. Artık cariye yazılamıyorsa (ör. fiyat ya da kişi kalktı)
+   * bağlı işlemler silinir; yoksa müşterinin bakiyesinde stokla uyuşmayan bir satış/alış kalırdı.
+   */
   function updateMove(move: StockMove) {
-    const tx = move.txId ? txForMove(move, move.txId) : null;
-    // Cariye bağlı hareket artık cariye yazılamıyorsa (tür giriş/çıkışa çevrildi, kişi ya da fiyat kalktı)
-    // bağlı işlem silinir; yoksa müşterinin bakiyesinde stokla uyuşmayan bir satış/alış kalırdı.
-    if (move.txId && !tx) {
-      const dropId = move.txId;
-      const { txId: _tx, partyId: _party, ...rest } = move;
-      setStockMoves((prev) => prev.map((m) => (m.id === move.id ? rest : m)));
-      setTransactions((prev) => prev.filter((t) => t.id !== dropId));
-      return;
-    }
-    setStockMoves((prev) => prev.map((m) => (m.id === move.id ? move : m)));
-    if (!tx) return;
-    setTransactions((prev) => prev.map((t) => (t.id === tx.id ? { ...t, ...tx } : t)));
+    if (move.partyId === CASH_SALE_PARTY) ensureCashSaleParty();
+    const linked = linkMove(move);
+    setStockMoves((prev) => prev.map((m) => (m.id === move.id ? linked.move : m)));
+    setTransactions((prev) => [
+      ...prev.filter((t) => t.stockMoveId !== move.id && t.id !== move.txId && t.id !== move.payTxId),
+      ...linked.txs,
+    ]);
   }
 
   function deleteMove(id: string) {
     const move = stockMoves.find((m) => m.id === id);
     setStockMoves((prev) => prev.filter((m) => m.id !== id));
-    if (move?.txId) setTransactions((prev) => prev.filter((t) => t.id !== move.txId));
+    setTransactions((prev) => prev.filter((t) => t.stockMoveId !== id && (!move || (t.id !== move.txId && t.id !== move.payTxId))));
   }
 
-  /** Cari hesaptan stok kaynaklı işlem silinince stok hareketi de silinir (stok geri gelir) */
+  /** Cari hesaptan stok kaynaklı işlem silinince stok hareketi ve ona bağlı diğer işlem de silinir (stok geri gelir) */
   function deleteTransaction(id: string) {
     const tx = transactions.find((t) => t.id === id);
+    if (tx?.stockMoveId) {
+      deleteMove(tx.stockMoveId);
+      setTransactions((prev) => prev.filter((t) => t.id !== id));
+      return;
+    }
     setTransactions((prev) => prev.filter((t) => t.id !== id));
-    if (tx?.stockMoveId) setStockMoves((prev) => prev.filter((m) => m.id !== tx.stockMoveId));
   }
 
   const backupText = JSON.stringify(
@@ -1083,6 +1125,7 @@ export default function App() {
           moves={stockMoves}
           parties={parties}
           groups={groups}
+          accounts={accounts}
           onSaveMove={saveMove}
           onUpdateMove={updateMove}
           onDeleteMove={deleteMove}
@@ -1187,7 +1230,10 @@ export default function App() {
             transactions={transactions}
             accounts={accounts}
             businessName={profile.name}
+            products={products}
+            stockMoves={stockMoves}
             onOpenParty={openParty}
+            onOpenProduct={(id) => go({ name: "product", id, back: view })}
             onBack={toHome}
           />
         );

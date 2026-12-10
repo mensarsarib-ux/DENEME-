@@ -1,10 +1,7 @@
-import { useState } from "react";
-import { balanceOf, type Customer, type Period, type Transaction } from "../data/mock";
-import { haptic } from "../lib/haptics";
+import { balanceOf, type Customer, type Transaction } from "../data/mock";
+import { CASH_SALE_PARTY } from "../data/stock";
+import { money } from "../lib/format";
 import { t } from "../lib/i18n";
-import { rangeOf, titleOf, type RangeMode } from "../lib/ranges";
-import { useLongPress } from "../lib/useLongPress";
-import PeriodSheet from "./PeriodSheet";
 
 /** Pasta dilimleri: uygulamanın mavi tonları, yarı saydam (renk düzeniyle uyumlu) */
 const SLICES = [
@@ -30,8 +27,8 @@ function arc(start: number, end: number): string {
 }
 
 /**
- * En çok alacağı olan müşteriler: ilk beş ve kalanı "Diğer" olarak pasta dilimi.
- * Basılı tutunca dönem seçilir; seçilen dönemin sonu itibarıyla alacaklar gösterilir.
+ * En çok alacağı olan müşteriler: ilk beş ve kalanı "Diğer" olarak pasta dilimi. Bugün itibarıyladır;
+ * her dilimin tutarı ve yüzdesi, altta toplam alacak yazılır.
  */
 export default function ReceivablePie({
   parties,
@@ -40,19 +37,9 @@ export default function ReceivablePie({
   parties: Customer[];
   transactions: Transaction[];
 }) {
-  const [mode, setMode] = useState<RangeMode>("monthly");
-  const [custom, setCustom] = useState<[Date, Date] | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const { handlers, pressing } = useLongPress(() => {
-    haptic("medium");
-    setSheetOpen(true);
-  });
-
-  const period = rangeOf(mode, 0, custom);
-  const asOf = transactions.filter((tx) => new Date(tx.date) < period[1]);
   const owed = parties
-    .filter((p) => p.kind === "customer")
-    .map((p) => ({ name: p.name, amount: balanceOf(asOf, p.id) }))
+    .filter((p) => p.kind === "customer" && p.id !== CASH_SALE_PARTY)
+    .map((p) => ({ name: p.name, amount: balanceOf(transactions, p.id) }))
     .filter((x) => x.amount > 0)
     .sort((a, b) => b.amount - a.amount);
 
@@ -74,12 +61,7 @@ export default function ReceivablePie({
 
   return (
     <>
-    <section
-      className={`chart-card pie-card ${pressing ? "is-pressing" : ""}`}
-      aria-label={t("En çok alacağı olan müşteriler")}
-      title={t("Dönemi değiştirmek için basılı tutun")}
-      {...handlers}
-    >
+    <section className="chart-card pie-card" aria-label={t("En çok alacağı olan müşteriler")}>
       <h2 className="card-title">{t("EN ÇOK ALACAĞI OLAN MÜŞTERİLER")}</h2>
       {rows.length === 0 ? (
         <p className="pie-empty">{t("Henüz alacak yok.")}</p>
@@ -98,33 +80,22 @@ export default function ReceivablePie({
             {paths.map((p) => (
               <li key={p.name}>
                 <i className="pie-dot" style={{ background: p.color }} />
-                <span className="pie-name">{p.name}</span>
-                <span className="pie-pct">{Math.round((p.amount / total) * 100)}%</span>
+                <span className="pie-text">
+                  <span className="pie-name">{p.name}</span>
+                  <span className="pie-amt">{money.format(p.amount)}</span>
+                </span>
               </li>
             ))}
           </ul>
         </div>
       )}
-      <p className="col-note">{titleOf(mode, period)}</p>
+      {total > 0 && (
+        <p className="col-note">
+          {t("TOPLAM ALACAK")} · {money.format(total)}
+        </p>
+      )}
 
     </section>
-    <PeriodSheet
-      open={sheetOpen}
-      mode={mode}
-      custom={custom}
-      onClose={() => setSheetOpen(false)}
-      onChoose={(next: Period) => {
-        haptic("light");
-        setMode(next);
-        setCustom(null);
-        setSheetOpen(false);
-      }}
-      onCustom={(range) => {
-        setCustom(range);
-        setMode("custom");
-        setSheetOpen(false);
-      }}
-    />
     </>
   );
 }

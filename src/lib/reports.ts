@@ -53,6 +53,9 @@ export interface Report {
   receivable: number;
   /** Tüm negatif bakiyelerin mutlak toplamı */
   payable: number;
+  /** Nakit akışı: dönemde kasaya giren (tahsilat) ve çıkan (ödeme) para */
+  cashIn: number;
+  cashOut: number;
 }
 
 /** Seçilen dönemin raporu: toplamlar, en çok işlem yapılanlar, alacak ve borç özeti */
@@ -83,7 +86,11 @@ export function buildReport(
       .slice(0, 5);
 
   const balances = parties.map((p) => balanceOf(transactions, p.id));
+  const cashIn = inRange.filter((t) => t.type === "TAHSİLAT").reduce((s, t) => s + t.amount, 0);
+  const cashOut = inRange.filter((t) => t.type === "ÖDEME").reduce((s, t) => s + t.amount, 0);
   return {
+    cashIn,
+    cashOut,
     totals,
     topCustomers: rank((p) => p.kind === "customer", "SATIŞ"),
     topSuppliers: rank((p) => p.kind !== "customer", "ALIŞ"),
@@ -103,8 +110,11 @@ export function reportText(
     "",
     `${t("Gelir (satış)")}: ${money.format(report.totals.satis)}`,
     `${t("Gider (alış)")}: ${money.format(report.totals.alis)}`,
-    `${t("Net")}: ${money.format(report.totals.satis - report.totals.alis)}`,
-    `${t("Tahsilat")}: ${money.format(report.totals.tahsilat)}`,
+    `${t("Satış − alış farkı")}: ${money.format(report.totals.satis - report.totals.alis)}`,
+    "",
+    `${t("Kasaya giren (tahsilat)")}: ${money.format(report.cashIn)}`,
+    `${t("Kasadan çıkan (ödeme)")}: ${money.format(report.cashOut)}`,
+    `${t("Nakit farkı")}: ${money.format(report.cashIn - report.cashOut)}`,
     "",
     `${t("Toplam alacak")}: ${money.format(report.receivable)}`,
     `${t("Toplam borç")}: ${money.format(report.payable)}`,

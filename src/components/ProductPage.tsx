@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { Customer, Group } from "../data/mock";
+import type { Account, AccountId, Customer, Group } from "../data/mock";
 import {
+  CASH_SALE_PARTY,
   ENTRY_KINDS,
   formatQty,
   hasParty,
@@ -63,6 +64,7 @@ export default function ProductPage({
   moves,
   parties,
   groups,
+  accounts,
   onSaveMove,
   onUpdateMove,
   onDeleteMove,
@@ -77,6 +79,8 @@ export default function ProductPage({
   moves: StockMove[];
   parties: Customer[];
   groups: Group[];
+  /** Peşin satışta paranın gireceği kasa hesapları */
+  accounts: Account[];
   /** Yeni hareket: partyId doluysa App cari hesaba SATIŞ/ALIŞ işlemi de yazar */
   onSaveMove: (move: StockMove) => void;
   onUpdateMove: (move: StockMove) => void;
@@ -98,6 +102,10 @@ export default function ProductPage({
   const [dir, setDir] = useState<1 | -1 | null>(null);
   // undefined: henüz sorulmadı, null: cariye işlenmeyecek, string: seçilen kişi
   const [partyId, setPartyId] = useState<string | null | undefined>(undefined);
+  // Peşin satışta paranın girdiği kasa hesabı
+  const [payAccount, setPayAccount] = useState<AccountId | null>(null);
+  // Stoku düzelt (sayım) penceresi: eldeki gerçek miktar
+  const [countText, setCountText] = useState<string | null>(null);
   const [keypadOpen, setKeypadOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const [dateValue, setDateValue] = useState<string | null>(null);
@@ -159,7 +167,15 @@ export default function ProductPage({
   const priceV = parseAmount(price);
   const withPrice = hasPrice(kind);
   const total = qtyV && priceV && withPrice ? qtyV * priceV : 0;
-  const partyName = (id?: string | null) => (id ? parties.find((p) => p.id === id)?.name ?? t("Silinmiş kayıt") : "");
+  const accountName = (id?: string | null) => t(accounts.find((a) => a.id === id)?.name ?? "");
+  const partyName = (id?: string | null, account?: string | null) =>
+    !id
+      ? ""
+      : id === CASH_SALE_PARTY
+        ? account
+          ? t("Peşin · {account}", { account: accountName(account) })
+          : t("Peşin satış")
+        : parties.find((p) => p.id === id)?.name ?? t("Silinmiş kayıt");
   // Cariye işlenecekse fiyat şart; değilse isteğe bağlı
   const needsPriceNow = hasParty(kind) && typeof partyId === "string";
   const canSave =
@@ -191,12 +207,13 @@ export default function ProductPage({
     setField("qty");
     setDir(null);
     setPartyId(undefined);
+    setPayAccount(null);
     setDescription(product.name);
     setDateValue(null);
     setEditingId(null);
   }
 
-  function build(forParty: string | null | undefined): StockMove | null {
+  function build(forParty: string | null | undefined, forAccount: AccountId | null = payAccount): StockMove | null {
     if (qtyV === null || qtyV <= 0) return null;
     const p = withPrice && priceV && priceV > 0 ? priceV : undefined;
     return {
@@ -210,13 +227,14 @@ export default function ProductPage({
       // Yalnızca ürün adıysa ayrıca kaydedilmez (ad zaten ürün ekranında ve cari kayıtta yazıyor)
       description: description.trim() === product.name.trim() ? "" : description.trim(),
       ...(hasParty(kind) && forParty ? { partyId: forParty } : {}),
+      ...(kind === "SATIŞ" && forParty === CASH_SALE_PARTY && forAccount ? { account: forAccount } : {}),
     };
   }
 
   /** EKLE: satış ve alışta kişi henüz seçilmediyse önce sorulur */
-  function save(forParty: string | null | undefined = partyId) {
+  function save(forParty: string | null | undefined = partyId, forAccount: AccountId | null = payAccount) {
     if (!canSave && forParty === partyId) return;
-    if (hasParty(kind) && forParty === undefined && !editingId) {
+    if (hasParty(kind) && forParty === undefined) {
       setPicker({ kind: kind as "SATIŞ" | "ALIŞ", then: "save" });
       return;
     }
@@ -227,7 +245,7 @@ export default function ProductPage({
       setKeypadOpen(true);
       return;
     }
-    const move = build(forParty);
+    const move = build(forParty, forAccount);
     if (!move) return;
     // Stok eksiye düşecekse uyarılır ama engellenmez (sayım her zaman tam olmaz)
     const before = editingId ? stock - (() => {
@@ -246,9 +264,16 @@ export default function ProductPage({
     haptic("success");
     if (editingId) {
       const old = history.find((m) => m.id === editingId);
-      // Tür satış/alıştan giriş/çıkışa çevrildiyse kişi bağlantısı kalkar (App cari kaydı da siler)
-      const keep = hasParty(move.kind) && old?.partyId;
-      onUpdateMove({ ...move, partyId: keep ? old.partyId : undefined, txId: old?.txId });
+      // Cariye işlenmiş hareketin kişisi değişmez; işlenmemiş satış/alışa düzenlerken kişi seçilebilir.
+      // Tür satış/alış değilse kişi bağlantısı kalkar (App bağlı cari işlemi de siler).
+      const linked = hasParty(move.kind) && old?.partyId;
+      onUpdateMove({
+        ...move,
+        partyId: hasParty(move.kind) ? (linked ? old.partyId : move.partyId) : undefined,
+        account: linked ? old.account : move.account,
+        txId: old?.txId,
+        payTxId: old?.payTxId,
+      });
     } else onSaveMove(move);
     setJustAdded(move.id);
     reset();
@@ -263,7 +288,8 @@ export default function ProductPage({
     setPrice(asText(m.price));
     setPriceTouched(true);
     setDir(m.dir ?? null);
-    setPartyId(m.partyId ?? null);
+    setPartyId(m.partyId ?? (hasParty(m.kind) ? null : undefined));
+    setPayAccount(m.account ?? null);
     setDescription(m.description || product.name);
     setDateValue(toLocalInput(m.date));
     setSelected(null);
@@ -310,6 +336,18 @@ export default function ProductPage({
                 <Svg d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
                 {t("Düzenle")}
               </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenu(false);
+                  setKeypadOpen(false);
+                  setCountText(asText(Math.max(0, stock)) || "0");
+                }}
+              >
+                <Svg d="M9 5h6M9 3h6v4H9zM6 5H5v16h14V5h-1M9 12l2 2 4-4" />
+                {t("Stoku düzelt (sayım)")}
+              </button>
               <button type="button" role="menuitem" className="is-danger" onClick={() => { setMenu(false); setConfirmProduct(true); }}>
                 <Svg d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
                 {t("Sil")}
@@ -340,7 +378,7 @@ export default function ProductPage({
                   <div className="tx-meta">
                     <strong style={{ color: STOCK_ACCENT[m.kind].color }}>{t(KIND_LABEL[m.kind])}</strong>
                     <span>{formatDateTime(m.date)}</span>
-                    {m.partyId && <span className="tx-account">{partyName(m.partyId)}</span>}
+                    {m.partyId && <span className="tx-account">{partyName(m.partyId, m.account)}</span>}
                   </div>
                   {(m.description || m.price) && (
                     <p>
@@ -451,11 +489,11 @@ export default function ProductPage({
                 <button
                   type="button"
                   className="stock-party"
-                  disabled={!!editingId}
+                  disabled={!!editingId && !!history.find((m) => m.id === editingId)?.partyId}
                   onClick={() => setPicker({ kind: kind as "SATIŞ" | "ALIŞ", then: "set" })}
                 >
                   {typeof partyId === "string"
-                    ? partyName(partyId)
+                    ? partyName(partyId, payAccount)
                     : partyId === null
                       ? t("Cariye işlenmeyecek")
                       : kind === "SATIŞ"
@@ -540,12 +578,14 @@ export default function ProductPage({
           kind={picker.kind}
           parties={parties}
           groups={groups}
+          accounts={accounts}
           onQuickAdd={onQuickAddParty}
-          onPick={(id) => {
+          onPick={(id, account) => {
             const then = picker.then;
             setPicker(null);
             setPartyId(id);
-            if (then === "save") save(id);
+            setPayAccount(account ?? null);
+            if (then === "save") save(id, account ?? null);
           }}
           onClose={() => setPicker(null)}
         />
@@ -565,7 +605,12 @@ export default function ProductPage({
                 {formatQty(selected.qty)} {unit}
               </span>
             </div>
-            {selected.txId && selected.partyId && (
+            {selected.txId && selected.partyId === CASH_SALE_PARTY && (
+              <p className="sheet-note">
+                {t("Peşin satış olarak {account} hesabına işlendi. Düzenleme ve silme kasaya da yansır.", { account: accountName(selected.account) })}
+              </p>
+            )}
+            {selected.txId && selected.partyId && selected.partyId !== CASH_SALE_PARTY && (
               <p className="sheet-note">
                 {selected.kind === "SATIŞ"
                   ? t("{name} hesabına satış olarak işlendi. Düzenleme ve silme o hesaba da yansır.", { name: partyName(selected.partyId) })
@@ -597,7 +642,7 @@ export default function ProductPage({
                   <Svg d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
                   {t("Düzenle")}
                 </button>
-                {selected.partyId && parties.some((p) => p.id === selected.partyId) && (
+                {selected.partyId && selected.partyId !== CASH_SALE_PARTY && parties.some((p) => p.id === selected.partyId) && (
                   <button
                     className="action-btn"
                     type="button"
@@ -657,6 +702,74 @@ export default function ProductPage({
         </div>
       )}
 
+      {countText !== null && (() => {
+        const counted = parseAmount(countText);
+        const diff = counted === null ? null : Math.round((counted - stock) * 1000) / 1000;
+        return (
+          <div className="action-backdrop" data-keep-keypad onClick={() => setCountText(null)}>
+            <form
+              className="action-sheet is-centered"
+              role="dialog"
+              aria-label={t("Stoku düzelt (sayım)")}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (diff === null || counted === null || counted < 0) return;
+                if (diff !== 0) {
+                  haptic("success");
+                  const id = `sm${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+                  onSaveMove({
+                    id,
+                    productId: product.id,
+                    kind: "SAYIM",
+                    qty: Math.abs(diff),
+                    dir: diff > 0 ? 1 : -1,
+                    date: new Date().toISOString(),
+                    description: t("Sayım düzeltmesi"),
+                  });
+                  setJustAdded(id);
+                }
+                setCountText(null);
+              }}
+            >
+              <div className="action-handle" aria-hidden="true" />
+              <h2 className="sheet-title">{t("Stoku düzelt (sayım)")}</h2>
+              <p className="sheet-note">
+                {t("Elinizdeki gerçek miktarı yazın. Fark sayım hareketi olarak eklenir; müşteri ve kasa etkilenmez.")}
+              </p>
+              <label className="field">
+                <span className="field-label">{t("Eldeki miktar ({u})", { u: unit })}</span>
+                <input
+                  autoFocus
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={countText}
+                  onFocus={(e) => e.target.select()}
+                  onChange={(e) => setCountText(e.target.value.replace(/[^\d.,]/g, ""))}
+                />
+              </label>
+              <p className="sheet-note" role="status">
+                {diff === null
+                  ? t("Geçerli bir miktar yazın.")
+                  : diff === 0
+                    ? t("Kayıtlı stokla aynı; değişiklik yok.")
+                    : t("Kayıtlı stok {q} {u}. Fark: {d} {u}", {
+                        q: formatQty(stock),
+                        u: unit,
+                        d: `${diff > 0 ? "+" : "−"}${formatQty(Math.abs(diff))}`,
+                      })}
+              </p>
+              <button className="primary-btn" type="submit" disabled={diff === null || diff === 0}>
+                {t("KAYDET")}
+              </button>
+              <button className="action-btn is-cancel" type="button" onClick={() => setCountText(null)}>
+                {t("Vazgeç")}
+              </button>
+            </form>
+          </div>
+        );
+      })()}
+
       {confirmProduct && (
         <div className="action-backdrop" data-keep-keypad onClick={() => setConfirmProduct(false)}>
           <div className="action-sheet is-centered" role="alertdialog" aria-label={t("Silme onayı")} onClick={(e) => e.stopPropagation()}>
@@ -690,6 +803,7 @@ function PartyPicker({
   kind,
   parties,
   groups,
+  accounts,
   onQuickAdd,
   onPick,
   onClose,
@@ -697,8 +811,10 @@ function PartyPicker({
   kind: "SATIŞ" | "ALIŞ";
   parties: Customer[];
   groups: Group[];
+  accounts: Account[];
   onQuickAdd: (kind: "customer" | "supplier", name: string) => Customer | null;
-  onPick: (id: string | null) => void;
+  /** account: peşin satışta paranın gireceği kasa hesabı */
+  onPick: (id: string | null, account?: AccountId) => void;
   onClose: () => void;
 }) {
   const primary = kind === "SATIŞ" ? "customer" : "supplier";
@@ -708,7 +824,7 @@ function PartyPicker({
   const [newName, setNewName] = useState("");
   const searching = query.trim() !== "";
   const list = parties
-    .filter((p) => !p.archived && (searching ? findMatch(p.name, query) !== null : p.kind === tab))
+    .filter((p) => p.id !== CASH_SALE_PARTY && !p.archived && (searching ? findMatch(p.name, query) !== null : p.kind === tab))
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
   const tabOrder = [primary, ...groups.map((g) => g.id).filter((id) => id !== primary)];
   const groupName = (id: string) => t(groups.find((g) => g.id === id)?.name ?? "");
@@ -725,6 +841,18 @@ function PartyPicker({
             ? t("Seçtiğiniz müşterinin hesabına satış tutarı borç olarak yazılır.")
             : t("Seçtiğiniz tedarikçinin hesabına alış tutarı yazılır.")}
         </p>
+        {kind === "SATIŞ" && (
+          <div className="picker-cash">
+            <span className="picker-cash-label">{t("Peşin satış (para kasaya girer)")}</span>
+            <div className="picker-cash-row">
+              {accounts.map((a) => (
+                <button key={a.id} type="button" className="action-btn" onClick={() => onPick(CASH_SALE_PARTY, a.id)}>
+                  {t(a.name)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="search-field picker-search" role="search">
           <Svg d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.3-4.3" />
           <input type="search" autoComplete="off" placeholder={t("Ara")} aria-label={t("Ara")} value={query} onChange={(e) => setQuery(e.target.value)} />

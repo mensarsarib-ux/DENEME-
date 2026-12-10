@@ -11,6 +11,7 @@
  *   kasa hesapları değişmeden doğru kalır.
  */
 import { locale, t } from "../lib/i18n";
+import type { AccountId } from "./mock";
 
 /** Birimler: en çok kullanılanlar önce. Kısa ad listede, uzun ad seçimde görünür. */
 export const UNITS = [
@@ -89,7 +90,17 @@ export interface StockMove {
   partyId?: string;
   /** Cari hesaba yazılan işlemin kimliği */
   txId?: string;
+  /** Peşin satışta paranın girdiği kasa hesabı (nakit, banka…) */
+  account?: AccountId;
+  /** Peşin satışta kasaya yazılan tahsilat işleminin kimliği */
+  payTxId?: string;
 }
+
+/**
+ * Peşin satışların yazıldığı sabit kayıt (Müşteriler sekmesinde görünür). Peşin satış bu kayda SATIŞ,
+ * aynı tutarda seçilen kasa hesabına TAHSİLAT yazar; bakiyesi hep sıfırdır, gelir ve kasa doğru görünür.
+ */
+export const CASH_SALE_PARTY = "pesin-satis";
 
 /** Stoğa etkisi: + giriş, − çıkış */
 export function moveSign(m: Pick<StockMove, "kind" | "dir">): number {
@@ -128,18 +139,54 @@ export function qtyOf(moves: StockMove[], productId: string): number {
   return Math.round(q * 1000) / 1000;
 }
 
-/** Birim maliyet: kartta alış fiyatı varsa o, yoksa son alış/devir fiyatı */
+/**
+ * Birim maliyet: fiyatlı alış ve başlangıç hareketlerinin ağırlıklı ortalaması (gerçekte ödenen).
+ * Hiç fiyatlı alış yoksa karttaki alış fiyatı kullanılır.
+ */
 export function unitCost(p: Product, moves: StockMove[]): number {
-  if (p.buyPrice) return p.buyPrice;
-  const last = movesOf(moves, p.id)
-    .filter((m) => (m.kind === "ALIŞ" || m.kind === "DEVİR") && m.price)
-    .pop();
-  return last?.price ?? 0;
+  let qty = 0;
+  let cost = 0;
+  for (const m of moves) {
+    if (m.productId !== p.id || !m.price || (m.kind !== "ALIŞ" && m.kind !== "DEVİR")) continue;
+    qty += m.qty;
+    cost += m.qty * m.price;
+  }
+  return qty > 0 ? cost / qty : p.buyPrice ?? 0;
 }
 
 /** Stok değeri: eldeki miktar × birim maliyet (eksi stok değeri sıfır sayılır) */
 export function stockValue(p: Product, moves: StockMove[]): number {
   return Math.max(0, qtyOf(moves, p.id)) * unitCost(p, moves);
+}
+
+/** Ürün bazında satış kârı (dönem içindeki fiyatlı satışlar): ciro, maliyet ve brüt kâr */
+export interface ProductProfit {
+  id: string;
+  name: string;
+  qty: number;
+  revenue: number;
+  cost: number;
+  profit: number;
+}
+
+export function productProfits(products: Product[], moves: StockMove[], [start, end]: [Date, Date]): ProductProfit[] {
+  return products
+    .map((p) => {
+      const unit = unitCost(p, moves);
+      let qty = 0;
+      let revenue = 0;
+      for (const m of moves) {
+        if (m.productId !== p.id || m.kind !== "SATIŞ" || !m.price) continue;
+        const at = new Date(m.date);
+        if (at < start || at >= end) continue;
+        qty += m.qty;
+        revenue += m.qty * m.price;
+      }
+      const cost = qty * unit;
+      return { id: p.id, name: p.name, qty, revenue, cost, profit: revenue - cost };
+    })
+    .filter((r) => r.qty > 0)
+    .sort((a, b) => b.profit - a.profit);
 }
 
 /** Miktarı yerel biçimde yazar: 12,5 / 1.250 */

@@ -50,9 +50,9 @@ export default function ColumnChart({ transactions }: { transactions: Transactio
       {...handlers}
     >
       <div className="col-head">
-        <span className="card-title">{t("GELİR · GİDER")}</span>
+        <span className="card-title">{`${t("SATIŞ")} · ${t("ALIŞ")}`}</span>
         <span className="col-legend">
-          <i className="col-dot in" /> {t("Gelir")} <i className="col-dot out" /> {t("Gider")}
+          <i className="col-dot in" /> {t("Satış")} <i className="col-dot out" /> {t("Alış")}
         </span>
       </div>
       <div className="col-plot">
@@ -71,7 +71,7 @@ export default function ColumnChart({ transactions }: { transactions: Transactio
         ))}
       </div>
       <p className="col-note">
-        {titleOf(mode, period)} · {t("Gelir {g}", { g: money.format(gelir) })}
+        {titleOf(mode, period)} · {t("Satış")} {money.format(gelir)}
       </p>
 
     </section>
