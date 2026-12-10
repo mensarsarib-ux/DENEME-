@@ -12,7 +12,7 @@ const SLICES = [
   "rgba(35, 90, 150, 0.8)",
 ];
 const OTHER = "rgba(255, 255, 255, 0.16)";
-const TOP = 5;
+const TOP = 4;
 
 /** SVG dilim yolu (merkez 60,60; yarıçap 56) */
 function arc(start: number, end: number): string {

@@ -709,14 +709,16 @@ body {
   padding: 18px 16px;
 }
 
+/* Liste satırları: isim ve tutar büyük ve kolay okunur (rakip uygulamalardaki boyutta) */
 .row-name {
   min-width: 0;
   overflow-wrap: anywhere;
+  font-size: 1.15rem;
 }
 
 .row-amount {
   white-space: nowrap;
-  font-size: 1.05rem;
+  font-size: 1.35rem;
   /* Sabit genişlikli rakamlar (tabular-nums) "1"den sonra aralık bırakıyordu; oransal rakamlar doğal görünür */
   font-variant-numeric: proportional-nums;
 }
@@ -2731,7 +2733,29 @@ a.action-btn {
 .stats-slide { display: flex; }
 /* Kart başlıkları aynı stilde: küçük, soluk, harf aralıklı (AYLIK, SATIŞ · ALIŞ, EN ÇOK ALACAĞI…, GECİKEN ALACAKLAR) */
 .stats-slide .col-head .card-title, .stats-slide .pie-card .card-title, .stats-slide .month-mode { padding-inline-start: 0; color: var(--muted); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
-.stats-slide > .chart-card { flex: 1; height: auto; min-height: 236px; margin: 0; box-sizing: border-box; padding-bottom: 22px; }
+.stats-slide > .chart-card { flex: 1; height: auto; min-height: 0; margin: 0; box-sizing: border-box; padding-bottom: 20px; }
+/* Grafik alanı daha kısa: liste (Müşteriler/Tedarikçiler) yukarı gelir */
+.stats-slide .flow-rows { gap: 8px; }
+.stats-slide .col-plot { min-height: 96px; }
+.stats-slide .pie-svg { width: 96px; height: 96px; }
+.stats-slide .pie-legend { gap: 1px; }
+.stats-slide .pie-text { line-height: 1.08; }
+.stats-slide .pie-legend li { font-size: 0.8rem; }
+.stats-slide .flow-track { height: 9px; }
+.stats-slide .flow-row-top { margin-bottom: 3px; }
+/* Geciken alacaklar: dört yaş grubu 2×2 ızgarada */
+.stats-slide .flow-rows.is-aging { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; row-gap: 8px; }
+.stats-slide .flow-rows.is-aging .flow-label, .stats-slide .flow-rows.is-aging .flow-amount { font-size: 0.7rem; white-space: nowrap; }
+.stats-slide .flow-rows.is-aging .flow-row-top { gap: 6px; }
+.stats-slide .aging-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats-slide .pie-legend { grid-template-columns: minmax(0, 1fr); }
+.stats-slide .pie-legend li { min-width: 0; }
+/* Pasta açıklaması: geniş ekranda isim ve tutar tek satırda (isim sığmazsa kısalır) */
+@media (min-width: 361px) {
+  .stats-slide .pie-text { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .stats-slide .pie-text .pie-name { flex: 1 1 auto; min-width: 0; }
+  .stats-slide .pie-legend { gap: 4px; }
+}
 .stats-slide .stat-list dd { text-align: end; }
 .stats-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
 .stats-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background 0.2s; }
