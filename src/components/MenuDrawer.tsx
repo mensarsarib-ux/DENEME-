@@ -7,7 +7,7 @@ import { MENU_ITEMS, SUPPORT_ICON, type MenuPage } from "../lib/menu";
 import { CURRENT_PLAN, LIMITS, PLAN_NAME, canAddBusiness, canUseTeam, planName, switchLabel } from "../lib/plan";
 
 /** Şimdilik menüde gösterilmeyen sayfalar; kodları durur, listeden çıkarılarak tekrar açılabilir */
-const HIDDEN_PAGES: MenuPage[] = ["reports"];
+const HIDDEN_PAGES: MenuPage[] = [];
 import { Svg } from "./Icon";
 import { t } from "../lib/i18n";
 import { activeWorkspace, switchWorkspace } from "../lib/storage";
@@ -175,7 +175,7 @@ export default function MenuDrawer({
 
         <div className="drawer-spacer" />
 
-        {/* En altta: destek al ve çıkış yap (ekip daveti Ekiplerim sayfasındadır) */}
+        {/* En altta: destek al. Çıkış yap Ayarlar sayfasının en altındadır. */}
         {/* Uygulama sürümü: hangi derlemenin yüklü olduğu buradan anlaşılır */}
         <p className="drawer-version">{t("Sürüm {v}", { v: appVersion() })}</p>
         <nav className="drawer-nav drawer-footer" aria-label={t("Ekip ve hesap")}>
@@ -184,20 +184,6 @@ export default function MenuDrawer({
             <span className="drawer-label">{t("Destek al")}</span>
             <span className="drawer-chevron" aria-hidden="true">›</span>
           </button>
-          {onSignOut && (
-            <button
-              type="button"
-              className="drawer-item drawer-signout"
-              onClick={() => {
-                if (window.confirm(t("Çıkış yapmak istediğinize emin misiniz? Verileriniz hesabınızda saklanır."))) {
-                  haptic("warning");
-                  onSignOut();
-                }
-              }}
-            >
-              <span className="drawer-label">{t("Çıkış yap")}</span>
-            </button>
-          )}
         </nav>
       </aside>
     </div>

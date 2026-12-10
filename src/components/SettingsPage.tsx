@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import AccountDeleteDialog from "./AccountDeleteDialog";
 import AccountCards from "./AccountCards";
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from "../lib/theme";
 import { isLockEnabled, lockAvailable, setLockEnabled, verifyOwner } from "../lib/appLock";
-import { currentDeviceId, listDevices, removeDevice, type DeviceInfo, type Session } from "../lib/cloud";
+import { currentDeviceId, isPhoneAccountEmail, listDevices, removeDevice, type DeviceInfo, type Session } from "../lib/cloud";
 import type { Settings } from "../data/mock";
 import { LANGUAGES, currencyName, locale, t, type Language } from "../lib/i18n";
 import { onIOS } from "../lib/platform";
@@ -13,37 +13,70 @@ import { saveTextFile } from "../lib/saveBackup";
 import { MENU_ITEMS } from "../lib/menu";
 import type { SyncStatus } from "../lib/useCloudSync";
 import PageHeader from "./PageHeader";
+import { Svg } from "./Icon";
+import { appVersion } from "../lib/version";
 
 const ICON = MENU_ITEMS.find((m) => m.page === "settings")!.icon;
 
-function Switch({
-  label,
-  hint,
-  checked,
-  onChange,
+/** Ayar satırlarının simgeleri (renkli kare içinde, iOS Ayarlar gibi) */
+const ICONS = {
+  person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
+  coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11",
+  brush: "M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-1.2-1-1.5-1-2.5s.8-1.5 2-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01",
+  vibrate: "M8 4h8v16H8zM4 8v8M20 8v8M11 17h2",
+  lock: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  download: "M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14",
+  upload: "M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14",
+  erase: "M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+  help: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
+  doc: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6",
+};
+
+/**
+ * Ayar satırı: solda renkli simge, başlık (ve altında kısa açıklama), sağda değer ve ok ya da anahtar.
+ * onClick verilirse satır düğmedir; children verilirse (ör. anahtar) sağda gösterilir.
+ */
+function Row({
+  icon,
+  tone,
+  title,
+  sub,
+  value,
+  danger = false,
+  onClick,
+  children,
 }: {
-  label: string;
-  hint?: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
+  icon: string;
+  tone: "blue" | "green" | "orange" | "purple" | "indigo" | "teal" | "gray" | "red";
+  title: string;
+  sub?: string;
+  value?: string;
+  danger?: boolean;
+  onClick?: () => void;
+  children?: ReactNode;
 }) {
-  return (
-    <label className="setting-row">
-      <span className="setting-text">
-        <strong>{label}</strong>
-        {hint && <small>{hint}</small>}
+  const body = (
+    <>
+      <span className={`set-icon is-${tone}`} aria-hidden="true">
+        <Svg d={icon} />
       </span>
-      <input
-        className="switch"
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        onChange={(e) => {
-          haptic("light");
-          onChange(e.target.checked);
-        }}
-      />
-    </label>
+      <span className="set-text">
+        <strong className={danger ? "is-danger" : ""}>{title}</strong>
+        {sub && <small>{sub}</small>}
+      </span>
+      {value && <span className="set-value">{value}</span>}
+      {children}
+      {onClick && !children && <span className="set-chevron" aria-hidden="true">›</span>}
+    </>
+  );
+  return onClick ? (
+    <button type="button" className="set-row" onClick={onClick}>
+      {body}
+    </button>
+  ) : (
+    <label className="set-row">{body}</label>
   );
 }
 
@@ -210,6 +243,7 @@ export default function SettingsPage({
   const [restoreMsg, setRestoreMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [devices, setDevices] = useState<DeviceInfo[] | null>(null);
   const [devicesFailed, setDevicesFailed] = useState(false);
   const session = account?.session;
@@ -282,37 +316,103 @@ export default function SettingsPage({
     setRestoreSheet(false);
   }
 
+  const themeName = { dark: t("Koyu"), light: t("Açık"), system: t("Telefona göre") }[theme];
+  const identity = account ? (isPhoneAccountEmail(account.email) ? "" : account.email) : "";
+
   return (
     <div className="cust-page">
       <PageHeader
         title={group ? groupTitle(group) : t("Ayarlar")}
-        subtitle={group ? undefined : t("Tercihleriniz bu cihazda saklanır")}
         icon={ICON}
         onBack={group ? () => setGroup(null) : onBack}
         innerBack={group !== null}
       />
-      <div className="stack">
+      <div className="stack settings-page">
         {group === null && (
-          <section className="card settings-menu" aria-label={t("Ayarlar")}>
-            {(
-              [
-                ["hesap", account ? account.email : t("Giriş yapılmadı")],
-                ["dil", LANGUAGES.find((l) => l.code === language)?.native ?? ""],
-                ["gorunum", t("Tema, uygulama kilidi, yazı boyutu, titreşim")],
-                ["para", `${current.flag} ${currencyName(current.code, current.name)}`],
-                ["veriler", t("Yedek al, geri yükle, tüm verileri sil")],
-                ["destek", t("Destek, gizlilik, kullanım koşulları")],
-              ] as const
-            ).map(([value, hint]) => (
-              <button key={value} type="button" className="settings-row" onClick={() => setGroup(value)}>
-                <span className="settings-row-text">
-                  <strong>{groupTitle(value)}</strong>
-                  <small>{hint}</small>
-                </span>
-                <span className="settings-row-chevron" aria-hidden="true">›</span>
-              </button>
-            ))}
-          </section>
+          <>
+            {account && (
+              <div className="set-group">
+                <Row
+                  icon={ICONS.person}
+                  tone="blue"
+                  title={t("Hesabım")}
+                  sub={identity || t("Profil, abonelik ve eşitleme")}
+                  onClick={() => setGroup("hesap")}
+                />
+              </div>
+            )}
+
+            <h3 className="set-label">{t("Tercihler")}</h3>
+            <div className="set-group">
+              <Row icon={ICONS.globe} tone="purple" title={groupTitle("dil")} value={LANGUAGES.find((l) => l.code === language)?.native ?? ""} onClick={() => setGroup("dil")} />
+              <Row
+                icon={ICONS.coin}
+                tone="green"
+                title={t("Para birimi")}
+                value={`${current.symbol} ${current.code}`}
+                onClick={() => setPickingCurrency(true)}
+              />
+              <Row icon={ICONS.brush} tone="indigo" title={t("Görünüm")} value={themeName} onClick={() => setGroup("gorunum")} />
+              <Row icon={ICONS.vibrate} tone="orange" title={t("Titreşim")}>
+                <input
+                  className="switch"
+                  type="checkbox"
+                  role="switch"
+                  aria-label={t("Titreşim")}
+                  checked={settings.haptics}
+                  onChange={(e) => {
+                    haptic("light");
+                    set("haptics", e.target.checked);
+                  }}
+                />
+              </Row>
+              {lockInfo?.available && (
+                <Row icon={ICONS.lock} tone="gray" title={lockInfo.faceId ? t("Face ID ile kilitle") : t("Touch ID / şifre ile kilitle")}>
+                  <input
+                    className="switch"
+                    type="checkbox"
+                    role="switch"
+                    aria-label={t("Uygulama kilidi")}
+                    checked={lockOn}
+                    onChange={(e) => {
+                      haptic("light");
+                      void toggleLock(e.target.checked);
+                    }}
+                  />
+                </Row>
+              )}
+            </div>
+
+            <h3 className="set-label">{t("Veriler")}</h3>
+            <div className="set-group">
+              <Row icon={ICONS.download} tone="blue" title={t("Yedekleme al")} onClick={() => { haptic("light"); void downloadBackup(); }} />
+              <Row icon={ICONS.upload} tone="teal" title={t("Geri yükle")} onClick={() => { haptic("light"); setRestoreMsg(null); setRestoreSheet(true); }} />
+              <Row icon={ICONS.erase} tone="red" title={t("Tüm verileri sıfırla")} danger onClick={() => { haptic("warning"); setConfirmReset(true); }} />
+            </div>
+            <p className="set-foot">
+              {account
+                ? t("Verileriniz hesabınızda saklanır ve aynı hesapla girdiğiniz telefonlar arasında eşitlenir. İsterseniz ayrıca yedek dosyası alabilirsiniz.")
+                : t("Veriler yalnızca bu tarayıcıda saklanır. Yedek alıp başka cihaza taşıyabilirsiniz.")}
+            </p>
+            {backupDone && <p className="form-success set-msg">{t("Yedek dosyası hazırlandı. Telefonunuza kaydedin.")}</p>}
+            {restoreMsg && <p className={`${restoreMsg.ok ? "form-success" : "field-hint"} set-msg`} role="status">{restoreMsg.text}</p>}
+
+            <h3 className="set-label">{t("Destek ve yasal")}</h3>
+            <div className="set-group">
+              <Row icon={ICONS.help} tone="green" title={t("Destek al")} onClick={onOpenSupport} />
+              <Row icon={ICONS.shield} tone="gray" title={t("Gizlilik politikası")} onClick={onOpenPrivacy} />
+              <Row icon={ICONS.doc} tone="gray" title={t("Kullanım koşulları")} onClick={onOpenTerms} />
+            </div>
+
+            {account && (
+              <div className="set-group">
+                <button type="button" className="set-plain is-danger" onClick={() => { haptic("warning"); setConfirmSignOut(true); }}>
+                  {t("Çıkış yap")}
+                </button>
+              </div>
+            )}
+            <p className="set-version">Hesabım Muhasebe · {t("Sürüm {v}", { v: appVersion() })}</p>
+          </>
         )}
 
         {group === "hesap" && (
@@ -323,7 +423,10 @@ export default function SettingsPage({
           </section>
         )}
         {account && (
-          <section className="card" aria-label={t("Hesap")}>
+          <AccountCards session={account.session} onOpenPlans={onOpenPlans} onExpired={onSessionExpired} />
+        )}
+        {account && (
+          <section className="card" aria-label={t("Eşitleme")}>
             <h2 className="card-title">{t("Eşitleme")}</h2>
             <p className="card-empty" role="status">
               {account.paused
@@ -346,10 +449,6 @@ export default function SettingsPage({
             <p className="field-hint" role="status">{t("Sunucudaki durum")}: {remoteText ?? t("kontrol ediliyor…")}</p>
             {restoreMsg && <p className={restoreMsg.ok ? "form-success" : "field-hint"} role="status">{restoreMsg.text}</p>}
           </section>
-        )}
-
-        {account && (
-          <AccountCards session={account.session} onOpenPlans={onOpenPlans} onExpired={onSessionExpired} />
         )}
 
         {SHOW_DEVICES && account && (
@@ -397,241 +496,174 @@ export default function SettingsPage({
           </section>
         )}
 
+        {/* Hesabı silmek hesap sayfasının en altındadır: kolay bulunur ama yanlışlıkla dokunulmaz */}
+        {account && (
+          <>
+            <div className="set-group">
+              <button type="button" className="set-plain is-danger" onClick={() => setConfirmDelete(true)}>
+                {t("Hesabımı sil")}
+              </button>
+            </div>
+            <p className="set-foot">{t("Hesabınız ve hesaptaki tüm verileriniz kalıcı olarak silinir. Etkin aboneliğinizi uygulama mağazasından ayrıca iptal etmeniz gerekir.")}</p>
+          </>
+        )}
           </>
         )}
 
         {group === "dil" && (
-          <section className="card" aria-label={t("Dil")}>
-            <h2 className="card-title">{t("Dil")}</h2>
-            <div className="currency-list" role="radiogroup" aria-label={t("Dil")}>
+          <>
+            <div className="set-group" role="radiogroup" aria-label={t("Dil")}>
               {LANGUAGES.map((l) => (
                 <button
                   key={l.code}
                   type="button"
                   role="radio"
                   aria-checked={l.code === language}
-                  className={`currency-option ${l.code === language ? "is-active" : ""}`}
+                  className="set-row"
                   onClick={() => {
                     haptic("success");
                     onLanguage(l.code);
                   }}
                 >
-                  <span className="currency-badge" aria-hidden="true">{l.flag}</span>
-                  <span className="setting-text">
-                    <strong>{l.native}</strong>
-                  </span>
-                  {l.code === language && <span className="currency-check" aria-hidden="true">✓</span>}
+                  <span className="set-flag" aria-hidden="true">{l.flag}</span>
+                  <span className="set-text"><strong>{l.native}</strong></span>
+                  {l.code === language && <span className="set-check" aria-hidden="true">✓</span>}
                 </button>
               ))}
             </div>
-            <p className="field-hint">{t("Uygulamanın dili bu telefonda değişir.")}</p>
-          </section>
+            <p className="set-foot">{t("Uygulamanın dili bu telefonda değişir.")}</p>
+          </>
         )}
 
         {group === "gorunum" && (
           <>
-        {lockInfo?.available && (
-          <section className="card" aria-label={t("Uygulama kilidi")}>
-            <h2 className="card-title">{t("Uygulama kilidi")}</h2>
-            <Switch
-              label={lockInfo.faceId ? t("Face ID ile kilitle") : t("Touch ID / şifre ile kilitle")}
-              hint={t("Uygulama açılırken ve 30 saniyeden uzun ayrı kaldıktan sonra kimlik doğrulaması istenir.")}
-              checked={lockOn}
-              onChange={(v) => void toggleLock(v)}
-            />
-          </section>
-        )}
-
-        <section className="card" aria-label={t("Genel")}>
-          <h2 className="card-title">{t("Genel")}</h2>
-          <Switch
-            label={t("Titreşim")}
-            hint={t("Düğmelere ve işlemlere dokununca hafif titreşim")}
-            checked={settings.haptics}
-            onChange={(v) => set("haptics", v)}
-          />
-        </section>
-
-        <section className="card" aria-label={t("Tema")}>
-          <h2 className="card-title">{t("Tema")}</h2>
-          <div className="sort-options" role="radiogroup" aria-label={t("Tema")}>
-            {(
-              [
-                ["dark", t("Koyu")],
-                ["light", t("Açık")],
-                ["system", t("Telefona göre")],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={theme === value}
-                className={`sort-btn ${theme === value ? "is-active" : ""}`}
-                onClick={() => {
-                  haptic("light");
-                  setTheme(value);
-                  setThemeChoice(value);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className="field-hint">{onIOS() ? t("Telefona göre seçilirse iPhone'un açık/koyu görünümü izlenir.") : t("Telefona göre seçilirse telefonun açık/koyu görünümü izlenir.")}</p>
-        </section>
-
-        <section className="card" aria-label={t("Yazı boyutu")}>
-          <h2 className="card-title">{t("Yazı boyutu")}</h2>
-          <TextSizePicker value={settings.textSize} onChange={(v) => set("textSize", v)} />
-          <p className="field-hint">{t("Sağa veya sola kaydırın ya da bir seçeneğe dokunun.")}</p>
-        </section>
-
-        <section className="card" aria-label={t("Liste sıralaması")}>
-          <h2 className="card-title">{t("Liste sıralaması")}</h2>
-          <div className="sort-options" role="radiogroup" aria-label={t("Liste sıralaması")}>
-            {(
-              [
-                ["name", t("A → Z")],
-                ["balance-asc", t("Küçükten büyüğe")],
-                ["balance-desc", t("Büyükten küçüğe")],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={settings.listSort === value}
-                className={`sort-btn ${settings.listSort === value ? "is-active" : ""}`}
-                onClick={() => {
-                  haptic("light");
-                  set("listSort", value);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className="field-hint">{t("Müşteri ve tedarikçi listeleri bu sıraya göre dizilir.")}</p>
-        </section>
-
-          </>
-        )}
-
-        {group === "para" && (
-          <>
-        <section className="card" aria-label={t("Para birimi")}>
-          <h2 className="card-title">{t("Para birimi")}</h2>
-          <button type="button" className="currency-current" onClick={() => setPickingCurrency(true)}>
-            <span className="currency-badge" aria-hidden="true">{current.symbol}</span>
-            <span className="setting-text">
-              <strong>{current.flag} {currencyName(current.code, current.name)}</strong>
-              <small>{current.code}</small>
-            </span>
-            <span className="drawer-chevron" aria-hidden="true">›</span>
-          </button>
-          <p className="field-hint">{t("Yalnızca gösterilen simge değişir; mevcut tutarlar başka bir para birimine çevrilmez.")}</p>
-        </section>
-
-          </>
-        )}
-
-        {group === "destek" && (
-          <>
-        <section className="card" aria-label={t("Yasal")}>
-          <h2 className="card-title">{t("Yasal ve destek")}</h2>
-          <div className="card-actions">
-            <button type="button" className="action-btn" onClick={onOpenSupport}>{t("Destek al")}</button>
-            <button type="button" className="action-btn" onClick={onOpenPrivacy}>{t("Gizlilik politikası")}</button>
-            <button type="button" className="action-btn" onClick={onOpenTerms}>{t("Kullanım koşulları")}</button>
-          </div>
-        </section>
-          </>
-        )}
-
-        {group === "veriler" && (
-          <>
-        <section className="card" aria-label={t("Veriler")}>
-          <h2 className="card-title">{t("Veriler")}</h2>
-          <p className="card-empty">
-            {account
-              ? t("Verileriniz hesabınızda saklanır ve aynı hesapla girdiğiniz telefonlar arasında eşitlenir. İsterseniz ayrıca yedek dosyası alabilirsiniz.")
-              : t("Veriler yalnızca bu tarayıcıda saklanır. Yedek alıp başka cihaza taşıyabilirsiniz.")}
-          </p>
-          <div className="data-actions">
-            <button type="button" className="action-btn is-center" onClick={() => { haptic("light"); void downloadBackup(); }}>
-              {t("Yedekleme al")}
-            </button>
-            <button type="button" className="action-btn is-center" onClick={() => { haptic("light"); setRestoreMsg(null); setRestoreSheet(true); }}>
-              {t("Geri yükle")}
-            </button>
-            <button type="button" className="action-btn is-center is-danger" onClick={() => { haptic("warning"); setConfirmReset(true); }}>
-              {t("Tüm verileri sıfırla")}
-            </button>
-          </div>
-          {backupDone && <p className="form-success">{t("Yedek dosyası hazırlandı. Telefonunuza kaydedin.")}</p>}
-          {restoreMsg && (
-            <p className={restoreMsg.ok ? "form-success" : "field-hint"} role="status">{restoreMsg.text}</p>
-          )}
-        </section>
-
-        {restoreSheet && (
-          <div className="action-backdrop" onClick={() => setRestoreSheet(false)}>
-            <div className="action-sheet" role="dialog" aria-label={t("Geri yükle")} onClick={(e) => e.stopPropagation()}>
-              <div className="action-handle" aria-hidden="true" />
-              <h2 className="sheet-title">{t("Geri yükle")}</h2>
-              <label className="action-btn is-center file-btn" onClick={() => haptic("light")}>
-                {t("Dosya ekle")}
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  hidden
-                  onChange={(e) => {
-                    const file = e.currentTarget.files?.[0];
-                    setRestoreSheet(false);
-                    if (file) void loadFile(file);
-                    e.currentTarget.value = "";
-                  }}
-                />
-              </label>
-              {account?.session && onRestoreFromAccount && (
-                <button
-                  type="button"
-                  className="action-btn is-center"
-                  onClick={() => {
-                    haptic("light");
-                    setRestoreSheet(false);
-                    void pullFromAccount();
-                  }}
-                >
-                  {t("Hesaptan çek")}
-                </button>
-              )}
-              <button type="button" className="action-btn is-center is-cancel" onClick={() => setRestoreSheet(false)}>
-                {t("Vazgeç")}
-              </button>
+            <h3 className="set-label">{t("Tema")}</h3>
+            <div className="set-group set-pad">
+              <div className="seg" role="radiogroup" aria-label={t("Tema")}>
+                {(
+                  [
+                    ["dark", t("Koyu")],
+                    ["light", t("Açık")],
+                    ["system", t("Telefona göre")],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={theme === value}
+                    className={`seg-btn ${theme === value ? "is-active" : ""}`}
+                    onClick={() => {
+                      haptic("light");
+                      setTheme(value);
+                      setThemeChoice(value);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+            <p className="set-foot">{onIOS() ? t("Telefona göre seçilirse iPhone'un açık/koyu görünümü izlenir.") : t("Telefona göre seçilirse telefonun açık/koyu görünümü izlenir.")}</p>
 
-          </>
-        )}
-
-        {group === null && account && (
-          <section className="card" aria-label={t("Hesap işlemleri")}>
-            <h2 className="card-title">{t("Hesap işlemleri")}</h2>
-            <div className="card-actions">
-              <button
-                type="button"
-                className="action-btn is-danger"
-                onClick={() => setConfirmDelete(true)}
-              >
-                {t("Hesabımı sil")}
-              </button>
+            <h3 className="set-label">{t("Yazı boyutu")}</h3>
+            <div className="set-group set-pad">
+              <TextSizePicker value={settings.textSize} onChange={(v) => set("textSize", v)} />
             </div>
-          </section>
+
+            <h3 className="set-label">{t("Liste sıralaması")}</h3>
+            <div className="set-group set-pad">
+              <div className="seg" role="radiogroup" aria-label={t("Liste sıralaması")}>
+                {(
+                  [
+                    ["name", t("A → Z")],
+                    ["balance-asc", t("Küçükten büyüğe")],
+                    ["balance-desc", t("Büyükten küçüğe")],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.listSort === value}
+                    className={`seg-btn ${settings.listSort === value ? "is-active" : ""}`}
+                    onClick={() => {
+                      haptic("light");
+                      set("listSort", value);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="set-foot">{t("Müşteri ve tedarikçi listeleri bu sıraya göre dizilir.")}</p>
+          </>
         )}
       </div>
+
+      {restoreSheet && (
+        <div className="action-backdrop" onClick={() => setRestoreSheet(false)}>
+          <div className="action-sheet" role="dialog" aria-label={t("Geri yükle")} onClick={(e) => e.stopPropagation()}>
+            <div className="action-handle" aria-hidden="true" />
+            <h2 className="sheet-title">{t("Geri yükle")}</h2>
+            <label className="action-btn is-center file-btn" onClick={() => haptic("light")}>
+              {t("Dosya ekle")}
+              <input
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  setRestoreSheet(false);
+                  if (file) void loadFile(file);
+                  e.currentTarget.value = "";
+                }}
+              />
+            </label>
+            {account?.session && onRestoreFromAccount && (
+              <button
+                type="button"
+                className="action-btn is-center"
+                onClick={() => {
+                  haptic("light");
+                  setRestoreSheet(false);
+                  void pullFromAccount();
+                }}
+              >
+                {t("Hesaptan çek")}
+              </button>
+            )}
+            <button type="button" className="action-btn is-center is-cancel" onClick={() => setRestoreSheet(false)}>
+              {t("Vazgeç")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {confirmSignOut && account && (
+        <div className="action-backdrop" onClick={() => setConfirmSignOut(false)}>
+          <div className="action-sheet is-centered" role="alertdialog" aria-label={t("Çıkış yap")} onClick={(e) => e.stopPropagation()}>
+            <div className="action-handle" aria-hidden="true" />
+            <h2 className="sheet-title">{t("Çıkış yap")}</h2>
+            <p className="sheet-note">{t("Çıkış yapmak istediğinize emin misiniz? Verileriniz hesabınızda saklanır.")}</p>
+            <button
+              className="danger-btn"
+              type="button"
+              onClick={() => {
+                haptic("warning");
+                setConfirmSignOut(false);
+                account.onSignOut();
+              }}
+            >
+              {t("Çıkış yap")}
+            </button>
+            <button className="action-btn is-cancel" type="button" autoFocus onClick={() => setConfirmSignOut(false)}>
+              {t("Vazgeç")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {pickingCurrency && (
         <div className="action-backdrop" onClick={() => setPickingCurrency(false)}>
