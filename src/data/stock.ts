@@ -106,14 +106,14 @@ export const STOCK_REASONS: Partial<Record<StockKind, { id: string; label: strin
   GİRİŞ: [
     { id: "uretim", label: "Üretim / atölyeden" },
     { id: "iade", label: "Müşteri iadesi" },
-    { id: "numune", label: "Numune / hediye" },
+    { id: "numune", label: "Numune" },
     { id: "diger", label: "Diğer" },
   ],
   ÇIKIŞ: [
     { id: "fire", label: "Fire / hasar" },
     { id: "fason", label: "Atölyeye / fasona" },
     { id: "kullanim", label: "Kendi kullanım" },
-    { id: "numune", label: "Numune / hediye" },
+    { id: "numune", label: "Numune" },
     { id: "diger", label: "Diğer" },
   ],
 };

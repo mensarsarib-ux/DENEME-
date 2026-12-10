@@ -767,6 +767,7 @@ export const extra: Record<string, string> = {
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Only stock changes; customers and cash are not affected",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "The quantity on hand is recorded as the opening amount. When stock falls to the critical level it shows in red.",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "This product has stock movements; its unit cannot be changed.",
+  "Numune": "Sample",
   "NAKİT AKIŞI": "CASH FLOW",
   "NET NAKİT": "NET CASH",
   "GİREN (TAHSİLAT)": "IN (COLLECTIONS)",

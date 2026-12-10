@@ -4978,12 +4978,25 @@ a.action-btn:visited {
 .field-row > .field:only-child {
   grid-column: 1 / -1;
 }
+/* Birimler tek satırda, sola-sağa kayan şerit; sağ kenar soluklaşır (devamı olduğu anlaşılır) */
 .unit-grid {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding: 2px 0;
+  -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+  mask-image: linear-gradient(to right, #000 85%, transparent);
 }
+.unit-grid::-webkit-scrollbar { display: none; }
 .unit-grid button {
+  flex: none;
+  white-space: nowrap;
+  scroll-snap-align: start;
   padding: 8px 12px;
   border: 1.5px solid var(--line);
   border-radius: 999px;

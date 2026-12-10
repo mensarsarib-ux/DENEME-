@@ -1020,6 +1020,7 @@ const dict: Record<string, string> = {
   "BAŞLANGIÇ": "प्रारंभ",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "केवल स्टॉक बदलता है; ग्राहक और नकद प्रभावित नहीं होते",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "इस उत्पाद के स्टॉक लेन-देन हैं; इकाई नहीं बदली जा सकती।",
+  "Numune": "नमूना",
   "NAKİT AKIŞI": "नकदी प्रवाह",
   "NET NAKİT": "शुद्ध नकद",
   "GİREN (TAHSİLAT)": "आया (वसूली)",

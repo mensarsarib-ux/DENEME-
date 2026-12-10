@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { UNITS, type Product } from "../data/stock";
 import { parseAmount } from "../lib/amount";
 import { t } from "../lib/i18n";
@@ -46,6 +46,13 @@ export default function NewProductPage({
   const [critical, setCritical] = useState(asText(initial?.critical));
   const [opening, setOpening] = useState("");
   const [note, setNote] = useState(initial?.note ?? "");
+  // Birim şeridi: düzenlerken seçili birim (ör. Bidon) şeridin sonundaysa görünür yere kaydırılır
+  const unitRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = unitRef.current;
+    const active = strip?.querySelector<HTMLElement>(".is-active");
+    if (strip && active) strip.scrollLeft = Math.max(0, active.offsetLeft - strip.offsetLeft - 16);
+  }, []);
 
   const trimmed = name.trim();
   const lower = trimmed.toLocaleLowerCase("tr-TR");
@@ -113,7 +120,7 @@ export default function NewProductPage({
 
         <div className="field">
           <span className="field-label">{t("Birim")}</span>
-          <div className="unit-grid" role="radiogroup" aria-label={t("Birim")}>
+          <div className="unit-grid" ref={unitRef} role="radiogroup" aria-label={t("Birim")}>
             {UNITS.map((u) => (
               <button
                 key={u.id}

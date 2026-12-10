@@ -1020,6 +1020,7 @@ const dict: Record<string, string> = {
   "BAŞLANGIÇ": "POCZĄTEK",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Zmienia się tylko stan; klienci i kasa bez zmian",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Ten produkt ma ruchy magazynowe; nie można zmienić jednostki.",
+  "Numune": "Próbka",
   "NAKİT AKIŞI": "PRZEPŁYW GOTÓWKI",
   "NET NAKİT": "SALDO GOTÓWKI",
   "GİREN (TAHSİLAT)": "WPŁYWY (WPŁATY)",

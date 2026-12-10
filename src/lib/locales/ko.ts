@@ -1020,6 +1020,7 @@ const dict: Record<string, string> = {
   "BAŞLANGIÇ": "기초",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "재고만 바뀌며 고객과 현금에는 영향이 없습니다",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "이 상품에는 재고 이동 기록이 있어 단위를 변경할 수 없습니다.",
+  "Numune": "샘플",
   "NAKİT AKIŞI": "현금 흐름",
   "NET NAKİT": "순현금",
   "GİREN (TAHSİLAT)": "입금 (수금)",
