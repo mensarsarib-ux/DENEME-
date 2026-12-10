@@ -1288,6 +1288,12 @@ body {
 }
 
 /* Devir, iade ve indirimde yön seçimi: iki seçenek, seçilen işlemin renginde */
+/* Stok giriş/çıkış sebebi: yatay kayan küçük çipler */
+.stock-reasons { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 2px; scrollbar-width: none; }
+.stock-reasons::-webkit-scrollbar { display: none; }
+.stock-reasons button { flex: none; padding: 7px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 0.78rem; white-space: nowrap; }
+.stock-reasons button.is-active { border-color: var(--accent); color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.entry-dock.is-typing .stock-reasons { display: none; }
 .entry-dirs {
   display: flex;
   gap: 8px;

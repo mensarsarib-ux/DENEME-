@@ -94,7 +94,45 @@ export interface StockMove {
   account?: AccountId;
   /** Peşin satışta kasaya yazılan tahsilat işleminin kimliği */
   payTxId?: string;
+  /** Giriş ve çıkışta sebep (STOCK_REASONS kimliği) */
+  reason?: string;
 }
+
+/**
+ * Parasız giriş ve çıkışın sebepleri (profesyonel stok programlarında olduğu gibi her düzeltme bir sebeple kaydedilir).
+ * Satın alma ALIŞ, satış SATIŞ ile girilir; buradaki sebepler para hareketi olmayan durumlar içindir.
+ */
+export const STOCK_REASONS: Partial<Record<StockKind, { id: string; label: string }[]>> = {
+  GİRİŞ: [
+    { id: "uretim", label: "Üretim / atölyeden" },
+    { id: "iade", label: "Müşteri iadesi" },
+    { id: "numune", label: "Numune / hediye" },
+    { id: "diger", label: "Diğer" },
+  ],
+  ÇIKIŞ: [
+    { id: "fire", label: "Fire / hasar" },
+    { id: "fason", label: "Atölyeye / fasona" },
+    { id: "kullanim", label: "Kendi kullanım" },
+    { id: "numune", label: "Numune / hediye" },
+    { id: "diger", label: "Diğer" },
+  ],
+};
+
+export function reasonLabel(kind: StockKind, id?: string): string {
+  if (!id) return "";
+  return STOCK_REASONS[kind]?.find((r) => r.id === id)?.label ?? "";
+}
+
+/** Her türün ne zaman kullanılacağını anlatan tek satır (yanlış türle çift kayıt olmasın) */
+export const KIND_HINT: Record<StockKind, string> = {
+  SATIŞ: "Müşteriye satış: stok azalır, tutar müşterinin hesabına ya da kasaya yazılır.",
+  ALIŞ: "Tedarikçiden satın alma: stok artar, tutar tedarikçinin hesabına yazılır.",
+  GİRİŞ: "Parasız giriş: üretim, iade, numune. Satın aldıysanız ALIŞ'ı seçin.",
+  ÇIKIŞ: "Satış dışı çıkış: fire, fason, numune. Sattıysanız SATIŞ'ı seçin.",
+  DEVİR: "Ürünün ilk stok miktarı. Sayım farkı için menüden Stoku düzelt'i kullanın.",
+  SAYIM: "Sayım farkı: kayıtlı stok eldeki miktara eşitlenir.",
+  FİRE: "Fire: bozulan ya da kaybolan mal.",
+};
 
 /**
  * Peşin satışların yazıldığı sabit kayıt (Müşteriler sekmesinde görünür). Peşin satış bu kayda SATIŞ,

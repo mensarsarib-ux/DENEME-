@@ -3,6 +3,9 @@ import type { Account, AccountId, Customer, Group } from "../data/mock";
 import {
   CASH_SALE_PARTY,
   ENTRY_KINDS,
+  KIND_HINT,
+  STOCK_REASONS,
+  reasonLabel,
   formatQty,
   hasParty,
   hasPrice,
@@ -25,10 +28,13 @@ import Keypad from "./Keypad";
 import { BOX_ICON } from "./NewProductPage";
 import { Svg } from "./Icon";
 
-/** Stok hareketlerinin renkleri (satış ve alış cari ekranıyla aynı) */
+/**
+ * Stok hareketlerinin renkleri. Stok ekranında renk stoğun yönünü anlatır: artıranlar yeşil/turkuaz/mor,
+ * azaltanlar mavi (satış) ve turuncu. ALIŞ cari ekranındaki gibi kırmızı değildir; orada borç, burada mal girişidir.
+ */
 export const STOCK_ACCENT: Record<StockKind, { color: string; fill: string; glow: string }> = {
   SATIŞ: { color: "#3c8fd9", fill: "#3c8fd9", glow: "rgba(60, 143, 217, 0.55)" },
-  ALIŞ: { color: "#e4574a", fill: "#e4574a", glow: "rgba(228, 87, 74, 0.55)" },
+  ALIŞ: { color: "#2bb3b1", fill: "#1f9e9c", glow: "rgba(43, 179, 177, 0.55)" },
   GİRİŞ: { color: "#3fbf82", fill: "#3fbf82", glow: "rgba(63, 191, 130, 0.55)" },
   ÇIKIŞ: { color: "#f0913f", fill: "#e07f2c", glow: "rgba(240, 145, 63, 0.55)" },
   DEVİR: { color: "#a786f2", fill: "#8f6be8", glow: "rgba(167, 134, 242, 0.55)" },
@@ -104,6 +110,10 @@ export default function ProductPage({
   const [partyId, setPartyId] = useState<string | null | undefined>(undefined);
   // Peşin satışta paranın girdiği kasa hesabı
   const [payAccount, setPayAccount] = useState<AccountId | null>(null);
+  // Giriş ve çıkışın sebebi
+  const [reason, setReason] = useState<string | null>(null);
+  // Aynı mal hem GİRİŞ hem ALIŞ olarak girilecek gibiyse kaydetmeden önce sorulur
+  const [dupMove, setDupMove] = useState<{ move: StockMove; other: StockMove } | null>(null);
   // Stoku düzelt (sayım) penceresi: eldeki gerçek miktar
   const [countText, setCountText] = useState<string | null>(null);
   const [keypadOpen, setKeypadOpen] = useState(false);
@@ -182,6 +192,7 @@ export default function ProductPage({
     qtyV !== null &&
     qtyV > 0 &&
     (kind !== "SAYIM" || dir !== null) &&
+    (!STOCK_REASONS[kind] || reason !== null) &&
     (!needsPriceNow || (priceV !== null && priceV > 0));
 
   function defaultPrice(k: StockKind): string {
@@ -195,6 +206,7 @@ export default function ProductPage({
     if (k === kind) return;
     setKind(k);
     setDir(null);
+    setReason(null);
     if (!editingId) setPartyId(undefined);
     if (!priceTouched) setPrice(defaultPrice(k));
     if (!hasPrice(k)) setField("qty");
@@ -208,6 +220,7 @@ export default function ProductPage({
     setDir(null);
     setPartyId(undefined);
     setPayAccount(null);
+    setReason(null);
     setDescription(product.name);
     setDateValue(null);
     setEditingId(null);
@@ -228,6 +241,7 @@ export default function ProductPage({
       description: description.trim() === product.name.trim() ? "" : description.trim(),
       ...(hasParty(kind) && forParty ? { partyId: forParty } : {}),
       ...(kind === "SATIŞ" && forParty === CASH_SALE_PARTY && forAccount ? { account: forAccount } : {}),
+      ...(STOCK_REASONS[kind] && reason ? { reason } : {}),
     };
   }
 
@@ -247,6 +261,17 @@ export default function ProductPage({
     }
     const move = build(forParty, forAccount);
     if (!move) return;
+    // Aynı mal iki kez mi giriliyor: son 3 saatte aynı miktarda GİRİŞ↔ALIŞ varsa sorulur (biri parasız, biri satın alma)
+    if (!editingId && (move.kind === "GİRİŞ" || move.kind === "ALIŞ")) {
+      const twin = move.kind === "GİRİŞ" ? "ALIŞ" : "GİRİŞ";
+      const other = history.find(
+        (m) => m.kind === twin && m.qty === move.qty && Math.abs(new Date(m.date).getTime() - new Date(move.date).getTime()) < 3 * 3600_000,
+      );
+      if (other) {
+        setDupMove({ move, other });
+        return;
+      }
+    }
     // Stok eksiye düşecekse uyarılır ama engellenmez (sayım her zaman tam olmaz)
     const before = editingId ? stock - (() => {
       const old = history.find((m) => m.id === editingId);
@@ -290,6 +315,7 @@ export default function ProductPage({
     setDir(m.dir ?? null);
     setPartyId(m.partyId ?? (hasParty(m.kind) ? null : undefined));
     setPayAccount(m.account ?? null);
+    setReason(m.reason ?? (STOCK_REASONS[m.kind] ? "diger" : null));
     setDescription(m.description || product.name);
     setDateValue(toLocalInput(m.date));
     setSelected(null);
@@ -379,6 +405,7 @@ export default function ProductPage({
                     <strong style={{ color: STOCK_ACCENT[m.kind].color }}>{t(KIND_LABEL[m.kind])}</strong>
                     <span>{formatDateTime(m.date)}</span>
                     {m.partyId && <span className="tx-account">{partyName(m.partyId, m.account)}</span>}
+                    {m.reason && <span className="tx-account">{t(reasonLabel(m.kind, m.reason))}</span>}
                   </div>
                   {(m.description || m.price) && (
                     <p>
@@ -501,7 +528,7 @@ export default function ProductPage({
                         : t("Tedarikçi seç ›")}
                 </button>
               )}
-              {!hasParty(kind) && <span className="stock-note">{t("Yalnızca stok değişir; müşteri ve kasa etkilenmez")}</span>}
+              {!hasParty(kind) && <span className="stock-note">{t(KIND_HINT[kind])}</span>}
               {withPrice && <strong>{money.format(total)}</strong>}
             </div>
             <button
@@ -515,6 +542,26 @@ export default function ProductPage({
               {editingId ? t("GÜNCELLE") : t("EKLE")}
             </button>
           </div>
+
+          {STOCK_REASONS[kind] && (
+            <div className="stock-reasons" role="radiogroup" aria-label={t("Sebep")}>
+              {STOCK_REASONS[kind]!.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={reason === r.id}
+                  className={reason === r.id ? "is-active" : ""}
+                  onClick={() => {
+                    haptic("light");
+                    setReason(r.id);
+                  }}
+                >
+                  {t(r.label)}
+                </button>
+              ))}
+            </div>
+          )}
 
           {kind === "SAYIM" && (
             <div className="entry-dirs" role="radiogroup" aria-label={t("Yön")}>
@@ -672,6 +719,37 @@ export default function ProductPage({
                 </button>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {dupMove && (
+        <div className="action-backdrop" data-keep-keypad onClick={() => setDupMove(null)}>
+          <div className="action-sheet is-centered" role="alertdialog" aria-label={t("Aynı mal iki kez mi giriliyor?")} onClick={(e) => e.stopPropagation()}>
+            <div className="action-handle" aria-hidden="true" />
+            <h2 className="sheet-title">{t("Aynı mal iki kez mi giriliyor?")}</h2>
+            <p className="sheet-note">
+              {t("{time} tarihinde aynı miktarda ({q} {u}) {kind} girilmiş. Aynı malsa yalnızca birini kaydedin: satın aldıysanız ALIŞ, parasız geldiyse GİRİŞ. İkisi birlikte stoğu iki kat artırır.", {
+                time: formatDateTime(dupMove.other.date),
+                q: formatQty(dupMove.move.qty),
+                u: unit,
+                kind: t(KIND_LABEL[dupMove.other.kind]),
+              })}
+            </p>
+            <button
+              className="primary-btn"
+              type="button"
+              onClick={() => {
+                const m = dupMove.move;
+                setDupMove(null);
+                commit(m);
+              }}
+            >
+              {t("FARKLI MAL, KAYDET")}
+            </button>
+            <button className="action-btn is-cancel" type="button" autoFocus onClick={() => setDupMove(null)}>
+              {t("Vazgeç")}
+            </button>
           </div>
         </div>
       )}
