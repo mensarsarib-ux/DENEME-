@@ -8,7 +8,8 @@ import AgingChart from "./AgingChart";
 const PAGES = 4;
 
 /**
- * Özet istatistik: yana kaydırılabilir dört sayfa: satış/alış, sütunlar, alacak dağılımı ve geciken alacaklar.
+ * Özet istatistik: yana kaydırılabilir dört sayfa, önem sırasıyla: nakit akışı (giren/çıkan para), satış·alış
+ * trendi (sütunlar), geciken alacaklar ve en çok alacağı olan müşteriler.
  * Alanın yüksekliği değişmez; nokta göstergeleri kartın altına, üst üste biner.
  */
 export default function StatsCarousel({
@@ -37,10 +38,10 @@ export default function StatsCarousel({
           <ColumnChart transactions={transactions} />
         </div>
         <div className="stats-slide">
-          <ReceivablePie parties={parties} transactions={transactions} />
+          <AgingChart parties={parties} transactions={transactions} />
         </div>
         <div className="stats-slide">
-          <AgingChart parties={parties} transactions={transactions} />
+          <ReceivablePie parties={parties} transactions={transactions} />
         </div>
       </div>
       <div className="stats-dots" aria-hidden="true">

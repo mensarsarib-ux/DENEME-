@@ -32,7 +32,7 @@ export default function ColumnChart({ transactions }: { transactions: Transactio
     return { label: labelOf(mode, range[0]), gelir: satis, gider: alis };
   });
   const max = Math.max(1, ...data.flatMap((m) => [m.gelir, m.gider]));
-  const { satis: gelir } = totalsBetween(transactions, period);
+  const { satis: gelir, alis: gider } = totalsBetween(transactions, period);
 
   function choosePeriod(next: Period) {
     haptic("light");
@@ -71,7 +71,7 @@ export default function ColumnChart({ transactions }: { transactions: Transactio
         ))}
       </div>
       <p className="col-note">
-        {titleOf(mode, period)} · {t("Satış")} {money.format(gelir)}
+        {titleOf(mode, period)} · {t("Satış")} {money.format(gelir)} · {t("Alış")} {money.format(gider)}
       </p>
 
     </section>
