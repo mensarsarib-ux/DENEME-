@@ -2727,6 +2727,11 @@ a.action-btn {
 .stats-track::-webkit-scrollbar { display: none; }
 .stats-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .stats-slide > .card { margin: 0; height: 100%; box-sizing: border-box; }
+/* Dört grafik kartı aynı boyda ve aynı biçimde: hepsi alanın tamamını kaplar, altta nokta göstergesine yer kalır */
+.stats-slide { display: flex; }
+/* Kart başlıkları aynı stilde: küçük, soluk, harf aralıklı (AYLIK, SATIŞ · ALIŞ, EN ÇOK ALACAĞI…, GECİKEN ALACAKLAR) */
+.stats-slide .col-head .card-title, .stats-slide .pie-card .card-title, .stats-slide .month-mode { padding-inline-start: 0; color: var(--muted); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+.stats-slide > .chart-card { flex: 1; height: auto; min-height: 236px; margin: 0; box-sizing: border-box; padding-bottom: 22px; }
 .stats-slide .stat-list dd { text-align: end; }
 .stats-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
 .stats-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background 0.2s; }
