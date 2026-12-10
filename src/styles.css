@@ -374,7 +374,13 @@ button {
   padding: 12px 16px 14px;
   border-radius: 20px;
   border: 1px solid rgba(60, 143, 217, 0.2);
-  background: rgba(10, 22, 30, 0.6);
+  /* Opak zemin: yarı saydam olunca iPhone'da kaydırırken yuvarlak köşelerden arka plan sızıyordu
+     (açık temada beyaz kenar/renk kayması). Renkler, eski yarı saydam katmanın degrade üzerindeki görünümüyle aynı. */
+  background: linear-gradient(180deg, #123540, #112c3c);
+  background-clip: padding-box;
+  isolation: isolate;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* ---------- Gelir ve gider grafiği ---------- */
@@ -4130,6 +4136,8 @@ a.action-btn:visited {
   --muted: #b8c3d1;
   --line: #2b3a48;
   --blue: #3c8fd9;
+  --green: #3fbf82;
+  --red: #e4574a;
   /* Değişkenler değişse de miras alınan yazı rengi body'den gelir; burada yeniden verilir */
   color: var(--text);
   color-scheme: dark;
