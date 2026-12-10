@@ -5287,3 +5287,11 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 :root[data-theme="light"] .set-group { background: #fff; box-shadow: 0 0 0 1px var(--line); }
 :root[data-theme="light"] .seg { background: var(--surface-head); }
 :root[data-theme="light"] button.set-row:active, :root[data-theme="light"] .set-plain:active { background: rgba(0, 0, 0, 0.04); }
+
+/* Özet grafik kaydırıcısı: dört kart aynı yükseklikte, başlık ve alt not aynı biçimde; alttaki nokta göstergesi için yer bırakılır */
+.stats-slide > .chart-card { height: 100%; box-sizing: border-box; margin: 0; padding-bottom: 22px; }
+.stats-slide .month-mode { padding-inline-start: 0; color: var(--muted); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; }
+.stats-slide :is(.month-note, .col-note) { margin-top: auto; font-size: 0.72rem; }
+.stats-slide .month-card { justify-content: flex-start; }
+.stats-slide .month-card .flow-rows { margin-block: auto; }
+.stats-slide .month-net strong { white-space: nowrap; }
