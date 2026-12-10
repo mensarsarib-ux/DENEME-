@@ -483,7 +483,7 @@ button {
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .month-net {
@@ -501,10 +501,11 @@ button {
 
 .month-net strong {
   color: var(--blue);
-  font-size: 1.2rem;
+  /* Büyük yazı boyutunda da tek satır: ekran genişliğini aşmasın */
+  font-size: min(1.2rem, 5.2vw);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .month-net strong.is-loss {
@@ -715,16 +716,21 @@ body {
   padding: 18px 16px;
 }
 
-/* Liste satırları: isim ve tutar büyük ve kolay okunur (rakip uygulamalardaki boyutta) */
+/* Liste satırları: iOS gövde metni ölçeği (Küçük 17 / Orta 18 / Büyük 20 px isim); tutar bir kademe büyük */
 .row-name {
+  flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 1.15rem;
+  /* İsim tek satırda kalır; sığmazsa sonu "…" ile kısalır (alt satıra inmez) */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.0625rem;
 }
 
 .row-amount {
+  flex: none;
   white-space: nowrap;
-  font-size: 1.35rem;
+  font-size: 1.125rem;
   /* Sabit genişlikli rakamlar (tabular-nums) "1"den sonra aralık bırakıyordu; oransal rakamlar doğal görünür */
   font-variant-numeric: proportional-nums;
 }
