@@ -1019,6 +1019,7 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "SALIDA",
   "BAŞLANGIÇ": "INICIAL",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Solo cambia el stock; clientes y caja no se ven afectados",
+  "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Este producto tiene movimientos de stock; no se puede cambiar la unidad.",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "La cantidad disponible se registra como cantidad inicial. Al nivel crítico se muestra en rojo.",
 };
 

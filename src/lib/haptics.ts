@@ -114,6 +114,28 @@ function nativeHaptic(kind: Haptic): void {
   }
 }
 
+/**
+ * Tekerlek tıkı: seçici her satır değiştirdiğinde verilen çok kısa titreşim (iOS'taki saat seçicisi hissi).
+ * Uygulama paketinde sistemin "seçim değişti" titreşimi kullanılır; tarayıcıda çok kısa bir titreşim.
+ */
+let tickStarted = false;
+export function hapticTick(): void {
+  if (!hapticsEnabled) return;
+  if (Capacitor.isNativePlatform()) {
+    if (!tickStarted) {
+      tickStarted = true;
+      void Haptics.selectionStart().catch(() => undefined);
+    }
+    void Haptics.selectionChanged().catch(() => undefined);
+    return;
+  }
+  try {
+    if (typeof navigator.vibrate === "function") navigator.vibrate(4);
+  } catch {
+    /* tarayıcı titreşimi engelliyorsa sessizce geç */
+  }
+}
+
 /** Son titreşim zamanı: aynı dokunuşta ikinci kez titreşmesin diye */
 let lastHapticAt = 0;
 

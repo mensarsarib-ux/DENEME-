@@ -1019,6 +1019,7 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "РАСХОД",
   "BAŞLANGIÇ": "НАЧАЛО",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Меняется только остаток; клиенты и касса не затрагиваются",
+  "Bu ürünün stok hareketleri var; birim değiştirilemez.": "У этого товара есть движения по складу; единицу изменить нельзя.",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "Текущий остаток записывается как начальный. При критическом уровне он выделяется красным.",
 };
 

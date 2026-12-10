@@ -25,6 +25,7 @@ export default function NewProductPage({
   tabName,
   existingNames,
   initial,
+  unitLocked = false,
   onSave,
   onBack,
 }: {
@@ -32,6 +33,8 @@ export default function NewProductPage({
   tabName: string;
   existingNames: string[];
   initial?: Product;
+  /** Ürünün hareketleri varsa birim değiştirilemez (geçmiş miktarlar yanlış birimle okunurdu) */
+  unitLocked?: boolean;
   /** opening: yeni üründe girilen açılış miktarı (DEVİR) */
   onSave: (product: Product, opening?: number) => void;
   onBack: () => void;
@@ -118,12 +121,14 @@ export default function NewProductPage({
                 role="radio"
                 aria-checked={unit === u.id}
                 className={unit === u.id ? "is-active" : ""}
+                disabled={unitLocked && unit !== u.id}
                 onClick={() => setUnit(u.id)}
               >
                 {t(u.label)}
               </button>
             ))}
           </div>
+          {unitLocked && <p className="field-hint">{t("Bu ürünün stok hareketleri var; birim değiştirilemez.")}</p>}
         </div>
 
         <div className="field-row">

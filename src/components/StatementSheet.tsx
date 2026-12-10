@@ -3,7 +3,7 @@ import { noteStatementShared } from "../lib/review";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { saveViaViewer } from "../lib/saveFile";
-import WheelDate, { todayIso } from "./WheelDate";
+import WheelDate, { stampText, todayIso } from "./WheelDate";
 import { createStatementPdf, type StatementInput, type StatementPdf } from "../lib/statement";
 
 /**
@@ -22,14 +22,15 @@ export default function StatementSheet({
   const [note, setNote] = useState<string | null>(null);
   // Dönem seçimi: önce seçilir, sonra PDF üretilir
   const [mode, setMode] = useState<"all" | "from" | "between">("all");
-  const [from, setFrom] = useState(todayIso);
-  const [to, setTo] = useState(todayIso);
+  // Tarih ve saat "YYYY-MM-DDTHH:mm": başlangıç günün başı, bitiş günün sonu
+  const [from, setFrom] = useState(() => `${todayIso()}T00:00`);
+  const [to, setTo] = useState(() => `${todayIso()}T23:59`);
+  // Aralıkta hangi alanın tekerleği açık
+  const [editing, setEditing] = useState<"from" | "to">("from");
   const [range, setRange] = useState<{ from?: string; to?: string } | null>(null);
 
-  const canBuild =
-    mode === "all" ||
-    mode === "from" ||
-    (mode === "between" && from <= to);
+  const rangeError = mode === "between" && from > to;
+  const canBuild = mode === "all" || mode === "from" || (mode === "between" && !rangeError);
 
   useEffect(() => {
     if (!range) return;
@@ -117,7 +118,7 @@ export default function StatementSheet({
 
         {!range && (
           <>
-            <div className="kasa-options">
+            <div className="statement-modes" role="radiogroup" aria-label={t("Dönem")}>
               {(
                 [
                   ["all", t("Tüm hareketler")],
@@ -128,23 +129,48 @@ export default function StatementSheet({
                 <button
                   key={value}
                   type="button"
-                  className={`action-btn ${mode === value ? "is-active" : ""}`}
-                  aria-pressed={mode === value}
-                  onClick={() => setMode(value)}
+                  role="radio"
+                  className={`statement-mode ${mode === value ? "is-active" : ""}`}
+                  aria-checked={mode === value}
+                  onClick={() => {
+                    haptic("light");
+                    setMode(value);
+                    setEditing("from");
+                  }}
                 >
                   {label}
                 </button>
               ))}
             </div>
             {mode !== "all" && (
-              <div className="kasa-range wheel-block">
-                <span className="wheel-caption">{mode === "from" ? t("Başlangıç tarihi") : t("Başlangıç")}</span>
-                <WheelDate value={from} onChange={setFrom} />
-                {mode === "between" && (
-                  <>
-                    <span className="wheel-caption">{t("Bitiş")}</span>
-                    <WheelDate value={to} onChange={setTo} />
-                  </>
+              <div className="stamp-block">
+                <div className="stamp-fields">
+                  {(mode === "from" ? (["from"] as const) : (["from", "to"] as const)).map((which) => {
+                    const active = mode === "from" || editing === which;
+                    return (
+                      <button
+                        key={which}
+                        type="button"
+                        className={`stamp-field ${active ? "is-active" : ""} ${which === "to" && rangeError ? "is-error" : ""}`}
+                        aria-expanded={active}
+                        onClick={() => {
+                          haptic("light");
+                          setEditing(which);
+                        }}
+                      >
+                        <span className="stamp-label">{which === "from" ? t("Başlangıç") : t("Bitiş")}</span>
+                        <span className="stamp-value">{stampText(which === "from" ? from : to)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {mode === "from" || editing === "from" ? (
+                  <WheelDate key="from" value={from} onChange={setFrom} />
+                ) : (
+                  <WheelDate key="to" value={to} onChange={setTo} />
+                )}
+                {rangeError && (
+                  <p className="form-error" role="alert">{t("Bitiş tarihi başlangıçtan önce olamaz.")}</p>
                 )}
               </div>
             )}

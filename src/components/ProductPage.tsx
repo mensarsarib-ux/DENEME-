@@ -246,7 +246,9 @@ export default function ProductPage({
     haptic("success");
     if (editingId) {
       const old = history.find((m) => m.id === editingId);
-      onUpdateMove({ ...move, partyId: old?.partyId, txId: old?.txId });
+      // Tür satış/alıştan giriş/çıkışa çevrildiyse kişi bağlantısı kalkar (App cari kaydı da siler)
+      const keep = hasParty(move.kind) && old?.partyId;
+      onUpdateMove({ ...move, partyId: keep ? old.partyId : undefined, txId: old?.txId });
     } else onSaveMove(move);
     setJustAdded(move.id);
     reset();

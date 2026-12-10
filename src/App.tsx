@@ -832,11 +832,19 @@ export default function App() {
   }
 
   function updateMove(move: StockMove) {
+    const tx = move.txId ? txForMove(move, move.txId) : null;
+    // Cariye bağlı hareket artık cariye yazılamıyorsa (tür giriş/çıkışa çevrildi, kişi ya da fiyat kalktı)
+    // bağlı işlem silinir; yoksa müşterinin bakiyesinde stokla uyuşmayan bir satış/alış kalırdı.
+    if (move.txId && !tx) {
+      const dropId = move.txId;
+      const { txId: _tx, partyId: _party, ...rest } = move;
+      setStockMoves((prev) => prev.map((m) => (m.id === move.id ? rest : m)));
+      setTransactions((prev) => prev.filter((t) => t.id !== dropId));
+      return;
+    }
     setStockMoves((prev) => prev.map((m) => (m.id === move.id ? move : m)));
-    if (!move.txId) return;
-    const existing = transactions.find((t) => t.id === move.txId);
-    const tx = txForMove(move, move.txId);
-    if (existing && tx) setTransactions((prev) => prev.map((t) => (t.id === tx.id ? { ...existing, ...tx } : t)));
+    if (!tx) return;
+    setTransactions((prev) => prev.map((t) => (t.id === tx.id ? { ...t, ...tx } : t)));
   }
 
   function deleteMove(id: string) {
@@ -1033,6 +1041,7 @@ export default function App() {
           .filter((p) => p.id !== editing?.id)
           .map((p) => p.name)}
         initial={editing}
+        unitLocked={!!editing && stockMoves.some((m) => m.productId === editing.id)}
         onBack={() => go(back)}
         onSave={(product, opening) => {
           if (editing) {

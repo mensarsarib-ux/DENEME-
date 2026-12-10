@@ -1019,6 +1019,7 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "出庫",
   "BAŞLANGIÇ": "期首",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "在庫だけが変わり、顧客と現金には影響しません",
+  "Bu ürünün stok hareketleri var; birim değiştirilemez.": "この商品には在庫の動きがあるため、単位は変更できません。",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "現在の在庫は期首として記録されます。最低在庫に達すると赤く表示されます。",
 };
 

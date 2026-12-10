@@ -34,7 +34,7 @@ export interface StatementInput {
   profile: Profile;
   accounts: Account[];
   transactions: Transaction[];
-  /** Dönem: YYYY-MM-DD biçiminde; ikisi de boşsa tüm hareketler */
+  /** Dönem: YYYY-MM-DD ya da YYYY-MM-DDTHH:mm; ikisi de boşsa tüm hareketler. Bitiş dakikası dahildir. */
   range?: { from?: string; to?: string };
 }
 
@@ -71,12 +71,32 @@ const dateText = (iso: string) => {
 const plain = (value: number) =>
   new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
+/**
+ * Dönem sınırının ekrandaki yazısı: "01.12.2026" ya da saat seçildiyse "01.12.2026 09:30".
+ * Başlangıçta 00:00, bitişte 23:59 günün tamamı demektir; saat yazılmaz.
+ */
+const dayText = (stamp: string, edge: "from" | "to") => {
+  const [day, time] = stamp.split("T");
+  const date = day.split("-").reverse().join(".");
+  const whole = !time || (edge === "from" ? time === "00:00" : time === "23:59");
+  return whole ? date : `${date} ${time}`;
+};
+
+/** Dönem sınırı (ms): yalnızca gün verildiyse başlangıçta gün başı, bitişte ertesi gün başı; saatte o dakikanın sonu */
+const edgeTime = (stamp: string, edge: "from" | "to") => {
+  if (!stamp.includes("T")) {
+    const start = new Date(`${stamp}T00:00`).getTime();
+    return edge === "from" ? start : start + 86_400_000;
+  }
+  const at = new Date(stamp).getTime();
+  return edge === "from" ? at : at + 60_000;
+};
+
 /** Hareketleri tarih sırasıyla, yürüyen bakiyeyle hesaplar. Borç: satış ve ödeme (+), alacak: tahsilat ve alış (−). */
-const dayText = (day: string) => day.split("-").reverse().join(".");
 
 export function buildStatement({ party, accounts, transactions, range }: StatementInput): StatementData {
-  const from = range?.from ? new Date(`${range.from}T00:00`).getTime() : null;
-  const to = range?.to ? new Date(`${range.to}T00:00`).getTime() + 86_400_000 : null;
+  const from = range?.from ? edgeTime(range.from, "from") : null;
+  const to = range?.to ? edgeTime(range.to, "to") : null;
   const all = transactionsOf(transactions, party.id);
 
   // Dönemden önceki bakiye: dönem başında taşınır
@@ -116,10 +136,10 @@ export function buildStatement({ party, accounts, transactions, range }: Stateme
     from === null && to === null
       ? t("Tüm hareketler")
       : from !== null && to === null
-        ? t("{date} tarihinden itibaren", { date: dayText(range!.from!) })
+        ? t("{date} tarihinden itibaren", { date: dayText(range!.from!, "from") })
         : from === null && to !== null
-          ? t("{date} tarihine kadar", { date: dayText(range!.to!) })
-          : `${dayText(range!.from!)} – ${dayText(range!.to!)}`;
+          ? t("{date} tarihine kadar", { date: dayText(range!.to!, "to") })
+          : `${dayText(range!.from!, "from")} – ${dayText(range!.to!, "to")}`;
 
   return { rows, totalDebit, totalCredit, balance, period };
 }

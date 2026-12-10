@@ -1019,6 +1019,7 @@ const dict: Record<string, string> = {
   "ÇIKIŞ": "出库",
   "BAŞLANGIÇ": "期初",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "仅库存变化；客户和现金不受影响",
+  "Bu ürünün stok hareketleri var; birim değiştirilemez.": "该商品已有库存变动，无法更改单位。",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "现有数量将作为期初记录。降到警戒库存时显示为红色。",
 };
 
