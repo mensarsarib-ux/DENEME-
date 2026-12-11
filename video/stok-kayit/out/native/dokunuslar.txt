@@ -1,0 +1,59 @@
+Stok reklamı ekran kaydı — dokunuş zaman listesi
+Video: stok_kayit_1206x2622.mp4 · 1206×2622 · 30 fps · 118,5 sn · ses yok
+Koordinatlar videodaki piksel konumudur (sol üst 0,0). Yazı yazılan satırlarda konum yoktur (klavyeyle yazılıyor).
+
+SANİYE   X     Y     NE YAPILDI
+  3.35  1104  1235  + (yeni sekme)
+  5.49  669   1831  Stok sekmesi
+  7.66  603   943   Sekme adı
+  8.26    —     —   Sekme adı: "Ürünler" yazılıyor
+ 11.22  603   1108  SEKME OLUŞTUR
+ 13.85  1098  249   + (yeni ürün)
+ 16.36  603   549   Ürün adı
+ 16.87    —     —   Ürün adı: "Pamuk İplik" yazılıyor
+ 20.46  338   786   Birim: Metre
+ 22.58  317   1023  Alış fiyatı
+ 23.13    —     —   Alış fiyatı: "85" yazılıyor
+ 25.34  890   1023  Satış fiyatı
+ 25.90    —     —   Satış fiyatı: "140" yazılıyor
+ 28.30  317   1410  Eldeki miktar
+ 28.82    —     —   Eldeki miktar: "120" yazılıyor
+ 32.22  1049  273   EKLE (ürün kaydedildi)
+ 35.09  509   1435  Pamuk İplik (ürünü aç) – stok 120
+ 38.17  373   1668  ALIŞ sekmesi
+ 40.33  329   1308  Miktar alanı
+ 42.05  207   1857  Miktar: 1
+ 43.66  603   2397  Miktar: 0
+ 45.21  603   2397  Miktar: 0
+ 47.44  750   1461  Tedarikçi seç
+ 49.99  195   1605  Demir Tekstil
+ 52.13  1041  1497  EKLE (alış) – stok 220
+ 55.22  154   2442  SATIŞ sekmesi
+ 57.30  329   2082  Miktar alanı
+ 59.19  207   2037  Miktar: 4
+ 60.74  603   2397  Miktar: 0
+ 62.99  765   1461  Müşteri seç
+ 65.56  185   1342  Ayşe Yılmaz
+ 67.66  1041  1497  EKLE (satış) – stok 180
+ 70.66  591   2442  GİRİŞ sekmesi
+ 72.73  603   1983  Miktar alanı
+ 74.64  603   2037  Miktar: 5
+ 76.84  268   1541  Sebep: Üretim / atölyeden
+ 78.95  1041  1386  EKLE (giriş) – stok 185
+ 81.95  809   2442  ÇIKIŞ sekmesi
+ 84.09  603   1983  Miktar alanı
+ 86.02  999   1857  Miktar: 3
+ 88.25  204   1541  Sebep: Fire / hasar
+ 90.44  1041  1386  EKLE (çıkış) – stok 182
+ 92.97  608   279   Başlık (tuş takımı kapanır, hareketler görünür)
+ 96.54  108   279   Geri
+ 99.10  194   1208  Müşteriler sekmesi
+101.41  458   1435  Ayşe Yılmaz (cari hesap)
+103.94  512   279   Başlık (satış borç olarak görünür)
+107.43  108   279   Geri
+109.99  790   1208  Tedarikçiler sekmesi
+112.35  419   1585  Demir Tekstil (cari hesap)
+114.95  512   279   Başlık (alış görünür)
+
+Akış: 0–4 sn ana ekran · stok sekmesi «Ürünler» oluşturulur · ürün «Pamuk İplik» (metre, alış 85, satış 140, eldeki 120) · ALIŞ 100 ← Demir Tekstil (stok 220) · SATIŞ 40 → Ayşe Yılmaz (stok 180) · GİRİŞ 5, üretim (185) · ÇIKIŞ 3, fire (182) · ürün hareketleri · Ayşe Yılmaz cari hesabı (satış borç olarak) · Demir Tekstil cari hesabı (alış).
+Not: Kayıt uygulamanın kendisinden, iPhone 16 Pro ölçüsünde alındı; 9:41 durum çubuğu ve ev çizgisi payı eklendi. Geçiş animasyonları akıcı görünsün diye yarı hızda oynatıldı. Tüm isimler ve tutarlar uydurmadır.
