@@ -37,7 +37,7 @@
       })();
     </script>
     <title>Hesabım Muhasebe – Veresiye Defteri, Cari Hesap, Stok ve Gider Takibi</title>
-    <meta name="description" content="Esnaf ve küçük işletmeler için veresiye defteri uygulaması: müşteri ve tedarikçi cari hesapları, stok, gider ve kasa takibi, PDF ekstre ve WhatsApp borç hatırlatma. iPhone ve Android'de." />
+    <meta name="description" content="Esnaf ve küçük işletmeler için veresiye defteri uygulaması: müşteri ve tedarikçi cari hesapları, stok, gider ve kasa takibi, PDF ekstre ve WhatsApp borç hatırlatma. iPhone'da; Android yakında." />
     <link rel="canonical" href="https://hesabimmuhasebe.com/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="apple-itunes-app" content="app-id=6826814944" />
@@ -66,7 +66,7 @@
           {
             "@type": "MobileApplication",
             "name": "Hesabım Muhasebe",
-            "operatingSystem": "iOS, Android",
+            "operatingSystem": "iOS",
             "applicationCategory": "FinanceApplication",
             "inLanguage": "tr",
             "url": "https://hesabimmuhasebe.com/",
@@ -160,13 +160,19 @@
       .site .proof { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 26px 0 0; color: #b8c3d1; font-size: 0.95rem; }
       .site .proof b { color: #fff; }
       .site .hero-art { position: relative; display: grid; place-items: center; }
+      .site .device { width: min(300px, 68vw); height: auto; filter: drop-shadow(0 28px 40px rgba(0,0,0,.42)); }
+      .site .device.sm { width: min(280px, 70vw); filter: drop-shadow(0 22px 34px rgba(15,30,50,.28)); }
+      .site .store.is-soon { position: relative; cursor: default; background: #262c34; border-style: dashed; border-color: rgba(255,255,255,.35); }
+      .site .store.is-soon svg, .site .store.is-soon > span { opacity: .6; }
+      .site .store.is-soon:hover { transform: none; }
+      .site .soon { position: absolute; top: -10px; right: -8px; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #3fbf82, #2ea86e); color: #fff; font: 700 0.72rem/1.4 system-ui, sans-serif; font-style: normal; letter-spacing: .03em; box-shadow: 0 4px 12px rgba(63,191,130,.45); transform: rotate(4deg); }
       .site .phone { width: min(300px, 70vw); border-radius: 42px; padding: 10px; background: #0b0f14; box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 0 0 2px #2a333d; }
       .site .phone img { border-radius: 33px; }
       .site .phone.sm { width: min(280px, 72vw); }
       .site .float { position: absolute; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: rgba(22,27,34,.92); color: #e6edf3; font-size: 0.88rem; box-shadow: 0 10px 30px rgba(0,0,0,.35); white-space: nowrap; }
       .site .float b { color: #fff; }
-      .site .float-a { left: 0; top: 22%; }
-      .site .float-b { right: 0; bottom: 18%; }
+      .site .float-a { right: calc(50% + 118px); top: 9%; }
+      .site .float-b { left: min(calc(50% + 118px), calc(100% - 224px)); bottom: 14%; }
       .site .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
       .site .dot.g { background: var(--green); } .site .dot.r { background: var(--red); }
       .site .sectors { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; padding: 18px 0 34px; position: relative; }
@@ -175,7 +181,9 @@
         .site .hero-in { grid-template-columns: 1fr; padding-top: 48px; text-align: center; }
         .site .lead { margin-inline: auto; }
         .site .stores, .site .proof { justify-content: center; }
-        .site .float-a { left: 2%; } .site .float-b { right: 2%; }
+      }
+      @media (max-width: 640px) {
+        .site .float { display: none; }
       }
 
       /* Bölümler */
@@ -320,7 +328,6 @@
           </nav>
           <div class="hdr-act">
             <a class="lnk" href="/app" rel="nofollow">Giriş yap</a>
-            <button class="btn btn-ghost js-signup" type="button">Üye ol</button>
             <a class="btn btn-pri js-store" href="https://apps.apple.com/tr/app/id6826814944" data-store="auto">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
               <span>Uygulamayı indir</span>
@@ -342,10 +349,11 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z" /></svg>
                   <span><small>İndirin</small>App Store</span>
                 </a>
-                <a class="store store-and" href="https://play.google.com/store/apps/details?id=com.hesabimmuhasebe&amp;referrer=utm_source%3Dsite%26utm_medium%3Dana-sayfa" aria-label="Google Play'den edinin">
+                <span class="store store-and is-soon" role="img" aria-label="Google Play: Android sürümü yakında">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8 1 .6l15.6-9.2c.4-.3.4-.9 0-1.1L5 2.3c-.5-.3-1 0-1 .5z" /></svg>
-                  <span><small>Edinin</small>Google Play</span>
-                </a>
+                  <span><small>Android</small>Google Play</span>
+                  <em class="soon">Yakında</em>
+                </span>
               </div>
               <ul class="proof">
                 <li><b>2.000+</b> kullanıcı</li>
@@ -354,9 +362,7 @@
               </ul>
             </div>
             <div class="hero-art">
-              <div class="phone">
-                <img src="/site/ekran-ana.webp" width="390" height="844" alt="Hesabım uygulaması ana ekranı: nakit akışı, kasa ve müşteri bakiyeleri" fetchpriority="high" />
-              </div>
+              <img class="device" src="/site/telefon-ana.webp" width="640" height="1311" alt="iPhone'da Hesabım uygulaması ana ekranı: nakit akışı, kasa ve müşteri bakiyeleri" fetchpriority="high" />
               <div class="float float-a" aria-hidden="true"><i class="dot g"></i>Tahsilat <b>+39.620 ₺</b></div>
               <div class="float float-b" aria-hidden="true"><i class="dot r"></i>Ödenecek fatura <b>3.450 ₺</b></div>
             </div>
@@ -439,7 +445,7 @@
                 <li>Tarih aralığı seçerek PDF ekstre, tek dokunuşla paylaşım</li>
               </ul>
             </div>
-            <div class="duo-art"><div class="phone sm"><img src="/site/ekran-cari.webp" width="390" height="844" loading="lazy" alt="Müşteri hesabı: satışlar, tahsilat ve toplam bakiye" /></div></div>
+            <div class="duo-art"><img class="device sm" src="/site/telefon-cari.webp" width="640" height="1311" loading="lazy" alt="iPhone'da Müşteri hesabı: satışlar, tahsilat ve toplam bakiye" /></div>
           </div>
           <div class="wrap duo rev">
             <div class="duo-copy">
@@ -451,7 +457,7 @@
                 <li>Kritik seviyeye düşen ürün kırmızıyla uyarır</li>
               </ul>
             </div>
-            <div class="duo-art"><div class="phone sm"><img src="/site/ekran-stok.webp" width="390" height="844" loading="lazy" alt="Ürün sayfası: başlangıç, alış, satış ve iade hareketleri, eldeki stok" /></div></div>
+            <div class="duo-art"><img class="device sm" src="/site/telefon-stok.webp" width="640" height="1311" loading="lazy" alt="iPhone'da Ürün sayfası: başlangıç, alış, satış ve iade hareketleri, eldeki stok" /></div>
           </div>
           <div class="wrap duo">
             <div class="duo-copy">
@@ -463,7 +469,7 @@
                 <li>Raporlarda satış − alış − gider farkı</li>
               </ul>
             </div>
-            <div class="duo-art"><div class="phone sm"><img src="/site/ekran-gider.webp" width="390" height="844" loading="lazy" alt="Giderler sekmesi: kira, elektrik ve maaş kalemleri" /></div></div>
+            <div class="duo-art"><img class="device sm" src="/site/telefon-gider.webp" width="640" height="1311" loading="lazy" alt="iPhone'da Giderler sekmesi: kira, elektrik ve maaş kalemleri" /></div>
           </div>
         </section>
 
@@ -473,7 +479,7 @@
             <p class="kicker">Nasıl çalışır</p>
             <h2 class="h2">Üç adımda başlayın.</h2>
             <ol class="steps">
-              <li><b>1</b><h3>Uygulamayı indirin</h3><p>iPhone'da App Store'dan, Android'de Google Play'den indirin.</p></li>
+              <li><b>1</b><h3>Uygulamayı indirin</h3><p>iPhone'da App Store'dan indirin. Android sürümü çok yakında Google Play'de.</p></li>
               <li><b>2</b><h3>Telefon numaranızla girin</h3><p>Şifre yok: WhatsApp'a ya da SMS'e gelen kodla saniyeler içinde hesabınız açılır.</p></li>
               <li><b>3</b><h3>İlk müşterinizi ekleyin</h3><p>Tutarı yazın, EKLE'ye dokunun. Bakiye, kasa ve grafikler kendiliğinden güncellenir.</p></li>
             </ol>
@@ -488,7 +494,7 @@
             <div class="grid g4">
               <div class="mini"><h3>Bulutta yedek</h3><p>Telefonunuz kaybolsa da hesabınıza girdiğiniz an verileriniz geri gelir.</p></div>
               <div class="mini"><h3>Face ID ve parmak izi</h3><p>Uygulama kilidiyle defterinizi yalnızca siz açarsınız.</p></div>
-              <div class="mini"><h3>Güvenli ödeme</h3><p>Abonelikler App Store ve Google Play üzerinden; kart bilgileriniz bize gelmez.</p></div>
+              <div class="mini"><h3>Güvenli ödeme</h3><p>Abonelikler App Store üzerinden; kart bilgileriniz bize gelmez.</p></div>
               <div class="mini"><h3>KVKK uyumlu</h3><p>Defterinize girdiğiniz kayıtlar satılmaz ve reklam için kullanılmaz. <a href="/kvkk.html">KVKK aydınlatma metni</a></p></div>
             </div>
           </div>
@@ -515,7 +521,7 @@
                 <span class="badge">En avantajlı</span>
                 <h3>Premium</h3>
                 <p class="price">1.999,99 ₺ <small>yıllık</small></p>
-                <p class="price-note">Ayda yalnızca 166,67 ₺ · iPhone'da aylık seçenek: 299,99 ₺/ay</p>
+                <p class="price-note">Ayda yalnızca 166,67 ₺ · aylık ödemek isterseniz 299,99 ₺/ay</p>
                 <ul class="ticks">
                   <li>Sınırsız işletme</li>
                   <li>Sınırsız sekme ve kayıt</li>
@@ -525,7 +531,7 @@
                 <a class="btn btn-pri js-store" data-store="auto" href="https://apps.apple.com/tr/app/id6826814944">Uygulamada Premium'a geçin</a>
               </article>
             </div>
-            <p class="fine">Abonelik uygulama içinden App Store veya Google Play hesabınızla alınır ve dönem sonunda yenilenir; mağaza ayarlarından istediğiniz zaman iptal edebilirsiniz. Fiyatlara vergiler dahildir.</p>
+            <p class="fine">Abonelik uygulama içinden Apple hesabınızla alınır ve dönem sonunda yenilenir; mağaza ayarlarından istediğiniz zaman iptal edebilirsiniz. Fiyatlara vergiler dahildir.</p>
           </div>
         </section>
 
@@ -541,7 +547,7 @@
               <details><summary>Müşteriye hesap ekstresi gönderebilir miyim?</summary><p>Evet. Müşterinin sayfasında Paylaş'a dokunun; tüm hareketleri ya da seçtiğiniz tarih aralığını PDF olarak oluşturup WhatsApp, e-posta ya da mesajla gönderin.</p></details>
               <details><summary>Stok ve gider takibi de var mı?</summary><p>Evet. Stok sekmesinde ürünlerinizi, gider sekmesinde kira, fatura ve maaş gibi giderlerinizi takip edersiniz. Stoktan yapılan satış müşterinin hesabına, ödenen gider kasaya kendiliğinden işlenir.</p></details>
               <details><summary>İnternet olmadan çalışır mı?</summary><p>Bağlantı kısa süre kesilse de girdiğiniz kayıtlar telefonunuzda kalır; internet geri gelince bulutla kendiliğinden eşitlenir.</p></details>
-              <details><summary>Premium'u nasıl iptal ederim?</summary><p>iPhone'da Ayarlar → Apple Hesabı → Abonelikler, Android'de Google Play → Ödemeler ve abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz. Dönem sonuna kadar Premium devam eder.</p></details>
+              <details><summary>Premium'u nasıl iptal ederim?</summary><p>iPhone'da Ayarlar → Apple Hesabı → Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz. Dönem sonuna kadar Premium devam eder.</p></details>
               <details><summary>Bilgisayardan kullanabilir miyim?</summary><p>Hesabım telefon için tasarlandı ve en iyi deneyim uygulamadadır. Gerektiğinde mevcut hesabınızla web'den de <a href="/app" rel="nofollow">giriş yapabilirsiniz</a>.</p></details>
             </div>
           </div>
@@ -557,10 +563,11 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z" /></svg>
                 <span><small>İndirin</small>App Store</span>
               </a>
-              <a class="store store-and" href="https://play.google.com/store/apps/details?id=com.hesabimmuhasebe&amp;referrer=utm_source%3Dsite%26utm_medium%3Dalt-cagri" aria-label="Google Play'den edinin">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8 1 .6l15.6-9.2c.4-.3.4-.9 0-1.1L5 2.3c-.5-.3-1 0-1 .5z" /></svg>
-                <span><small>Edinin</small>Google Play</span>
-              </a>
+              <span class="store store-and is-soon" role="img" aria-label="Google Play: Android sürümü yakında">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8 1 .6l15.6-9.2c.4-.3.4-.9 0-1.1L5 2.3c-.5-.3-1 0-1 .5z" /></svg>
+                  <span><small>Android</small>Google Play</span>
+                  <em class="soon">Yakında</em>
+                </span>
             </div>
           </div>
         </section>
@@ -586,16 +593,17 @@
           <button class="sheet-x" type="button" aria-label="Kapat" data-close>×</button>
           <img src="/logo.svg" width="56" height="56" alt="" />
           <h2 id="indir-baslik">Uygulamayı indirin</h2>
-          <p>Hesabım en iyi telefonda çalışır. Telefonunuzda App Store veya Google Play'i açıp <b>“Hesabım Muhasebe”</b> diye aratın ya da aşağıdan indirin.</p>
+          <p>Hesabım en iyi telefonda çalışır. iPhone'unuzda App Store'u açıp <b>“Hesabım Muhasebe”</b> diye aratın ya da aşağıdan indirin. Android sürümü çok yakında.</p>
           <div class="stores center">
             <a class="store store-ios" href="https://apps.apple.com/tr/app/id6826814944">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z" /></svg>
               <span><small>İndirin</small>App Store</span>
             </a>
-            <a class="store store-and" href="https://play.google.com/store/apps/details?id=com.hesabimmuhasebe&amp;referrer=utm_source%3Dsite%26utm_medium%3Dpencere">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8 1 .6l15.6-9.2c.4-.3.4-.9 0-1.1L5 2.3c-.5-.3-1 0-1 .5z" /></svg>
-              <span><small>Edinin</small>Google Play</span>
-            </a>
+            <span class="store store-and is-soon" role="img" aria-label="Google Play: Android sürümü yakında">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8 1 .6l15.6-9.2c.4-.3.4-.9 0-1.1L5 2.3c-.5-.3-1 0-1 .5z" /></svg>
+                  <span><small>Android</small>Google Play</span>
+                  <em class="soon">Yakında</em>
+                </span>
           </div>
           <a class="web-alt" href="/app" rel="nofollow">Bilgisayardan devam etmek istiyorum</a>
         </div>
@@ -627,7 +635,6 @@
       (function () {
         if (window.__HESABIM_APP__ !== false) return;
         var IOS = "https://apps.apple.com/tr/app/id6826814944";
-        var ANDROID = "https://play.google.com/store/apps/details?id=com.hesabimmuhasebe&referrer=utm_source%3Dsite%26utm_medium%3Dust-dugme";
         var ua = navigator.userAgent || "";
         var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
         var isAndroid = /Android/i.test(ua);
@@ -645,22 +652,13 @@
           if (lastFocus && lastFocus.focus) lastFocus.focus();
         }
 
-        // "Uygulamayı indir": iPhone'da App Store, Android'de Google Play, bilgisayarda mağaza seçimi
+        // "Uygulamayı indir": iPhone'da doğrudan App Store; Android'de (sürüm yakında) ve bilgisayarda indirme penceresi
         document.querySelectorAll(".js-store").forEach(function (a) {
           if (isIOS) a.href = IOS;
-          else if (isAndroid) a.href = ANDROID;
           a.addEventListener("click", function (e) {
-            if (isIOS || isAndroid) return;
+            if (isIOS) return;
             e.preventDefault();
             openSheet();
-          });
-        });
-        // "Üye ol": telefonda mağazaya, bilgisayarda mağaza seçimine (web'de devam bağlantısıyla)
-        document.querySelectorAll(".js-signup").forEach(function (b) {
-          b.addEventListener("click", function () {
-            if (isIOS) location.href = IOS;
-            else if (isAndroid) location.href = ANDROID;
-            else openSheet();
           });
         });
         sheet.addEventListener("click", function (e) {
