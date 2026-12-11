@@ -96,6 +96,12 @@ export interface StockMove {
   payTxId?: string;
   /** Giriş ve çıkışta sebep (STOCK_REASONS kimliği) */
   reason?: string;
+  /**
+   * Sayımda sayılan miktar. Varsa stok o andan itibaren bu miktara eşitlenir (fark değil, sonuç saklanır):
+   * iki telefon aynı sayımı girse ya da başka telefonda henüz gelmemiş bir satış olsa da sonuç doğru kalır.
+   * Eski sürümler bu alanı tanımaz; onlar için dir/qty farkı da yazılır.
+   */
+  count?: number;
 }
 
 /**
@@ -127,7 +133,7 @@ export function reasonLabel(kind: StockKind, id?: string): string {
 export const KIND_HINT: Record<StockKind, string> = {
   SATIŞ: "Müşteriye satış: stok azalır, tutar müşterinin hesabına ya da kasaya yazılır.",
   ALIŞ: "Tedarikçiden satın alma: stok artar, tutar tedarikçinin hesabına yazılır.",
-  GİRİŞ: "Parasız giriş: üretim, iade, numune. Satın aldıysanız ALIŞ'ı seçin.",
+  GİRİŞ: "Üretim, numune ya da müşteri iadesi. Satın aldıysanız ALIŞ'ı seçin.",
   ÇIKIŞ: "Satış dışı çıkış: fire, fason, numune. Sattıysanız SATIŞ'ı seçin.",
   DEVİR: "Ürünün ilk stok miktarı. Sayım farkı için menüden Stoku düzelt'i kullanın.",
   SAYIM: "Sayım farkı: kayıtlı stok eldeki miktara eşitlenir.",
@@ -156,40 +162,92 @@ export function moveSign(m: Pick<StockMove, "kind" | "dir">): number {
   }
 }
 
-/** Bu tür cari hesaba işlenebilir mi (müşteri ya da tedarikçi sorulur) */
-export function hasParty(kind: StockKind): boolean {
-  return kind === "SATIŞ" || kind === "ALIŞ";
+/** Müşteri iadesi: stok geri girer; müşteri seçilirse tutar onun hesabından düşülür (cari İADE) */
+export function isCustomerReturn(kind: StockKind, reason?: string | null): boolean {
+  return kind === "GİRİŞ" && reason === "iade";
+}
+
+/** Bu tür cari hesaba işlenebilir mi (müşteri ya da tedarikçi sorulur); müşteri iadesinde de müşteri sorulur */
+export function hasParty(kind: StockKind, reason?: string | null): boolean {
+  return kind === "SATIŞ" || kind === "ALIŞ" || isCustomerReturn(kind, reason);
 }
 
 /** Bu türde fiyat sorulur mu */
-export function hasPrice(kind: StockKind): boolean {
-  return kind === "SATIŞ" || kind === "ALIŞ" || kind === "DEVİR";
+export function hasPrice(kind: StockKind, reason?: string | null): boolean {
+  return kind === "SATIŞ" || kind === "ALIŞ" || kind === "DEVİR" || isCustomerReturn(kind, reason);
 }
 
 export function movesOf(moves: StockMove[], productId: string): StockMove[] {
   return moves.filter((m) => m.productId === productId).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Mevcut miktar (küsurat hatası olmasın diye 3 haneye yuvarlanır) */
-export function qtyOf(moves: StockMove[], productId: string): number {
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+const byTime = (a: StockMove, b: StockMove) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+
+/**
+ * Mevcut miktar (küsurat hatası olmasın diye 3 haneye yuvarlanır). Hareketler tarih sırasıyla işlenir;
+ * sayılan miktarı taşıyan sayım stoku o ana eşitler. `at` verilirse o andan sonraki (ileri tarihli) hareketler sayılmaz.
+ */
+export function qtyOf(moves: StockMove[], productId: string, at?: Date): number {
+  const own = moves.filter((m) => m.productId === productId && (!at || new Date(m.date) <= at));
+  if (!own.some((m) => m.kind === "SAYIM" && typeof m.count === "number")) {
+    let q = 0;
+    for (const m of own) q += moveSign(m) * m.qty;
+    return round3(q);
+  }
   let q = 0;
-  for (const m of moves) if (m.productId === productId) q += moveSign(m) * m.qty;
-  return Math.round(q * 1000) / 1000;
+  for (const m of own.sort(byTime)) {
+    if (m.kind === "SAYIM" && typeof m.count === "number") q = m.count;
+    else q += moveSign(m) * m.qty;
+  }
+  return round3(q);
+}
+
+/** Hareketin stoka gerçek etkisi (sayımda o anki stoka göre fark); listede ± miktar olarak gösterilir */
+export function moveEffect(moves: StockMove[], m: StockMove): number {
+  if (m.kind !== "SAYIM" || typeof m.count !== "number") return moveSign(m) * m.qty;
+  const before = qtyOf(
+    moves.filter((x) => x.id !== m.id && byTime(x, m) < 0),
+    m.productId,
+  );
+  return round3(m.count - before);
 }
 
 /**
- * Birim maliyet: fiyatlı alış ve başlangıç hareketlerinin ağırlıklı ortalaması (gerçekte ödenen).
+ * Hareketli ağırlıklı ortalama maliyet: her fiyatlı alış/başlangıç, o anda eldeki stokla birlikte ortalamayı
+ * yeniler; çıkışlar o anki ortalamayla maliyetlenir. Böylece satılıp biten eski alışlar bugünkü maliyeti,
+ * sonradan yapılan alışlar da geçmiş dönemlerin kârını değiştirmez.
  * Hiç fiyatlı alış yoksa karttaki alış fiyatı kullanılır.
  */
-export function unitCost(p: Product, moves: StockMove[]): number {
-  let qty = 0;
-  let cost = 0;
-  for (const m of moves) {
-    if (m.productId !== p.id || !m.price || (m.kind !== "ALIŞ" && m.kind !== "DEVİR")) continue;
-    qty += m.qty;
-    cost += m.qty * m.price;
+function costTrack(p: Product, moves: StockMove[]): { unit: number; at: Map<string, number> } {
+  const fallback = p.buyPrice ?? 0;
+  let q = 0;
+  let avg: number | null = null;
+  const at = new Map<string, number>();
+  for (const m of moves.filter((x) => x.productId === p.id).sort(byTime)) {
+    if (m.kind === "SAYIM" && typeof m.count === "number") {
+      at.set(m.id, avg ?? fallback);
+      q = m.count;
+      continue;
+    }
+    const sign = moveSign(m);
+    if (sign > 0) {
+      if ((m.kind === "ALIŞ" || m.kind === "DEVİR") && m.price) {
+        avg = q > 0 && avg !== null ? (q * avg + m.qty * m.price) / (q + m.qty) : m.price;
+      }
+      at.set(m.id, avg ?? fallback);
+      q += m.qty;
+    } else {
+      at.set(m.id, avg ?? fallback);
+      q -= m.qty;
+    }
   }
-  return qty > 0 ? cost / qty : p.buyPrice ?? 0;
+  return { unit: avg ?? fallback, at };
+}
+
+/** Bugünkü birim maliyet (hareketli ortalama) */
+export function unitCost(p: Product, moves: StockMove[]): number {
+  return costTrack(p, moves).unit;
 }
 
 /** Stok değeri: eldeki miktar × birim maliyet (eksi stok değeri sıfır sayılır) */
@@ -197,7 +255,7 @@ export function stockValue(p: Product, moves: StockMove[]): number {
   return Math.max(0, qtyOf(moves, p.id)) * unitCost(p, moves);
 }
 
-/** Ürün bazında satış kârı (dönem içindeki fiyatlı satışlar): ciro, maliyet ve brüt kâr */
+/** Ürün bazında satış kârı (dönem içindeki fiyatlı satışlar, müşteri iadeleri düşülür): ciro, maliyet ve brüt kâr */
 export interface ProductProfit {
   id: string;
   name: string;
@@ -210,20 +268,25 @@ export interface ProductProfit {
 export function productProfits(products: Product[], moves: StockMove[], [start, end]: [Date, Date]): ProductProfit[] {
   return products
     .map((p) => {
-      const unit = unitCost(p, moves);
+      const { at: costAt, unit } = costTrack(p, moves);
       let qty = 0;
       let revenue = 0;
+      let cost = 0;
       for (const m of moves) {
-        if (m.productId !== p.id || m.kind !== "SATIŞ" || !m.price) continue;
-        const at = new Date(m.date);
-        if (at < start || at >= end) continue;
-        qty += m.qty;
-        revenue += m.qty * m.price;
+        if (m.productId !== p.id || !m.price) continue;
+        const sale = m.kind === "SATIŞ";
+        const back = isCustomerReturn(m.kind, m.reason);
+        if (!sale && !back) continue;
+        const d = new Date(m.date);
+        if (d < start || d >= end) continue;
+        const sign = sale ? 1 : -1;
+        qty += sign * m.qty;
+        revenue += sign * m.qty * m.price;
+        cost += sign * m.qty * (costAt.get(m.id) ?? unit);
       }
-      const cost = qty * unit;
-      return { id: p.id, name: p.name, qty, revenue, cost, profit: revenue - cost };
+      return { id: p.id, name: p.name, qty: round3(qty), revenue, cost, profit: revenue - cost };
     })
-    .filter((r) => r.qty > 0)
+    .filter((r) => r.qty > 0 || r.revenue !== 0)
     .sort((a, b) => b.profit - a.profit);
 }
 

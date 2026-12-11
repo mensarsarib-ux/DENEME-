@@ -21,6 +21,8 @@ export interface Recurring {
   pay?: AccountId;
   /** En son yazılan gider tarihi (YYYY-AA-GG) */
   last?: string;
+  /** Kapatıldı: ayar saklanır (yeniden açılınca geçmiş tekrar yazılmasın diye `last` korunur), gider yazılmaz */
+  off?: boolean;
 }
 
 export const RECUR_PERIODS: { id: RecurPeriod; label: string }[] = [
@@ -93,7 +95,49 @@ export function nextDate(r: Recurring, today: Date): string | null {
 export function isRecurring(v: unknown): v is Recurring {
   if (!v || typeof v !== "object") return false;
   const r = v as Recurring;
-  return typeof r.amount === "number" && r.amount > 0 && typeof r.start === "string" && RECUR_PERIODS.some((p) => p.id === r.period);
+  return (
+    !r.off && typeof r.amount === "number" && r.amount > 0 && typeof r.start === "string" && RECUR_PERIODS.some((p) => p.id === r.period)
+  );
+}
+
+/** Takvimdeki, verilen günden önce ya da o güne denk gelen son tarih (yoksa null) */
+export function latestOnOrBefore(r: Pick<Recurring, "start" | "period">, key: string): string | null {
+  const start = parseYmd(r.start);
+  if (!start) return null;
+  let found: string | null = null;
+  for (let k = 0; k < 50000; k++) {
+    const d = ymd(occurrence(start, r.period, k));
+    if (d > key) break;
+    found = d;
+  }
+  return found;
+}
+
+/** Son yazılan tarihin dönemi bitişi: aynı gün, haftası, ayı ya da yılı */
+function periodEnd(key: string, period: RecurPeriod): string {
+  const d = parseYmd(key);
+  if (!d) return key;
+  if (period === "day") return key;
+  if (period === "week") return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6));
+  if (period === "month") return ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+  return `${d.getFullYear()}-12-31`;
+}
+
+/**
+ * Başlangıç günü ya da tekrar değişince: son yazılan giderin döneminde yeni takvimin tarihi de yazılmış sayılır.
+ * Örn. ayın 1'inde yazılan kira, kira günü 10'a alınınca aynı ay 10'unda ikinci kez yazılmaz; sonraki ay 10'unda yazılır.
+ */
+export function rebaseLast(r: Pick<Recurring, "start" | "period">, oldLast: string): string {
+  const inPeriod = latestOnOrBefore(r, periodEnd(oldLast, r.period));
+  return inPeriod && inPeriod > oldLast ? inPeriod : oldLast;
+}
+
+/** Kapalıyken geçen tarihler yeniden açılınca yazılmasın: bugünden önceki son tarih yazılmış sayılır (bugünkü yazılır) */
+export function skipUntilToday(r: Pick<Recurring, "start" | "period">, last: string | undefined, today: Date): string | undefined {
+  const y = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  const before = latestOnOrBefore(r, ymd(y));
+  if (!before) return last;
+  return !last || before > last ? before : last;
 }
 
 /** Zamanı gelen tarihlerin kayıtları; gider saati o günün 09:00'u */
@@ -134,6 +178,11 @@ export function applyRecurring(
     if (!expenseIds.has(p.id) || !isRecurring(r)) return p;
     const dates = dueDates(r, today);
     if (!dates.length) return p;
+    // Arşivdeki kalem için gider yazılmaz; geçen tarihler yazılmış sayılır (arşivden çıkınca birikmiş giderler gelmesin)
+    if (p.archived) {
+      changed = true;
+      return { ...p, recurring: { ...r, last: dates[dates.length - 1] } };
+    }
     for (const tx of recurringTransactions(p, r, dates, description)) {
       if (!have.has(tx.id)) {
         have.add(tx.id);

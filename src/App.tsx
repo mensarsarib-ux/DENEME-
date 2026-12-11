@@ -11,6 +11,7 @@ import ProductPage from "./components/ProductPage";
 import {
   moveTxDescription,
   CASH_SALE_PARTY,
+  isCustomerReturn,
   sampleMoves,
   sampleProducts,
   sampleStockTabs,
@@ -862,22 +863,26 @@ export default function App() {
    */
   function txsForMove(move: StockMove, saleId: string, payId: string): Transaction[] {
     const product = products.find((p) => p.id === move.productId);
-    if (!product || !move.partyId || !move.price || (move.kind !== "SATIŞ" && move.kind !== "ALIŞ")) return [];
+    const back = isCustomerReturn(move.kind, move.reason);
+    if (!product || !move.partyId || !move.price || (move.kind !== "SATIŞ" && move.kind !== "ALIŞ" && !back)) return [];
     const amount = Math.round(move.qty * move.price * 100) / 100;
     const description = moveTxDescription(product, move.qty, money.format(move.price), move.description);
+    // Müşteri iadesi: müşterinin bakiyesi düşer (cari İADE, "Sattığım mal geri geldi")
     const sale: Transaction = {
       id: saleId,
       customerId: move.partyId,
-      type: move.kind,
+      type: back ? "ALIŞ" : (move.kind as "SATIŞ" | "ALIŞ"),
+      ...(back ? { sub: "İADE" as const } : {}),
       date: move.date,
       description,
       amount,
       stockMoveId: move.id,
     };
-    if (move.kind !== "SATIŞ" || !move.account) return [sale];
+    if ((move.kind !== "SATIŞ" && !back) || !move.account) return [sale];
+    // Peşin satışta para kasaya girer (TAHSİLAT); peşin satışın iadesinde kasadan çıkar (ÖDEME)
     return [
       sale,
-      { id: payId, customerId: move.partyId, type: "TAHSİLAT", account: move.account, date: move.date, description, amount, stockMoveId: move.id },
+      { id: payId, customerId: move.partyId, type: back ? "ÖDEME" : "TAHSİLAT", account: move.account, date: move.date, description, amount, stockMoveId: move.id },
     ];
   }
 
@@ -1103,9 +1108,10 @@ export default function App() {
       if (activeTab === id) setActiveTab("customer");
       return;
     }
-    const doomed = new Set(parties.filter((p) => p.kind === id).map((p) => p.id));
+    // Peşin satış kaydı Müşteriler boşaltılınca da kalır (peşin satışların kasaya giren parası silinmesin)
+    const doomed = new Set(parties.filter((p) => p.kind === id && p.id !== CASH_SALE_PARTY).map((p) => p.id));
     unlinkParties(doomed);
-    setParties((prev) => prev.filter((p) => p.kind !== id));
+    setParties((prev) => prev.filter((p) => !doomed.has(p.id)));
     setTransactions((prev) => prev.filter((t) => !doomed.has(t.customerId)));
     if (id === "customer") return;
     setGroups((prev) => prev.filter((g) => g.id !== id));
@@ -1460,7 +1466,9 @@ export default function App() {
             if (move) go({ name: "product", id: move.productId, back: view });
           }}
           onEdit={() => go({ name: "edit", id: party.id, back: view })}
+          canDelete={party.id !== CASH_SALE_PARTY}
           onDeleteParty={() => {
+            if (party.id === CASH_SALE_PARTY) return;
             unlinkParties(new Set([party.id]));
             setParties((prev) => prev.filter((p) => p.id !== party.id));
             setTransactions((prev) => prev.filter((t) => t.customerId !== party.id));
@@ -1537,6 +1545,7 @@ export default function App() {
       onSelectParty={(id) => go({ name: "party", id })}
       onArchive={(id) => setArchived(id, true)}
       onDeleteParty={(id) => {
+        if (id === CASH_SALE_PARTY) return;
         unlinkParties(new Set([id]));
         setParties((prev) => prev.filter((p) => p.id !== id));
         setTransactions((prev) => prev.filter((t) => t.customerId !== id));

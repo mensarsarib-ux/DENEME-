@@ -5405,3 +5405,4 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .tx-remaining { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .action-btn.is-pay { color: var(--green); }
 .action-btn.is-pay svg { color: var(--green); }
+.sheet-note.is-warn { color: var(--red); font-weight: 600; }

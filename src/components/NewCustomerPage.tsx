@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Account, AccountId, Customer, PartyKind } from "../data/mock";
-import { RECUR_PERIODS, nextDate, parseYmd, ymd, type RecurPeriod, type Recurring } from "../data/recurring";
+import { RECUR_PERIODS, nextDate, parseYmd, rebaseLast, skipUntilToday, ymd, type RecurPeriod, type Recurring } from "../data/recurring";
 import { parseAmount } from "../lib/amount";
 import { money } from "../lib/format";
 import { locale, t } from "../lib/i18n";
@@ -103,7 +103,7 @@ export default function NewCustomerPage({
   const [note, setNote] = useState(initial?.note ?? "");
   // Sabit gider (yalnızca gider kalemi)
   const rec0 = initial?.recurring;
-  const [recOn, setRecOn] = useState(!!rec0);
+  const [recOn, setRecOn] = useState(!!rec0 && !rec0.off);
   const [recAmount, setRecAmount] = useState(rec0 ? String(rec0.amount).replace(".", ",") : "");
   const [recPeriod, setRecPeriod] = useState<RecurPeriod>(rec0?.period ?? "month");
   const [recStart, setRecStart] = useState(rec0?.start ?? ymd(new Date()));
@@ -114,10 +114,21 @@ export default function NewCustomerPage({
     recRaw.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(recRaw) ? recRaw.replace(/\./g, "") : recRaw,
   );
   const recValid = !recOn || (recAmountV !== null && recAmountV > 0 && parseYmd(recStart) !== null);
-  const recurring: Recurring | undefined =
-    expense && recOn && recValid && recAmountV
-      ? { amount: recAmountV, period: recPeriod, start: recStart, ...(recPay ? { pay: recPay } : {}), ...(rec0?.last ? { last: rec0.last } : {}) }
-      : undefined;
+  /**
+   * Kaydedilecek sabit gider ayarı. `last` (son yazılan tarih) korunur; takvim değişince yeni takvime göre,
+   * kapalıyken yeniden açılınca bugüne göre ileri alınır. Böylece aynı dönemin gideri ikinci kez ya da
+   * kapalı kalınan dönemin giderleri birden yazılmaz. Kapatınca ayar silinmez, "kapalı" işaretlenir.
+   */
+  const recurring: Recurring | undefined = (() => {
+    if (!expense) return undefined;
+    if (!recOn) return rec0 ? { ...rec0, off: true } : undefined;
+    if (!recValid || !recAmountV) return rec0;
+    const sched = { start: recStart, period: recPeriod };
+    let last = rec0?.last;
+    if (rec0?.off) last = skipUntilToday(sched, last, new Date());
+    else if (last && rec0 && (rec0.start !== recStart || rec0.period !== recPeriod)) last = rebaseLast(sched, last);
+    return { amount: recAmountV, period: recPeriod, start: recStart, ...(recPay ? { pay: recPay } : {}), ...(last ? { last } : {}) };
+  })();
   const recChanged = JSON.stringify(recurring ?? null) !== JSON.stringify(rec0 ?? null);
 
   const trimmed = name.trim();
@@ -317,15 +328,15 @@ export default function NewCustomerPage({
                   </div>
                 </div>
                 <p className="field-hint recur-summary">
-                  {recurring
+                  {recurring && !recurring.off && recValid
                     ? t("{when} {amount} gider yazılır. Sonraki: {date}", {
                         when: recurText(recurring),
                         amount: money.format(recurring.amount),
-                        date: formatYmd(recurring.start > ymd(new Date()) ? recurring.start : (nextDate({ ...recurring, last: undefined }, new Date()) ?? recurring.start)),
+                        date: formatYmd(nextDate(recurring, new Date()) ?? recurring.start),
                       })
                     : t("Tutarı yazın.")}
                 </p>
-                {!rec0 && parseYmd(recStart) && recStart < ymd(new Date()) && (
+                {!recurring?.last && parseYmd(recStart) && recStart < ymd(new Date()) && (
                   <p className="field-hint">{t("Başlangıç geçmişte: o tarihten bugüne kadarki giderler de yazılır.")}</p>
                 )}
               </>

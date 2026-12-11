@@ -87,18 +87,39 @@ export function expenseEntries(transactions: Transaction[], partyId: string): Ex
     else if (tx.type === "ÖDEME") out.push({ kind: "ÖDEME", main: tx });
     else out.push({ kind: "DİĞER", main: tx });
   }
-  // Bağlı olmayan ödemeler (eski sürümde ayrı girilen ÖDEME) ödenecek giderlere eskiden yeniye dağıtılır.
-  // Kalan kısmı ÖDE ile kapatılmış gider (ödemesi giderden az) aradaki farkı bu havuzdan zaten kullanmıştır.
+  // Bağlı olmayan ödemeler (eski sürümde ayrı girilen ÖDEME ya da kalan borca yapılan ödeme) bir havuzdur.
+  // 1) Önce ÖDE ile kalanı kapatılmış giderlerin (ödemesi giderden az) aradaki farkı havuzdan ayrılır;
+  //    havuz yetmezse (eski ödeme sonradan silindi/azaldı) o giderde kalan borç `remaining` olarak görünür.
+  // 2) Kalan havuz ödenecek giderlere eskiden yeniye dağıtılır.
   let pool = out.filter((e) => e.kind === "ÖDEME").reduce((sum, e) => sum + e.main.amount, 0);
   const round = (n: number) => Math.round(n * 100) / 100;
   for (const e of out) {
-    if (e.kind === "GİDER" && e.payment && e.payment.amount < e.main.amount) {
-      pool = round(Math.max(0, pool - (e.main.amount - e.payment.amount)));
-    } else if (e.kind === "ÖDENECEK") {
-      const used = Math.min(pool, e.main.amount);
-      pool = round(pool - used);
-      e.remaining = round(e.main.amount - used);
-    }
+    if (e.kind !== "GİDER" || !e.payment || e.payment.amount >= e.main.amount) continue;
+    const gap = round(e.main.amount - e.payment.amount);
+    const take = Math.min(pool, gap);
+    pool = round(pool - take);
+    if (gap - take > 0) e.remaining = round(gap - take);
+  }
+  for (const e of out) {
+    if (e.kind !== "ÖDENECEK") continue;
+    const used = Math.min(pool, e.main.amount);
+    pool = round(pool - used);
+    e.remaining = round(e.main.amount - used);
   }
   return out;
+}
+
+/** Ödenmemiş tutarı kalan kayıt mı (ÖDE ile kapatılabilir) */
+export function isOpenEntry(e: ExpenseEntry): boolean {
+  return (e.kind === "ÖDENECEK" || e.kind === "GİDER") && (e.remaining ?? 0) > 0;
+}
+
+/** Kalemin açık giderleri içinde vadesi en yakın olanın vadesi (YYYY-AA-GG); vadesiz ise null */
+export function nearestDue(transactions: Transaction[], partyId: string): string | null {
+  let best: string | null = null;
+  for (const e of expenseEntries(transactions, partyId)) {
+    if (!isOpenEntry(e) || !e.main.due) continue;
+    if (!best || e.main.due < best) best = e.main.due;
+  }
+  return best;
 }

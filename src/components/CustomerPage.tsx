@@ -52,6 +52,7 @@ export default function CustomerPage({
   profile,
   onEdit,
   onDeleteParty,
+  canDelete = true,
   onBack,
   onOpenStock,
 }: {
@@ -63,6 +64,8 @@ export default function CustomerPage({
   onEdit: () => void;
   /** Düzenle menüsünden "Sil": kişiyi ve işlemlerini siler (onaydan sonra) */
   onDeleteParty: () => void;
+  /** false: kayıt silinemez (Peşin satış) */
+  canDelete?: boolean;
   customer: Customer;
   accounts: Account[];
   transactions: Transaction[];
@@ -404,7 +407,7 @@ export default function CustomerPage({
                 <Svg d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
                 {t("Düzenle")}
               </button>
-              <button
+              {canDelete && <button
                 type="button"
                 role="menuitem"
                 className="is-danger"
@@ -415,7 +418,7 @@ export default function CustomerPage({
               >
                 <Svg d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
                 {t("Sil")}
-              </button>
+              </button>}
             </div>
           )}
         </div>

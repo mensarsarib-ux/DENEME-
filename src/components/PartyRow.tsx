@@ -71,7 +71,8 @@ export function PartyActionSheet({
 }: {
   name: string;
   onArchive: () => void;
-  onDelete: () => void;
+  /** Verilmezse Sil gösterilmez (ör. silinemeyen Peşin satış kaydı) */
+  onDelete?: () => void;
   onClose: () => void;
 }) {
   return (
@@ -82,9 +83,11 @@ export function PartyActionSheet({
         <button type="button" className="party-sheet-btn" onClick={onArchive}>
           {t("Arşivle")}
         </button>
-        <button type="button" className="party-sheet-btn is-danger" onClick={onDelete}>
-          {t("Sil")}
-        </button>
+        {onDelete && (
+          <button type="button" className="party-sheet-btn is-danger" onClick={onDelete}>
+            {t("Sil")}
+          </button>
+        )}
         <button type="button" className="party-sheet-btn is-cancel" onClick={onClose}>
           {t("Vazgeç")}
         </button>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { noteRecordAdded } from "../lib/review";
 import { monthRange, type Account, type AccountId, type Customer, type Transaction } from "../data/mock";
-import { expenseEntries, expenseTotal, unpaidOf, type ExpenseEntry } from "../data/expense";
+import { expenseEntries, expenseTotal, isOpenEntry, unpaidOf, type ExpenseEntry } from "../data/expense";
 import { formatDateTime, money } from "../lib/format";
 import { ACCENT } from "../lib/accents";
 import { haptic } from "../lib/haptics";
@@ -227,9 +227,12 @@ export default function ExpensePage({
    * Gider tarihi ve tutarı değişmez; ödeme bugünün tarihiyle kasadan düşer.
    */
   function pay(entry: ExpenseEntry, amt: number, account: AccountId) {
-    if (entry.kind !== "ÖDENECEK" || entry.main.pair || amt <= 0) return;
+    if (!isOpenEntry(entry) || amt <= 0) return;
     haptic("success");
     const paymentId = newId();
+    // Ödenecek gider: ödeme gidere bağlanır. Kalanı olan ödenmiş gider (eski ödeme silinmiş/azalmış):
+    // kalan kısım bağsız bir ödemeyle kapatılır (bağlı ödeme tektir, onun tarihi ve tutarı korunur).
+    const linked = entry.kind === "ÖDENECEK";
     const payment: Transaction = {
       id: paymentId,
       customerId: item.id,
@@ -238,9 +241,9 @@ export default function ExpensePage({
       description: entry.main.description,
       amount: amt,
       account,
-      pair: entry.main.id,
+      ...(linked ? { pair: entry.main.id } : {}),
     };
-    onUpdate([{ ...entry.main, pair: paymentId }]);
+    if (linked) onUpdate([{ ...entry.main, pair: paymentId }]);
     onAdd([payment]);
     setJustAdded([entry.main.id]);
     setUndo(null);
@@ -268,14 +271,21 @@ export default function ExpensePage({
       // Sonradan ÖDE ile ödenmiş giderde ödeme kendi tarihini korur (tarih değiştirilmediyse);
       // eski ayrı ödemeler yüzünden ödeme tutarı giderden azsa aradaki fark korunur
       const oldPay = editing?.kind === "GİDER" ? editing.payment : undefined;
-      const dateUntouched = !!editing && dateValue === toLocalInput(editing.main.date);
-      const payDate = oldPay && dateUntouched ? oldPay.date : date;
+      // Sonradan (başka gün) ödenmiş giderde ödeme kendi gününde kalır; aynı gün ödenmişse giderle birlikte taşınır
+      const paidLater = !!oldPay && new Date(oldPay.date).toDateString() !== new Date(editing!.main.date).toDateString();
+      const payDate = oldPay && paidLater ? oldPay.date : date;
       const gap = oldPay ? Math.max(0, editing!.main.amount - oldPay.amount) : 0;
       const payAmount = Math.max(0, Math.round((amt - gap) * 100) / 100);
-      list = [
-        { ...base, id: giderId, type: "ALIŞ", pair: odemeId },
-        { ...base, id: odemeId, type: "ÖDEME", date: payDate, amount: payAmount, account: account ?? "cash", pair: giderId },
-      ];
+      if (oldPay && payAmount <= 0) {
+        // Gider, eski ayrı ödemelerin karşıladığı tutara kadar düşürüldü: bağlı ödemeye gerek kalmaz
+        list = [{ ...base, id: giderId, type: "ALIŞ" }];
+        onDelete([oldPay.id]);
+      } else {
+        list = [
+          { ...base, id: giderId, type: "ALIŞ", pair: odemeId },
+          { ...base, id: odemeId, type: "ÖDEME", date: payDate, amount: payAmount, account: account ?? "cash", pair: giderId },
+        ];
+      }
     } else if (k === "ÖDENECEK") {
       list = [{ ...base, id: editing ? editing.main.id : newId(), type: "ALIŞ", ...(dueValue ? { due: dueValue } : {}) }];
     } else {
@@ -285,6 +295,7 @@ export default function ExpensePage({
       onUpdate(list);
       setJustAdded([list[0].id]);
       setEditing(null);
+      setPaidUndo(null);
       if (k === "ÖDEME") setKind("GİDER");
     } else {
       onAdd(list);
@@ -312,6 +323,7 @@ export default function ExpensePage({
     haptic("warning");
     const doomed = [entry.main, ...(entry.payment ? [entry.payment] : [])];
     onDelete(doomed.map((tx) => tx.id));
+    setPaidUndo(null);
     if (editing?.main.id === entry.main.id) cancelEdit();
     setSelected(null);
     setUndo(doomed);
@@ -331,14 +343,23 @@ export default function ExpensePage({
   const rec = isRecurring(item.recurring) ? item.recurring : undefined;
   const next = rec ? nextDate(rec, new Date()) : null;
   // Eski ödemelerle tamamı karşılanmış ödenecek gider de ÖDENDİ görünür
-  const isOpen = (e: ExpenseEntry) => e.kind === "ÖDENECEK" && (e.remaining ?? e.main.amount) > 0 && !e.main.pair;
+  const isOpen = isOpenEntry;
+  // Düzenlenmekte olan satır ödenemez (kayıt sırasında ödeme bağlantısı kopmasın)
+  const canPay = (e: ExpenseEntry) => isOpen(e) && editing?.main.id !== e.main.id;
   const entryLabel = (e: ExpenseEntry) =>
-    e.kind === "DİĞER" ? t("DİĞER") : e.kind === "ÖDENECEK" && !isOpen(e) ? t("ÖDENDİ") : t(KIND_LABEL[e.kind]);
+    e.kind === "DİĞER"
+      ? t("DİĞER")
+      : isOpen(e)
+        ? t("ÖDENECEK")
+        : e.kind === "ÖDENECEK"
+          ? t("ÖDENDİ")
+          : t(KIND_LABEL[e.kind]);
+  const accentOf = (e: ExpenseEntry) => KIND_ACCENT[isOpen(e) ? "ÖDENECEK" : e.kind === "ÖDENECEK" ? "GİDER" : e.kind];
   const askPay = (e: ExpenseEntry) => {
     haptic("light");
     setSelected(null);
     setKeypadOpen(false);
-    setAsking({ kind: "PAY", amount: e.remaining ?? e.main.amount, entry: e });
+    setAsking({ kind: "PAY", amount: e.remaining ?? 0, entry: e });
   };
 
   return (
@@ -414,7 +435,7 @@ export default function ExpensePage({
       <ul className="tx-list">
         {entries.map((e) => {
           const open = isOpen(e);
-          const accent = KIND_ACCENT[e.kind === "ÖDENECEK" && !open ? "GİDER" : e.kind];
+          const accent = accentOf(e);
           const account = e.payment?.account ?? (e.kind === "ÖDEME" ? e.main.account : undefined);
           // Sonradan ödenen giderde ödeme günü gider gününden farklıysa gösterilir
           const paidLater =
@@ -423,7 +444,7 @@ export default function ExpensePage({
             <li
               key={e.main.id}
               ref={e.main.id === lastNewId ? newRowRef : undefined}
-              className={`tx ${open ? "has-pay" : ""} ${justAdded.includes(e.main.id) ? "is-new" : ""} ${editing?.main.id === e.main.id ? "is-editing" : ""}`}
+              className={`tx ${canPay(e) ? "has-pay" : ""} ${justAdded.includes(e.main.id) ? "is-new" : ""} ${editing?.main.id === e.main.id ? "is-editing" : ""}`}
             >
               <button
                 className="tx-hit"
@@ -457,7 +478,7 @@ export default function ExpensePage({
                   {money.format(e.main.amount)}
                 </span>
               </button>
-              {open && (
+              {canPay(e) && (
                 <button type="button" className="tx-pay" data-keep-keypad onClick={() => askPay(e)}>
                   {t("ÖDE")}
                 </button>
@@ -640,7 +661,7 @@ export default function ExpensePage({
             <div className="action-handle" aria-hidden="true" />
             <div className="action-summary">
               <div className="tx-meta">
-                <strong style={{ color: KIND_ACCENT[selected.kind === "ÖDENECEK" && !isOpen(selected) ? "GİDER" : selected.kind].color }}>
+                <strong style={{ color: accentOf(selected).color }}>
                   {entryLabel(selected)}
                 </strong>
                 <span>{formatDateTime(selected.main.date)}</span>
@@ -665,7 +686,7 @@ export default function ExpensePage({
               </>
             ) : (
               <>
-                {isOpen(selected) && (
+                {canPay(selected) && (
                   <button className="action-btn is-pay" type="button" onClick={() => askPay(selected)}>
                     <Svg d={CASH_ICON} />
                     {t("Öde")}

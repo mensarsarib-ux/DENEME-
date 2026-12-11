@@ -21,8 +21,8 @@ import { PartyActionSheet, PartyRow } from "./PartyRow";
 import PartyTabs, { type TabInfo } from "./PartyTabs";
 import { Svg } from "./Icon";
 import { haptic } from "../lib/haptics";
-import { formatQty, isCritical, qtyOf, unitShort, type Product, type StockMove } from "../data/stock";
-import { expenseTotal, unpaidOf } from "../data/expense";
+import { CASH_SALE_PARTY, formatQty, isCritical, qtyOf, unitShort, type Product, type StockMove } from "../data/stock";
+import { expenseTotal, nearestDue, unpaidOf } from "../data/expense";
 
 /** Logo yoksa firma kutusunda görünen dükkân simgesi */
 const SHOP_ICON = "M5 21V6l7-3 7 3v15M9 21v-5h6v5M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15";
@@ -83,7 +83,21 @@ interface Row {
   /** Ürün satırı: bakiye yerine eldeki miktar */
   product?: { qty: number; unit: string; critical: boolean };
   /** Gider kalemi: bakiye yerine bu ayın gideri ve ödenmemiş tutar */
-  expense?: { unpaid: number };
+  expense?: { unpaid: number; due: string | null };
+}
+
+/** Vade hatırlatması: geçmişse "vadesi geçti", 3 gün içindeyse "vade <tarih>"; daha uzaksa gösterilmez */
+function dueNote(due: string | null): string {
+  if (!due) return "";
+  const [y, m, d] = due.split("-").map(Number);
+  const at = new Date(y, m - 1, d);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((at.getTime() - today.getTime()) / 86_400_000);
+  if (days < 0) return t("vadesi geçti");
+  if (days === 0) return t("vade bugün");
+  if (days <= 3) return t("vade {date}", { date: at.toLocaleDateString(locale(), { day: "numeric", month: "short" }) });
+  return "";
 }
 
 export default function Dashboard({
@@ -240,7 +254,10 @@ export default function Dashboard({
     name: c.name,
     balance: expenseTotal(transactions, new Set([c.id]), thisMonth),
     range,
-    expense: { unpaid: unpaidOf(transactions, c.id) },
+    expense: (() => {
+      const unpaid = unpaidOf(transactions, c.id);
+      return { unpaid, due: unpaid > 0 ? nearestDue(transactions, c.id) : null };
+    })(),
   });
   const allRows: Row[] = (stockActive
     ? tabProducts.map((p) => productRow(p, null))
@@ -300,12 +317,17 @@ export default function Dashboard({
             onArchive(sheetFor.id);
             setSheetFor(null);
           }}
-          onDelete={() => {
-            if (window.confirm(t("{name} silinsin mi? Kişinin tüm işlemleri de silinir.", { name: sheetFor.name }))) {
-              onDeleteParty(sheetFor.id);
-            }
-            setSheetFor(null);
-          }}
+          // Peşin satış kaydı silinemez: silinseydi tüm peşin satışların kasaya giren parası da silinirdi
+          onDelete={
+            sheetFor.id === CASH_SALE_PARTY
+              ? undefined
+              : () => {
+                  if (window.confirm(t("{name} silinsin mi? Kişinin tüm işlemleri de silinir.", { name: sheetFor.name }))) {
+                    onDeleteParty(sheetFor.id);
+                  }
+                  setSheetFor(null);
+                }
+          }
           onClose={() => setSheetFor(null)}
         />
       )}
@@ -548,7 +570,7 @@ export default function Dashboard({
                       </span>
                       <small className={r.expense.unpaid > 0 ? "row-sub is-debt" : "row-sub"}>
                         {r.expense.unpaid > 0
-                          ? t("Ödenecek {amount}", { amount: money.format(r.expense.unpaid) })
+                          ? [t("Ödenecek {amount}", { amount: money.format(r.expense.unpaid) }), dueNote(r.expense.due)].filter(Boolean).join(" · ")
                           : t("Bu ay")}
                       </small>
                     </span>
