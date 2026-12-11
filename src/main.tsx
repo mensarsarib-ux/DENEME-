@@ -1,26 +1,17 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
-import AppLock from "./components/AppLock";
-import Guide from "./components/Guide";
-import "./styles.css";
-import { applyTheme } from "./lib/theme";
-import { initLanguage } from "./lib/i18n";
-import { keepAppFixedWhileKeyboard } from "./lib/keepScroll";
-import { initTapTrack } from "./lib/tapTrack";
+/**
+ * Giriş noktası. index.html hem tanıtım sitesini hem uygulamayı taşır; hangisinin açılacağına index.html'in
+ * başındaki küçük betik karar verir (window.__HESABIM_APP__):
+ * - Telefon uygulaması (iOS/Android), /app adresi, şifre sıfırlama dönüşü ve daha önce uygulamayı açmış ziyaretçi: uygulama.
+ * - Diğer herkes: tanıtım sitesi. Uygulamanın kodu ve stilleri hiç yüklenmez (site hızlı açılır).
+ */
+declare global {
+  interface Window {
+    __HESABIM_APP__?: boolean;
+  }
+}
 
-// Tema ilk çizimden önce uygulanır ki ekran bir an yanlış renkte görünmesin
-applyTheme();
-keepAppFixedWhileKeyboard();
-initTapTrack();
+if (window.__HESABIM_APP__ !== false) {
+  void import("./boot");
+}
 
-// Seçili dilin sözlüğü yüklenince çizilir (Türkçe ve İngilizce beklemeden hazırdır)
-void initLanguage().then(() =>
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <App />
-      <Guide />
-      <AppLock />
-    </StrictMode>,
-  ),
-);
+export {};
