@@ -15,10 +15,15 @@ const PAGES = 4;
 export default function StatsCarousel({
   transactions,
   parties,
+  expenseIds,
 }: {
   transactions: Transaction[];
   parties: Customer[];
+  /** Gider kalemleri: nakit akışında çıkan paraya dahil, satış·alış ve alacak grafiklerine karışmaz */
+  expenseIds?: Set<string>;
 }) {
+  const trade = expenseIds?.size ? transactions.filter((tx) => !expenseIds.has(tx.customerId)) : transactions;
+  const tradeParties = expenseIds?.size ? parties.filter((p) => !expenseIds.has(p.id)) : parties;
   const [index, setIndex] = useState(0);
   const track = useRef<HTMLDivElement>(null);
 
@@ -35,13 +40,13 @@ export default function StatsCarousel({
           <FlowChart transactions={transactions} />
         </div>
         <div className="stats-slide">
-          <ColumnChart transactions={transactions} />
+          <ColumnChart transactions={trade} />
         </div>
         <div className="stats-slide">
-          <AgingChart parties={parties} transactions={transactions} />
+          <AgingChart parties={tradeParties} transactions={trade} />
         </div>
         <div className="stats-slide">
-          <ReceivablePie parties={parties} transactions={transactions} />
+          <ReceivablePie parties={tradeParties} transactions={trade} />
         </div>
       </div>
       <div className="stats-dots" aria-hidden="true">

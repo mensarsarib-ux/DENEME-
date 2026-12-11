@@ -70,6 +70,7 @@ function Ranking({
 /** Raporlar: dönem seçilir; gelir, gider, net, tahsilat, alacak/borç ve en çok işlem yapılanlar görünür */
 export default function ReportsPage({
   parties,
+  expenseIds,
   transactions,
   accounts,
   businessName,
@@ -80,6 +81,8 @@ export default function ReportsPage({
   onBack,
 }: {
   parties: Customer[];
+  /** Gider sekmelerindeki kalemler */
+  expenseIds?: Set<string>;
   transactions: Transaction[];
   accounts: Account[];
   businessName: string;
@@ -92,7 +95,8 @@ export default function ReportsPage({
   const [period, setPeriod] = useState<ReportPeriod>("month");
   const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
 
-  const report = buildReport(parties, transactions, period);
+  const report = buildReport(parties, transactions, period, expenseIds);
+  const afterExpenses = report.totals.satis - report.totals.alis - report.expenses;
   const periods = reportPeriods();
   const label = periods.find((p) => p.value === period)?.label ?? "";
   const net = report.totals.satis - report.totals.alis;
@@ -152,6 +156,44 @@ export default function ReportsPage({
           </dl>
           <p className="field-hint">{t("Kâr değildir: alınan mal satılana kadar gider sayılmaz.")}</p>
         </section>
+
+        {report.hasExpenses && (
+          <section className="card" aria-label={t("Giderler")}>
+            <div className="card-head">
+              <h2>{t("Giderler")}</h2>
+              <strong className="card-amount is-out">{money.format(report.expenses)}</strong>
+            </div>
+            <dl className="stat-list">
+              <div><dt>{t("Ödenecek giderler (şu an)")}</dt><dd className={report.expenseUnpaid > 0 ? "is-out" : ""}>{money.format(report.expenseUnpaid)}</dd></div>
+              <div><dt>{t("Satış − alış − gider")}</dt><dd className={afterExpenses < 0 ? "is-out" : "is-in"}>{money.format(afterExpenses)}</dd></div>
+            </dl>
+            {report.topExpenses.length === 0 ? (
+              <p className="card-empty">{t("Bu dönemde gider yok.")}</p>
+            ) : (
+              <ol className="rank-list">
+                {report.topExpenses.map((r, i) => {
+                  const max = Math.max(...report.topExpenses.map((x) => x.amount), 1);
+                  return (
+                    <li key={r.id}>
+                      <button type="button" className="rank-row" onClick={() => onOpenParty(r.id)}>
+                        <span className="rank-no">{i + 1}</span>
+                        <span className="rank-body">
+                          <span className="rank-top">
+                            <span className="rank-name">{r.name}</span>
+                            <span className="rank-amount">{money.format(r.amount)}</span>
+                          </span>
+                          <span className="rank-track">
+                            <span className="rank-fill" style={{ width: `${(r.amount / max) * 100}%` }} />
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        )}
 
         <section className="card" aria-label={t("Nakit akışı")}>
           <div className="card-head">

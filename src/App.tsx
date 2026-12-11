@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Dashboard from "./components/Dashboard";
 import CustomerPage from "./components/CustomerPage";
+import ExpensePage from "./components/ExpensePage";
+import { expensePartyIds, expenseTotal, isExpenseGroup } from "./data/expense";
 import KasaPage from "./components/KasaPage";
 import NewCustomerPage from "./components/NewCustomerPage";
 import NewProductPage from "./components/NewProductPage";
@@ -52,6 +54,7 @@ import {
   DEFAULT_PROFILE,
   DEFAULT_SETTINGS,
   balanceOf,
+  monthRange,
   initialAccounts,
   initialCustomers,
   initialNotes,
@@ -759,9 +762,19 @@ export default function App() {
   function setArchived(id: string, archived: boolean) {
     setParties((prev) => prev.map((p) => (p.id === id ? { ...p, archived: archived || undefined } : p)));
   }
+  /** Gider sekmelerindeki kalemler: satış/alış grafiklerine ve raporlarına karışmaz */
+  const expenseIds = expensePartyIds(groups, parties);
+  const expenseActive = isExpenseGroup(groups, currentTab);
+  const nonExpenseParties = parties.filter((p) => !expenseIds.has(p.id));
+  const nonExpenseGroups = groups.filter((g) => g.type !== "expense");
   const tabs: TabInfo[] = [
     ...groups.map((g) => {
       const members = membersOf(g.id);
+      if (g.type === "expense") {
+        // Gider sekmesinde tutar: bu ayın gider toplamı (arşivdeki kalemlerin giderleri de dahil)
+        const ids = new Set(parties.filter((p) => p.kind === g.id).map((p) => p.id));
+        return { id: g.id, name: g.name, count: members.length, total: expenseTotal(transactions, ids, monthRange(0)), expense: true };
+      }
       return {
         id: g.id,
         name: g.name,
@@ -1035,7 +1048,7 @@ export default function App() {
       openTab(tab.id);
       return;
     }
-    const group: Group = { id: `g${Date.now()}`, name };
+    const group: Group = type === "expense" ? { id: `g${Date.now()}`, name, type: "expense" } : { id: `g${Date.now()}`, name };
     setGroups((prev) => [...prev, group]);
     openTab(group.id);
   }
@@ -1123,8 +1136,8 @@ export default function App() {
           key={product.id}
           product={product}
           moves={stockMoves}
-          parties={parties}
-          groups={groups}
+          parties={nonExpenseParties}
+          groups={nonExpenseGroups}
           accounts={accounts}
           onSaveMove={saveMove}
           onUpdateMove={updateMove}
@@ -1156,6 +1169,7 @@ export default function App() {
     return (
       <NewCustomerPage
         kind={kind}
+        expense={group?.type === "expense"}
         groupName={t(group?.name ?? "")}
         existingNames={membersOf(kind).map((p) => p.name)}
         onBack={() => setView({ name: "home" })}
@@ -1176,6 +1190,7 @@ export default function App() {
       return (
         <NewCustomerPage
           kind={party.kind}
+          expense={isExpenseGroup(groups, party.kind)}
           groupName={t(groups.find((g) => g.id === party.kind)?.name ?? "")}
           existingNames={membersOf(party.kind)
             .filter((p) => p.id !== party.id)
@@ -1227,6 +1242,7 @@ export default function App() {
         return (
           <ReportsPage
             parties={parties}
+            expenseIds={expenseIds}
             transactions={transactions}
             accounts={accounts}
             businessName={profile.name}
@@ -1259,8 +1275,8 @@ export default function App() {
       case "contacts":
         return (
           <ContactsPage
-            parties={parties}
-            groups={groups}
+            parties={nonExpenseParties}
+            groups={nonExpenseGroups}
             onUpdateParty={(id, patch) =>
               setParties((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)))
             }
@@ -1372,6 +1388,31 @@ export default function App() {
 
   if (view.name === "party") {
     const party = parties.find((p) => p.id === view.id);
+    if (party && isExpenseGroup(groups, party.kind)) {
+      return (
+        <ExpensePage
+          item={party}
+          accounts={accounts}
+          transactions={transactions}
+          onAdd={(list) => setTransactions((prev) => [...prev, ...list])}
+          onUpdate={(list) => {
+            const byId = new Map(list.map((tx) => [tx.id, tx]));
+            setTransactions((prev) => prev.map((tx) => byId.get(tx.id) ?? tx));
+          }}
+          onDelete={(ids) => {
+            const doomed = new Set(ids);
+            setTransactions((prev) => prev.filter((tx) => !doomed.has(tx.id)));
+          }}
+          onEdit={() => go({ name: "edit", id: party.id, back: view })}
+          onDeleteItem={() => {
+            setParties((prev) => prev.filter((p) => p.id !== party.id));
+            setTransactions((prev) => prev.filter((tx) => tx.customerId !== party.id));
+            go(view.back?.name === "menu" ? view.back : { name: "home" });
+          }}
+          onBack={() => go(view.back ?? { name: "home" })}
+        />
+      );
+    }
     if (party) {
       return (
         <CustomerPage
@@ -1460,6 +1501,8 @@ export default function App() {
       activeTab={currentTab}
       tabs={tabs}
       transactions={transactions}
+      expenseIds={expenseIds}
+      expenseActive={expenseActive}
       highlightId={addedId}
       onSelectParty={(id) => go({ name: "party", id })}
       onArchive={(id) => setArchived(id, true)}

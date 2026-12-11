@@ -1105,6 +1105,8 @@ body {
 .entry-dock {
   position: sticky;
   bottom: 0;
+  /* Toplam çubuğunun (sticky, z-index 1) önünde kalır: "Geri al" bildirimi çubuğun arkasına düşmesin */
+  z-index: 2;
   margin-top: auto;
   display: flex;
   flex-direction: column;
@@ -5343,3 +5345,25 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 :root[data-theme="light"] .set-group { background: #fff; box-shadow: 0 0 0 1px var(--line); }
 :root[data-theme="light"] .seg { background: var(--surface-head); }
 :root[data-theme="light"] button.set-row:active, :root[data-theme="light"] .set-plain:active { background: rgba(0, 0, 0, 0.04); }
+
+/* ---------- Gider sekmesi ---------- */
+/* Hazır gider kalemleri (yeni kalem formunda) */
+.expense-suggest { display: flex; flex-wrap: wrap; gap: 8px; }
+.expense-suggest button { padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; }
+.expense-suggest button.is-active { border-color: var(--blue); color: var(--blue); font-weight: 600; background: color-mix(in srgb, var(--blue) 12%, transparent); }
+/* Listede gider kalemi: ad ve altında "Ödenecek …" ya da "Bu ay" */
+.row-name-stack { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+.row-name-stack .row-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-sub.is-debt { color: var(--red); font-weight: 600; }
+/* Gider sayfası */
+.expense-avatar { background: #5a2b2b; color: #ff9d92; }
+:root[data-theme="light"] .expense-avatar { background: #fde4e1; color: #c2392b; }
+.expense-total { flex-wrap: wrap; row-gap: 2px; }
+.expense-total .expense-unpaid { flex-basis: 100%; text-align: end; color: var(--red); font-weight: 600; letter-spacing: 0; }
+.expense-hint { margin: 0; padding: 6px 14px 2px; color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+.entry-dock.is-typing .expense-hint { display: none; }
+.expense-due { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); }
+.expense-due-label { color: var(--muted); font-size: 0.85rem; }
+.expense-due input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; outline: none; }
+.expense-due-clear { border: 0; background: transparent; color: var(--muted); font-size: 1.3rem; line-height: 1; padding: 0 4px; }

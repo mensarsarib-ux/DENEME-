@@ -6,6 +6,7 @@ import PhoneField from "./PhoneField";
 import { haptic } from "../lib/haptics";
 import { normalizePhone } from "../lib/cloud";
 import { contactPickerAvailable, pickContact } from "../lib/contacts";
+import { EXPENSE_SUGGESTIONS } from "../data/expense";
 
 interface FormText {
   title: string;
@@ -17,7 +18,17 @@ interface FormText {
 }
 
 /** Müşteri, tedarikçi ve kullanıcının açtığı sekmelerde değişen metinler */
-function textFor(kind: PartyKind, groupName: string): FormText {
+function textFor(kind: PartyKind, groupName: string, expense: boolean): FormText {
+  if (expense) {
+    return {
+      title: t("Yeni gider kalemi"),
+      subtitle: t(groupName),
+      duplicate: t("Bu isimde bir gider kalemi zaten var."),
+      hint: t("Gider kalemini eklemek için adını yazın ya da aşağıdan seçin."),
+      submit: t("KALEM EKLE"),
+      idPrefix: "x",
+    };
+  }
   if (kind === "customer") {
     return {
       title: t("Yeni müşteri"),
@@ -50,6 +61,7 @@ function textFor(kind: PartyKind, groupName: string): FormText {
 
 export default function NewCustomerPage({
   kind,
+  expense = false,
   groupName,
   existingNames,
   initial,
@@ -57,6 +69,8 @@ export default function NewCustomerPage({
   onBack,
 }: {
   kind: PartyKind;
+  /** Gider sekmesine kalem ekleniyor: yalnızca ad (ve not) sorulur, hazır kalemler önerilir */
+  expense?: boolean;
   /** Verilirse sayfa düzenleme modunda açılır: alanlar bu kaydın bilgileriyle dolar */
   initial?: Customer;
   /** Kayıt eklenen sekmenin adı */
@@ -66,7 +80,7 @@ export default function NewCustomerPage({
   onSave: (customer: Customer) => void;
   onBack: () => void;
 }) {
-  const base = textFor(kind, groupName);
+  const base = textFor(kind, groupName, expense);
   const text: FormText = initial
     ? {
         ...base,
@@ -96,6 +110,10 @@ export default function NewCustomerPage({
     email.trim() !== (initial.email ?? "") ||
     note.trim() !== (initial.note ?? "");
   const canSave = trimmed !== "" && !duplicate && changed;
+  // Hazır gider kalemleri kullanıcının dilinde; bu sekmede zaten olanlar önerilmez
+  const suggestions = EXPENSE_SUGGESTIONS.map((s) => t(s)).filter(
+    (s) => !existingNames.some((n) => n.toLocaleLowerCase("tr-TR") === s.toLocaleLowerCase("tr-TR")),
+  );
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -129,8 +147,8 @@ export default function NewCustomerPage({
           <Svg d="M15 5l-7 7 7 7" />
         </button>
         <div className="cust-title">
-          <span className="cust-avatar" aria-hidden="true">
-            <Svg d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0M19 8v6M16 11h6" />
+          <span className={`cust-avatar ${expense ? "expense-avatar" : ""}`} aria-hidden="true">
+            <Svg d={expense ? "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" : "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0M19 8v6M16 11h6"} />
           </span>
           <div className="cust-name">
             <strong>{text.title}</strong>
@@ -150,14 +168,14 @@ export default function NewCustomerPage({
       </header>
 
       <form id="party-form" className="form" onSubmit={submit} noValidate>
-        {contactPickerAvailable() && (
+        {!expense && contactPickerAvailable() && (
           <button type="button" className="action-btn is-center contact-pick" onClick={() => void fromContacts()}>
             <Svg d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M17 8v6M14 11h6" />
             {t("Rehberden seç")}
           </button>
         )}
         <div className="field">
-          <label htmlFor="customer-name">{t("Firma adı *")}</label>
+          <label htmlFor="customer-name">{expense ? t("Gider kalemi adı *") : t("Firma adı *")}</label>
           <input
             id="customer-name"
             autoFocus={!initial}
@@ -175,34 +193,60 @@ export default function NewCustomerPage({
           {!trimmed && <p className="field-hint">{text.hint}</p>}
         </div>
 
+        {/* Gider kalemi: hazır öneriler (zaten eklenmiş olanlar gösterilmez) */}
+        {expense && !initial && suggestions.length > 0 && (
+          <div className="field">
+            <span className="field-label">{t("Hazır kalemler")}</span>
+            <div className="expense-suggest" role="group" aria-label={t("Hazır kalemler")}>
+              {suggestions.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={name === s ? "is-active" : ""}
+                  onClick={() => {
+                    haptic("light");
+                    setName(s);
+                  }}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <h2 className="form-section-title">{t("EK BİLGİLER (İSTEĞE BAĞLI)")}</h2>
 
-        <div className="field">
-          <label htmlFor="customer-phone">{t("Telefon numarası")}</label>
-          <PhoneField id="customer-phone" value={phone} onChange={setPhone} autoComplete="off" />
-        </div>
+        {!expense && (
+          <>
+            <div className="field">
+              <label htmlFor="customer-phone">{t("Telefon numarası")}</label>
+              <PhoneField id="customer-phone" value={phone} onChange={setPhone} autoComplete="off" />
+            </div>
 
-        <div className="field">
-          <label htmlFor="customer-address">{t("Adres")}</label>
-          <textarea
-            id="customer-address"
-            rows={2}
-            autoComplete="off"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
-        </div>
+            <div className="field">
+              <label htmlFor="customer-address">{t("Adres")}</label>
+              <textarea
+                id="customer-address"
+                rows={2}
+                autoComplete="off"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </div>
 
-        <div className="field">
-          <label htmlFor="customer-email">{t("E-posta")}</label>
-          <input
-            id="customer-email"
-            type="email"
-            autoComplete="off"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
+            <div className="field">
+              <label htmlFor="customer-email">{t("E-posta")}</label>
+              <input
+                id="customer-email"
+                type="email"
+                autoComplete="off"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+          </>
+        )}
 
         <div className="field">
           <label htmlFor="customer-note">{t("Not")}</label>

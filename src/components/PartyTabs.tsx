@@ -17,10 +17,19 @@ export interface TabInfo {
   total: number;
   /** Stok sekmesi: kayıt yerine ürün sayısı ve stok değeri gösterilir */
   stock?: boolean;
+  /** Gider sekmesi: kalem sayısı ve bu ayın gider toplamı gösterilir */
+  expense?: boolean;
+}
+
+/** Sekme kartındaki alt satır: kayıt/ürün/kalem sayısı ve tutar */
+function tabMeta(tab: TabInfo): string {
+  if (tab.stock) return `${t("{n} ürün", { n: tab.count })} · ${money.format(tab.total)}`;
+  if (tab.expense) return `${t("{n} kalem", { n: tab.count })} · ${t("bu ay {amount}", { amount: money.format(tab.total) })}`;
+  return `${t("{n} kayıt", { n: tab.count })} · ${money.format(tab.total)}`;
 }
 
 /** Yeni sekmenin türü */
-export type TabType = "cari" | "stock";
+export type TabType = "cari" | "stock" | "expense";
 
 const MAX_NAME = 24;
 /** Basılı tutma süresi (ms) ve bu süre boyunca izin verilen parmak kayması (px) */
@@ -198,9 +207,7 @@ export default function PartyTabs({
                   </span>
                 )}
               </span>
-              <span className="party-tab-meta">
-                {tab.stock ? t("{n} ürün", { n: tab.count }) : t("{n} kayıt", { n: tab.count })} · {money.format(tab.total)}
-              </span>
+              <span className="party-tab-meta">{tabMeta(tab)}</span>
             </button>
           ))}
           {/* Sekme satırının sonunda: sağa kaydırınca görünür */}
@@ -241,9 +248,7 @@ export default function PartyTabs({
               <div className="action-handle" aria-hidden="true" />
               <div className="action-summary">
                 <strong>{t(dialog.tab.name)}</strong>
-                <span className="party-tab-meta">
-                  {dialog.tab.stock ? t("{n} ürün", { n: dialog.tab.count }) : t("{n} kayıt", { n: dialog.tab.count })} · {money.format(dialog.tab.total)}
-                </span>
+                <span className="party-tab-meta">{tabMeta(dialog.tab)}</span>
               </div>
               <button
                 className="action-btn"
@@ -288,6 +293,8 @@ export default function PartyTabs({
               <p className="sheet-note" id="confirm-text">
                 {dialog.tab.stock
                   ? t("“{name}” sekmesi, içindeki {n} ürün ve tüm stok hareketleri silinecek. Müşteri ve tedarikçi hesaplarına işlenmiş tutarlar silinmez. Bu işlem geri alınamaz.", { name: t(dialog.tab.name), n: dialog.tab.count })
+                  : dialog.tab.expense
+                  ? t("“{name}” sekmesi, içindeki {n} gider kalemi ve tüm gider kayıtları silinecek. Kasadan yapılan gider ödemeleri de silineceği için kasa bakiyesi değişir. Bu işlem geri alınamaz.", { name: t(dialog.tab.name), n: dialog.tab.count })
                   : dialog.tab.id === "customer"
                   ? t("“{name}” sekmesindeki {n} kayıt ve bu kayıtlara ait tüm işlemler silinecek. Ana ekranın parçası olduğu için sekme boş olarak kalacak. Bu işlem geri alınamaz.", { name: t(dialog.tab.name), n: dialog.tab.count })
                   : t("“{name}” sekmesi, içindeki {n} kayıt ve bu kayıtlara ait tüm işlemler silinecek. Bu işlem geri alınamaz.", { name: t(dialog.tab.name), n: dialog.tab.count })}
@@ -347,6 +354,20 @@ export default function PartyTabs({
                   <small>{t("Ürünleriniz, eldeki miktar, stok alış ve satışları")}</small>
                 </span>
               </button>
+              <button
+                type="button"
+                className="share-option"
+                onClick={() => {
+                  setName(t("Giderler"));
+                  setDialog({ type: "create", kind: "expense" });
+                }}
+              >
+                <Svg d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" />
+                <span>
+                  <strong>{t("Gider sekmesi")}</strong>
+                  <small>{t("Kira, fatura, maaş gibi işletme giderleri")}</small>
+                </span>
+              </button>
               <button className="action-btn is-cancel" type="button" onClick={closeDialog}>
                 {t("Vazgeç")}
               </button>
@@ -365,11 +386,19 @@ export default function PartyTabs({
             >
               <div className="action-handle" aria-hidden="true" />
               <h2 className="sheet-title">
-                {dialog.type === "create" ? (dialog.kind === "stock" ? t("Yeni stok sekmesi") : t("Yeni sekme")) : t("Sekmeyi düzenle")}
+                {dialog.type === "create"
+                  ? dialog.kind === "stock"
+                    ? t("Yeni stok sekmesi")
+                    : dialog.kind === "expense"
+                      ? t("Yeni gider sekmesi")
+                      : t("Yeni sekme")
+                  : t("Sekmeyi düzenle")}
               </h2>
               <p className="sheet-note">
                 {dialog.type === "create" && dialog.kind === "stock"
                   ? t("Stok sekmesini adlandırın; örneğin Stok, Hammadde, Ürünler.")
+                  : dialog.type === "create" && dialog.kind === "expense"
+                  ? t("Gider sekmesini adlandırın; örneğin Giderler, Dükkan giderleri.")
                   : dialog.type === "create"
                   ? t("Kendi sekmenizi adlandırın; örneğin Vergi Giderleri.")
                   : t("Sekmenin yeni adını yazın. Kayıtlar ve işlemler aynen kalır.")}

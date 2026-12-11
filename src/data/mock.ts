@@ -27,6 +27,8 @@ export type PartyKind = string;
 export interface Group {
   id: PartyKind;
   name: string;
+  /** Gider sekmesi: kayıtlar gider kalemidir (kira, fatura…). Eski sürümler bu alanı tanımaz, sekmeyi cari sekme gibi gösterir */
+  type?: "expense";
 }
 
 export const BUILTIN_GROUPS: Group[] = [
@@ -123,6 +125,13 @@ export interface Transaction {
   account?: AccountId;
   /** Stok satışı/alışından geldiyse stok hareketinin kimliği (tutar ve miktar stok ekranından düzenlenir) */
   stockMoveId?: string;
+  /**
+   * Ödenmiş gider: gider (ALIŞ) ile kasadan ödemesi (ÖDEME) iki kayıt olarak tutulur ve birbirinin kimliğini taşır.
+   * Böylece bakiye sıfır kalır, kasa düşer; eski sürümler de iki ayrı işlem olarak doğru gösterir.
+   */
+  pair?: string;
+  /** Ödenecek giderin vadesi (YYYY-AA-GG) */
+  due?: string;
 }
 
 /** Bugünden `days` gün önce, verilen saatte ISO tarih üretir */

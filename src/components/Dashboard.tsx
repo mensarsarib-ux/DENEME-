@@ -6,6 +6,7 @@ import DeleteBusinessDialog from "./DeleteBusinessDialog";
 import {
   balanceOf,
   cashTotal,
+  monthRange,
   type Account,
   type Customer,
   type Profile,
@@ -21,12 +22,22 @@ import PartyTabs, { type TabInfo } from "./PartyTabs";
 import { Svg } from "./Icon";
 import { haptic } from "../lib/haptics";
 import { formatQty, isCritical, qtyOf, unitShort, type Product, type StockMove } from "../data/stock";
+import { expenseTotal, unpaidOf } from "../data/expense";
 
 /** Logo yoksa firma kutusunda görünen dükkân simgesi */
 const SHOP_ICON = "M5 21V6l7-3 7 3v15M9 21v-5h6v5M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15";
 
 /** Etkin sekmeye göre değişen metinler */
-function labelsFor(kind: string, stock = false) {
+function labelsFor(kind: string, stock = false, expense = false) {
+  if (expense) {
+    return {
+      count: (n: number) => t("{n} kalem", { n }),
+      noMatch: (q: string) => t("“{q}” ile eşleşen kayıt yok.", { q }),
+      add: t("Yeni gider kalemi ekle"),
+      empty: t("Bu gider sekmesinde henüz kalem yok. Kira, fatura, maaş gibi kalemleri ekleyin."),
+      search: t("Kayıt ara"),
+    };
+  }
   if (stock) {
     return {
       count: (n: number) => t("{n} ürün", { n }),
@@ -71,6 +82,8 @@ interface Row {
   range: MatchRange | null;
   /** Ürün satırı: bakiye yerine eldeki miktar */
   product?: { qty: number; unit: string; critical: boolean };
+  /** Gider kalemi: bakiye yerine bu ayın gideri ve ödenmemiş tutar */
+  expense?: { unpaid: number };
 }
 
 export default function Dashboard({
@@ -98,6 +111,8 @@ export default function Dashboard({
   canCreateBusiness,
   serverBusinesses,
   stockActive = false,
+  expenseActive = false,
+  expenseIds = new Set<string>(),
   tabProducts = [],
   products = [],
   stockMoves = [],
@@ -106,6 +121,10 @@ export default function Dashboard({
 }: {
   /** Etkin sekme bir stok sekmesi mi */
   stockActive?: boolean;
+  /** Etkin sekme bir gider sekmesi mi */
+  expenseActive?: boolean;
+  /** Gider kalemlerinin kimlikleri: grafiklerde satış/alıştan ayrı tutulur */
+  expenseIds?: Set<string>;
   /** Etkin stok sekmesindeki ürünler */
   tabProducts?: Product[];
   /** Tüm ürünler (arama için) */
@@ -206,7 +225,7 @@ export default function Dashboard({
     highlightRef.current?.scrollIntoView({ block: "center" });
   }, []);
 
-  const labels = labelsFor(activeTab, stockActive);
+  const labels = labelsFor(activeTab, stockActive, expenseActive);
   const activeName =
     t(tabs.find((tab) => tab.id === activeTab)?.name ?? "").toLocaleUpperCase(locale());
 
@@ -214,14 +233,27 @@ export default function Dashboard({
     const qty = qtyOf(stockMoves, p.id);
     return { id: p.id, name: p.name, balance: qty, range, product: { qty, unit: unitShort(p.unit), critical: isCritical(p, qty) } };
   };
+  const thisMonth = monthRange(0);
+  /** Gider kalemi satırı: tutar olarak bu ayın gideri, ödenmemiş tutar ayrıca */
+  const expenseRow = (c: Customer, range: MatchRange | null): Row => ({
+    id: c.id,
+    name: c.name,
+    balance: expenseTotal(transactions, new Set([c.id]), thisMonth),
+    range,
+    expense: { unpaid: unpaidOf(transactions, c.id) },
+  });
   const allRows: Row[] = (stockActive
     ? tabProducts.map((p) => productRow(p, null))
-    : members.map((c) => ({
-        id: c.id,
-        name: c.name,
-        balance: balanceOf(transactions, c.id),
-        range: null,
-      })))
+    : members.map((c) =>
+        expenseActive
+          ? expenseRow(c, null)
+          : {
+              id: c.id,
+              name: c.name,
+              balance: balanceOf(transactions, c.id),
+              range: null,
+            },
+      ))
     .sort((a, b) => {
       if (listSort === "balance-asc") return a.balance - b.balance || a.name.localeCompare(b.name, "tr");
       if (listSort === "balance-desc") return b.balance - a.balance || a.name.localeCompare(b.name, "tr");
@@ -240,7 +272,11 @@ export default function Dashboard({
     ? [
         ...parties
           .filter((c) => !c.archived)
-          .map((c): Row => ({ id: c.id, name: c.name, balance: balanceOf(transactions, c.id), range: findMatch(c.name, query) })),
+          .map((c): Row =>
+            expenseIds.has(c.id)
+              ? expenseRow(c, findMatch(c.name, query))
+              : { id: c.id, name: c.name, balance: balanceOf(transactions, c.id), range: findMatch(c.name, query) },
+          ),
         ...products.map((p) => productRow(p, findMatch(p.name, query))),
       ]
         .filter((r) => r.range !== null)
@@ -417,7 +453,7 @@ export default function Dashboard({
               durur, alt bölüm kayarak üzerini kapatır. */}
           {!searchOpen && (
             <section className="summary" ref={summaryRef}>
-              <StatsCarousel transactions={transactions} parties={parties} />
+              <StatsCarousel transactions={transactions} parties={parties} expenseIds={expenseIds} />
             </section>
           )}
 
@@ -505,15 +541,28 @@ export default function Dashboard({
                     setSheetFor({ id: r.id, name: r.name });
                   }}
                 >
-                  <span className="row-name">
-                    <Highlight text={r.name} range={r.range} />
-                  </span>
+                  {r.expense ? (
+                    <span className="row-name row-name-stack">
+                      <span className="row-name-text">
+                        <Highlight text={r.name} range={r.range} />
+                      </span>
+                      <small className={r.expense.unpaid > 0 ? "row-sub is-debt" : "row-sub"}>
+                        {r.expense.unpaid > 0
+                          ? t("Ödenecek {amount}", { amount: money.format(r.expense.unpaid) })
+                          : t("Bu ay")}
+                      </small>
+                    </span>
+                  ) : (
+                    <span className="row-name">
+                      <Highlight text={r.name} range={r.range} />
+                    </span>
+                  )}
                   {r.product ? (
                     <span className={`row-amount row-qty ${r.product.critical || r.product.qty < 0 ? "is-debt" : ""}`}>
                       {formatQty(r.product.qty)} {r.product.unit}
                     </span>
                   ) : (
-                    <span className={`row-amount ${r.balance < 0 ? "is-debt" : ""}`}>
+                    <span className={`row-amount ${!r.expense && r.balance < 0 ? "is-debt" : ""}`}>
                       {money.format(r.balance)}
                     </span>
                   )}
