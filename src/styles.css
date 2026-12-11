@@ -5381,3 +5381,27 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .recur-bar small { flex-basis: 100%; font-size: 0.8rem; }
 .recur-bar.is-on { border-style: solid; border-color: color-mix(in srgb, var(--green) 45%, var(--line)); color: var(--text); background: color-mix(in srgb, var(--green) 8%, transparent); }
 .recur-bar.is-on svg { color: var(--green); }
+
+/* Gider: ödenecek satırında ÖDE düğmesi (satırın sağ altında, tutarın altında) */
+.tx.has-pay { position: relative; }
+.tx.has-pay .tx-hit { padding-bottom: 48px; }
+.tx-pay {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  min-width: 76px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  -webkit-tap-highlight-color: transparent;
+}
+.tx-pay:active { transform: scale(0.96); }
+.tx-remaining { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.action-btn.is-pay { color: var(--green); }
+.action-btn.is-pay svg { color: var(--green); }

@@ -52,6 +52,11 @@ export interface ExpenseEntry {
   main: Transaction;
   /** Ödenen giderin kasadan çıkan kaydı */
   payment?: Transaction;
+  /**
+   * Ödenecek giderin kalan tutarı. Kayda bağlı olmayan eski ödemeler (ÖDEME satırları) en eski ödenecekten
+   * başlayarak düşülür; tamamı karşılanmışsa 0'dır.
+   */
+  remaining?: number;
 }
 
 /** Kalemin kayıtları, eşler birleştirilmiş olarak; en eski üstte */
@@ -81,6 +86,19 @@ export function expenseEntries(transactions: Transaction[], partyId: string): Ex
     if (tx.type === "ALIŞ" && !tx.sub) out.push({ kind: "ÖDENECEK", main: tx });
     else if (tx.type === "ÖDEME") out.push({ kind: "ÖDEME", main: tx });
     else out.push({ kind: "DİĞER", main: tx });
+  }
+  // Bağlı olmayan ödemeler (eski sürümde ayrı girilen ÖDEME) ödenecek giderlere eskiden yeniye dağıtılır.
+  // Kalan kısmı ÖDE ile kapatılmış gider (ödemesi giderden az) aradaki farkı bu havuzdan zaten kullanmıştır.
+  let pool = out.filter((e) => e.kind === "ÖDEME").reduce((sum, e) => sum + e.main.amount, 0);
+  const round = (n: number) => Math.round(n * 100) / 100;
+  for (const e of out) {
+    if (e.kind === "GİDER" && e.payment && e.payment.amount < e.main.amount) {
+      pool = round(Math.max(0, pool - (e.main.amount - e.payment.amount)));
+    } else if (e.kind === "ÖDENECEK") {
+      const used = Math.min(pool, e.main.amount);
+      pool = round(pool - used);
+      e.remaining = round(e.main.amount - used);
+    }
   }
   return out;
 }
