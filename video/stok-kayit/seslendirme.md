@@ -21,6 +21,6 @@ Düz metin (seslendirme aracına yapıştırmak için):
 
 ## Kısa reklam sürümü (~20 sn; ALIŞ, SATIŞ ve hesap sahneleri kesilerek)
 
-> Stoğunuzu hâlâ defterde mi tutuyorsunuz? Hesabım'da ürünü ekleyin. Tedarikçiden aldığınızda ALIŞ, sattığınızda SATIŞ. Stok kendiliğinden güncellenir, tutar müşterinizin ve tedarikçinizin hesabına otomatik yazılır. Hesabım Muhasebe'yi ücretsiz indirin.
+> Stoğunuzu hâlâ defterde mi tutuyorsunuz? Hesabım'da ürünü ekleyin. Tedarikçiden aldığınızda Alış, sattığınızda Satış. Stok kendiliğinden güncellenir, tutar müşterinizin ve tedarikçinizin hesabına otomatik yazılır. Stok ve cari hesap tek uygulamada: Hesabım Muhasebe.
 
 Önerilen kesitler: 0:07–0:12 (ürün ekleme), 0:18–0:33 (alış + satış), 0:45–0:59 (hesaplar).
