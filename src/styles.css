@@ -5348,9 +5348,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 
 /* ---------- Gider sekmesi ---------- */
 /* Hazır gider kalemleri (yeni kalem formunda) */
-.expense-suggest { display: flex; flex-wrap: wrap; gap: 8px; }
-.expense-suggest button { padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; }
-.expense-suggest button.is-active { border-color: var(--blue); color: var(--blue); font-weight: 600; background: color-mix(in srgb, var(--blue) 12%, transparent); }
+/* Hazır gider kalemleri: stoktaki birim şeridiyle aynı (.unit-grid), yazılar okunaklı olsun diye ana renkte */
+.expense-suggest button { color: var(--text); }
 /* Listede gider kalemi: ad ve altında "Ödenecek …" ya da "Bu ay" */
 .row-name-stack { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
 .row-name-stack .row-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5367,3 +5366,18 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .expense-due-label { color: var(--muted); font-size: 0.85rem; }
 .expense-due input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; outline: none; }
 .expense-due-clear { border: 0; background: transparent; color: var(--muted); font-size: 1.3rem; line-height: 1; padding: 0 4px; }
+
+/* Sabit gider: gider kalemi formundaki bölüm ve gider sayfasındaki şerit */
+.recur-box { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 14px; background: var(--surface); }
+.recur-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.recur-toggle span { display: flex; flex-direction: column; gap: 2px; }
+.recur-toggle small { color: var(--muted); font-size: 0.82rem; }
+.recur-box .field { margin: 0; }
+.recur-box .field-row { margin: 0; }
+.recur-summary { color: var(--text); }
+.recur-bar { flex: none; display: flex; align-items: center; gap: 10px; margin: 8px 16px 4px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 14px; background: transparent; color: var(--muted); font: inherit; font-size: 0.88rem; text-align: left; -webkit-tap-highlight-color: transparent; }
+.recur-bar svg { flex: none; width: 18px; height: 18px; }
+.recur-bar span { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; min-width: 0; }
+.recur-bar small { flex-basis: 100%; font-size: 0.8rem; }
+.recur-bar.is-on { border-style: solid; border-color: color-mix(in srgb, var(--green) 45%, var(--line)); color: var(--text); background: color-mix(in srgb, var(--green) 8%, transparent); }
+.recur-bar.is-on svg { color: var(--green); }

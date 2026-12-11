@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
-import type { Customer, PartyKind } from "../data/mock";
-import { t } from "../lib/i18n";
+import type { Account, AccountId, Customer, PartyKind } from "../data/mock";
+import { RECUR_PERIODS, nextDate, parseYmd, ymd, type RecurPeriod, type Recurring } from "../data/recurring";
+import { parseAmount } from "../lib/amount";
+import { money } from "../lib/format";
+import { locale, t } from "../lib/i18n";
 import { Svg } from "./Icon";
 import PhoneField from "./PhoneField";
 import { haptic } from "../lib/haptics";
@@ -65,10 +68,13 @@ export default function NewCustomerPage({
   groupName,
   existingNames,
   initial,
+  accounts = [],
   onSave,
   onBack,
 }: {
   kind: PartyKind;
+  /** Sabit giderin ödendi olarak yazılacağı hesaplar (yalnızca gider kaleminde) */
+  accounts?: Account[];
   /** Gider sekmesine kalem ekleniyor: yalnızca ad (ve not) sorulur, hazır kalemler önerilir */
   expense?: boolean;
   /** Verilirse sayfa düzenleme modunda açılır: alanlar bu kaydın bilgileriyle dolar */
@@ -95,6 +101,24 @@ export default function NewCustomerPage({
   const [address, setAddress] = useState(initial?.address ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
+  // Sabit gider (yalnızca gider kalemi)
+  const rec0 = initial?.recurring;
+  const [recOn, setRecOn] = useState(!!rec0);
+  const [recAmount, setRecAmount] = useState(rec0 ? String(rec0.amount).replace(".", ",") : "");
+  const [recPeriod, setRecPeriod] = useState<RecurPeriod>(rec0?.period ?? "month");
+  const [recStart, setRecStart] = useState(rec0?.start ?? ymd(new Date()));
+  const [recPay, setRecPay] = useState<AccountId | "">(rec0?.pay ?? "");
+  // "1.250,50" ve "1.250" gibi binlik ayraçlı yazımlar da kabul edilir
+  const recRaw = recAmount.trim().replace(/\s/g, "");
+  const recAmountV = parseAmount(
+    recRaw.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(recRaw) ? recRaw.replace(/\./g, "") : recRaw,
+  );
+  const recValid = !recOn || (recAmountV !== null && recAmountV > 0 && parseYmd(recStart) !== null);
+  const recurring: Recurring | undefined =
+    expense && recOn && recValid && recAmountV
+      ? { amount: recAmountV, period: recPeriod, start: recStart, ...(recPay ? { pay: recPay } : {}), ...(rec0?.last ? { last: rec0.last } : {}) }
+      : undefined;
+  const recChanged = JSON.stringify(recurring ?? null) !== JSON.stringify(rec0 ?? null);
 
   const trimmed = name.trim();
   const lower = trimmed.toLocaleLowerCase("tr-TR");
@@ -108,8 +132,9 @@ export default function NewCustomerPage({
     phone.trim() !== (initial.phone ?? "") ||
     address.trim() !== (initial.address ?? "") ||
     email.trim() !== (initial.email ?? "") ||
-    note.trim() !== (initial.note ?? "");
-  const canSave = trimmed !== "" && !duplicate && changed;
+    note.trim() !== (initial.note ?? "") ||
+    recChanged;
+  const canSave = trimmed !== "" && !duplicate && changed && recValid;
   // Hazır gider kalemleri kullanıcının dilinde; bu sekmede zaten olanlar önerilmez
   const suggestions = EXPENSE_SUGGESTIONS.map((s) => t(s)).filter(
     (s) => !existingNames.some((n) => n.toLocaleLowerCase("tr-TR") === s.toLocaleLowerCase("tr-TR")),
@@ -126,6 +151,8 @@ export default function NewCustomerPage({
       address: address.trim() || undefined,
       email: email.trim() || undefined,
       note: note.trim() || undefined,
+      // Düzenlemede kapatılan sabit gider alanı silinir (undefined, kaydı birleştirirken eskisini ezer)
+      ...(expense ? { recurring } : {}),
     });
   }
 
@@ -197,7 +224,7 @@ export default function NewCustomerPage({
         {expense && !initial && suggestions.length > 0 && (
           <div className="field">
             <span className="field-label">{t("Hazır kalemler")}</span>
-            <div className="expense-suggest" role="group" aria-label={t("Hazır kalemler")}>
+            <div className="unit-grid expense-suggest" role="group" aria-label={t("Hazır kalemler")}>
               {suggestions.map((s) => (
                 <button
                   key={s}
@@ -212,6 +239,97 @@ export default function NewCustomerPage({
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {expense && (
+          <div className="recur-box">
+            <label className="recur-toggle">
+              <span>
+                <strong>{t("Sabit gider")}</strong>
+                <small>{t("Seçtiğiniz aralıkla zamanı gelince kendiliğinden yazılır.")}</small>
+              </span>
+              <input
+                className="switch"
+                type="checkbox"
+                role="switch"
+                checked={recOn}
+                onChange={(e) => {
+                  haptic("light");
+                  setRecOn(e.target.checked);
+                }}
+              />
+            </label>
+            {recOn && (
+              <>
+                <div className="field">
+                  <span className="field-label">{t("Tekrar")}</span>
+                  <div className="unit-grid" role="radiogroup" aria-label={t("Tekrar")}>
+                    {RECUR_PERIODS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={recPeriod === p.id}
+                        className={recPeriod === p.id ? "is-active" : ""}
+                        onClick={() => setRecPeriod(p.id)}
+                      >
+                        {t(p.label)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="field-row">
+                  <div className="field">
+                    <label htmlFor="recur-amount">{t("Tutar *")}</label>
+                    <input
+                      id="recur-amount"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={recAmount}
+                      onChange={(e) => setRecAmount(e.target.value)}
+                      aria-invalid={recAmount.trim() !== "" && !(recAmountV && recAmountV > 0) ? true : undefined}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="recur-start">{recPeriod === "day" ? t("Başlangıç tarihi") : t("İlk gider tarihi")}</label>
+                    <input id="recur-start" type="date" value={recStart} onChange={(e) => setRecStart(e.target.value)} />
+                  </div>
+                </div>
+                <div className="field">
+                  <span className="field-label">{t("Nasıl yazılsın?")}</span>
+                  <div className="unit-grid" role="radiogroup" aria-label={t("Nasıl yazılsın?")}>
+                    <button type="button" role="radio" aria-checked={recPay === ""} className={recPay === "" ? "is-active" : ""} onClick={() => setRecPay("")}>
+                      {t("Ödenecek")}
+                    </button>
+                    {accounts.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={recPay === a.id}
+                        className={recPay === a.id ? "is-active" : ""}
+                        onClick={() => setRecPay(a.id)}
+                      >
+                        {t("{account} ile ödendi", { account: t(a.name) })}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="field-hint recur-summary">
+                  {recurring
+                    ? t("{when} {amount} gider yazılır. Sonraki: {date}", {
+                        when: recurText(recurring),
+                        amount: money.format(recurring.amount),
+                        date: formatYmd(recurring.start > ymd(new Date()) ? recurring.start : (nextDate({ ...recurring, last: undefined }, new Date()) ?? recurring.start)),
+                      })
+                    : t("Tutarı yazın.")}
+                </p>
+                {!rec0 && parseYmd(recStart) && recStart < ymd(new Date()) && (
+                  <p className="field-hint">{t("Başlangıç geçmişte: o tarihten bugüne kadarki giderler de yazılır.")}</p>
+                )}
+              </>
+            )}
           </div>
         )}
 
@@ -261,4 +379,19 @@ export default function NewCustomerPage({
       </form>
     </div>
   );
+}
+
+/** "Her ay 5'inde" gibi kısa açıklama */
+export function recurText(r: Recurring): string {
+  const d = parseYmd(r.start);
+  if (!d) return "";
+  if (r.period === "day") return t("Her gün");
+  if (r.period === "week") return t("Her hafta {day}", { day: d.toLocaleDateString(locale(), { weekday: "long" }) });
+  if (r.period === "month") return t("Her ay {day}. gün", { day: String(d.getDate()) });
+  return t("Her yıl {date}", { date: d.toLocaleDateString(locale(), { day: "numeric", month: "long" }) });
+}
+
+export function formatYmd(key: string): string {
+  const d = parseYmd(key);
+  return d ? d.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }) : key;
 }

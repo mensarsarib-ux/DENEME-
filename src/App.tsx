@@ -3,6 +3,7 @@ import Dashboard from "./components/Dashboard";
 import CustomerPage from "./components/CustomerPage";
 import ExpensePage from "./components/ExpensePage";
 import { expensePartyIds, expenseTotal, isExpenseGroup } from "./data/expense";
+import { applyRecurring, ymd } from "./data/recurring";
 import KasaPage from "./components/KasaPage";
 import NewCustomerPage from "./components/NewCustomerPage";
 import NewProductPage from "./components/NewProductPage";
@@ -461,6 +462,33 @@ export default function App() {
       };
     },
   });
+
+  // Sabit giderler: zamanı gelen tarihler yazılır (açılışta, kayıt değişince ve gün dönünce).
+  // Hesaplı kullanımda sunucudaki son veri gelmeden çalışmaz (eski veriyle çift kayıt yazılmasın).
+  const [dayKey, setDayKey] = useState(() => ymd(new Date()));
+  useEffect(() => {
+    const tick = () => setDayKey(ymd(new Date()));
+    const id = window.setInterval(tick, 60_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+  const recurReady = !session || !serverWs || syncPaused ? !waiting : sync.ready && memberReady && !waiting;
+  useEffect(() => {
+    if (!recurReady) return;
+    const res = applyRecurring(parties, transactions, expensePartyIds(groups, parties), new Date(), t("Sabit gider"));
+    if (!res) return;
+    setParties(res.parties);
+    if (res.added.length) {
+      setTransactions((prev) => {
+        const have = new Set(prev.map((tx) => tx.id));
+        return [...prev, ...res.added.filter((tx) => !have.has(tx.id))];
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parties, groups, dayKey, recurReady]);
 
   /** Yeni hesap boş bir çalışma alanıyla başlar (örnek veriler yalnızca yerel denemede görünür) */
   function emptyWorkspace(name: string) {
@@ -1170,6 +1198,7 @@ export default function App() {
       <NewCustomerPage
         kind={kind}
         expense={group?.type === "expense"}
+        accounts={accounts}
         groupName={t(group?.name ?? "")}
         existingNames={membersOf(kind).map((p) => p.name)}
         onBack={() => setView({ name: "home" })}
@@ -1191,6 +1220,7 @@ export default function App() {
         <NewCustomerPage
           kind={party.kind}
           expense={isExpenseGroup(groups, party.kind)}
+          accounts={accounts}
           groupName={t(groups.find((g) => g.id === party.kind)?.name ?? "")}
           existingNames={membersOf(party.kind)
             .filter((p) => p.id !== party.id)

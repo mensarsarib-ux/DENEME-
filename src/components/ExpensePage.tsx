@@ -7,6 +7,8 @@ import { ACCENT } from "../lib/accents";
 import { haptic } from "../lib/haptics";
 import { locale, t } from "../lib/i18n";
 import { Svg } from "./Icon";
+import { isRecurring, nextDate } from "../data/recurring";
+import { formatYmd, recurText } from "./NewCustomerPage";
 import { parseAmount } from "../lib/amount";
 import Keypad from "./Keypad";
 import { useKeyboardLift } from "../lib/useKeyboardLift";
@@ -270,6 +272,8 @@ export default function ExpensePage({
   const accountName = (id?: AccountId) => (id ? t(accounts.find((a) => a.id === id)?.name ?? "") : "");
   const editingAccount = editing ? (editing.payment ?? editing.main).account : undefined;
 
+  const rec = isRecurring(item.recurring) ? item.recurring : undefined;
+  const next = rec ? nextDate(rec, new Date()) : null;
   const entryLabel = (e: ExpenseEntry) => (e.kind === "DİĞER" ? t("DİĞER") : t(e.kind));
 
   return (
@@ -328,6 +332,19 @@ export default function ExpensePage({
           )}
         </div>
       </header>
+
+      {/* Sabit gider: ayarlıysa özeti, değilse kuruluş kısayolu; dokununca düzenleme açılır */}
+      <button type="button" className={`recur-bar ${rec ? "is-on" : ""}`} onClick={onEdit}>
+        <Svg d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" />
+        {rec ? (
+          <span>
+            <strong>{t("Sabit gider")}</strong> · {recurText(rec)} · {money.format(rec.amount)}
+            {next && <small>{t("Sonraki: {date}", { date: formatYmd(next) })}</small>}
+          </span>
+        ) : (
+          <span>{t("Sabit gider olarak ayarla")}</span>
+        )}
+      </button>
 
       <ul className="tx-list">
         {entries.map((e) => {

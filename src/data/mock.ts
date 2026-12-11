@@ -1,4 +1,5 @@
 import { regionCurrency } from "../lib/currencies";
+import type { Recurring } from "./recurring";
 import { deviceRegion } from "../lib/region";
 // Geçici örnek veriler. Gerçek veri katmanı eklendiğinde bu dosya değiştirilecek.
 
@@ -47,6 +48,8 @@ export interface Customer {
   note?: string;
   /** Arşivdeki kayıt ana listede görünmez; verileri ve analizleri silinmez */
   archived?: boolean;
+  /** Gider kalemi: sabit gider (zamanı gelince kendiliğinden yazılır). Eski sürümler bu alanı tanımaz */
+  recurring?: Recurring;
 }
 
 export const initialCustomers: Customer[] = [
