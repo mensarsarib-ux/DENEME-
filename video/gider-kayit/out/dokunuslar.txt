@@ -1,0 +1,59 @@
+Gider sekmesi reklamı ekran kaydı — dokunuş zaman listesi
+Video: gider_kayit_1206x2622.mp4 · 1206×2622 · 30 fps · 102 sn · ses yok
+Koordinatlar videodaki piksel konumudur (sol üst 0,0). Konumsuz satırlar klavyeyle yazma ya da kaydırmadır.
+
+SANİYE   X     Y     NE YAPILDI
+  4.25  1104  1235  + (yeni sekme)
+  6.33  617   2155  Gider sekmesi
+  8.42  603   943   Sekme adı
+  8.95    —     —   Sekme adı: "Giderler" yazılıyor
+ 11.95  603   1108  SEKME OLUŞTUR
+ 14.54  1098  249   + (yeni gider kalemi)
+ 17.03  125   849   Hazır kalem: Kira
+ 19.31  603   1017  Sabit gider anahtarı
+ 21.61  664   1260  Tekrar: Aylık
+ 23.69  329   1491  Tutar
+ 24.23    —     —   Tutar: "22000" yazılıyor
+ 27.45  916   1728  Banka ile ödendi
+ 30.29  1049  273   EKLE (Kira sabit gider)
+ 33.13  430   1459  Kira (kalemi aç)
+ 35.63  514   279   Başlık (sabit gider şeridi ve yazılan kira görünür)
+ 39.09  108   279   Geri
+ 41.59  1098  249   + (yeni gider kalemi)
+ 44.06  293   849   Hazır kalem: Elektrik, su, doğalgaz
+ 46.34  1049  273   EKLE (Elektrik kalemi)
+ 49.13  504   1459  Elektrik (kalemi aç)
+ 51.92  868   1668  ÖDENECEK sekmesi
+ 54.00  999   1857  Tutar: 3
+ 55.52  207   2037  Tutar: 4
+ 57.03  603   2037  Tutar: 5
+ 58.56  603   2397  Tutar: 0
+ 60.68  667   1043  Vade tarihi
+ 61.41    —     —   Vade seçildi: 2026-12-14
+ 63.58  1041  1388  EKLE (ödenecek 3.450 ₺)
+ 66.38  599   279   Başlık (ÖDENECEK satırı ve ÖDE düğmesi)
+ 69.16  108   279   Geri (ana ekranda 'Ödenecek · vade' satırı)
+ 73.14  446   1459  Elektrik (kalemi aç)
+ 75.93  599   279   Başlık (tuş takımı kapanır)
+ 78.19  1044  774   ÖDE
+ 80.66  893   2172  Banka
+ 84.16  108   279   Geri (Giderler listesi ve bu ayın toplamları)
+ 88.17  124   249   Menü
+ 90.68  500   1178  Raporlar
+ 92.76    —     —   Kaydırma: Giderler kartı
+ 97.21  108   273   Geri
+
+Metinle eşleşme (yaklaşık):
+0–4 sn  «Kira, fatura, maaş…» — ana ekran
+4–13 sn «Giderleriniz de var» — + → Gider sekmesi → «Giderler»
+14–18 sn «Hazır kalemlerden seçin» — Kira
+19–31 sn «Kirayı sabit gider yapın» — Sabit gider · Aylık · 22.000 · Banka ile ödendi · EKLE
+33–39 sn «Kendiliğinden yazılır» — Kira kalemi: yeşil sabit gider şeridi, yazılmış kira
+41–66 sn «Fatura geldi ama…» — Elektrik · ÖDENECEK · 3.450 · vade · EKLE
+69–73 sn «Ana ekranda hatırlatılır» — «Ödenecek 3.450 ₺ · vade …» satırı
+73–84 sn «Öde'ye basın» — ÖDE → Banka → satır ÖDENDİ
+84–88 sn «Hepsi tek ekranda» — Giderler listesi
+88–97 sn «Raporlarda da…» — Raporlar → Giderler kartı (Satış − alış − gider)
+97–102 sn kapanış — ana ekran
+
+Not: Kayıt uygulamanın kendisinden, iPhone 16 Pro ölçüsünde alındı; 9:41 durum çubuğu ve ev çizgisi payı eklendi. Geçiş animasyonları akıcı görünsün diye yarı hızda oynatıldı. Tüm isimler ve tutarlar uydurmadır.
