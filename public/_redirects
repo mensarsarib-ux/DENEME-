@@ -1,0 +1,2 @@
+# /app altındaki adresler web uygulamasını açar (uygulama tek sayfadır)
+/app/*  /app  200

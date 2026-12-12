@@ -304,3 +304,27 @@ html.is-site body { margin: 0; background: var(--bg); color: var(--text); font: 
 .site .sectors-light a:hover { color: var(--blue); border-color: var(--blue); background: var(--card); }
 .site .sectors-light a[aria-current] { background: var(--blue); border-color: var(--blue); color: #fff; }
 .site .phero .lead a { color: #fff; }
+
+/* ---------- Rehber yazıları ---------- */
+.site .yazi-bilgi { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; }
+.site .yazi { font-size: 1.06rem; line-height: 1.7; }
+.site .yazi h2 { margin: 40px 0 12px; font-size: clamp(1.35rem, 2.6vw, 1.7rem); line-height: 1.2; letter-spacing: -0.01em; }
+.site .yazi h2:first-child { margin-top: 0; }
+.site .yazi h3 { margin: 24px 0 8px; font-size: 1.12rem; }
+.site .yazi p { margin: 0 0 14px; }
+.site .yazi ul, .site .yazi ol { margin: 0 0 16px; padding-left: 1.3em; }
+.site .yazi li { margin: 0 0 8px; }
+.site .yazi .tablo { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.site .yazi table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.site .yazi th, .site .yazi td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.site .yazi td:nth-child(2) { white-space: normal; min-width: 9em; }
+.site .yazi thead th { color: var(--muted); font-weight: 600; font-size: 0.88rem; }
+.site .yazi tbody tr:last-child td { border-bottom: 0; }
+.site .yazi .msg { margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 14px; background: var(--card); font-size: 1rem; line-height: 1.55; }
+.site .yazi-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 32px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: inherit; text-decoration: none; }
+.site .yazi-cta b { display: block; margin-bottom: 4px; font-size: 1.08rem; }
+.site .yazi-cta > span:first-child { flex: 1 1 18em; color: var(--muted); }
+.site .yazi-cta b { color: var(--text); }
+.site .yazi-cta:hover { border-color: var(--blue); }
+.site .bulunamadi { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; }
+@media (max-width: 640px) { .site .yazi { font-size: 1rem; } .site .yazi th, .site .yazi td { padding: 9px 10px; font-size: 0.88rem; } }

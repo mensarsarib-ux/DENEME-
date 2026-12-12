@@ -36,8 +36,8 @@
         document.documentElement.className += app ? " is-app" : " is-site";
       })();
     </script>
-    <title>Hesabım Muhasebe – Veresiye Defteri, Cari Hesap, Stok ve Gider Takibi</title>
-    <meta name="description" content="Esnaf ve küçük işletmeler için veresiye defteri uygulaması: müşteri ve tedarikçi cari hesapları, stok, gider ve kasa takibi, PDF ekstre ve WhatsApp borç hatırlatma. iPhone'da; Android yakında." />
+    <title>Hesabım Muhasebe – Veresiye Defteri, Cari Hesap ve Stok Takibi</title>
+    <meta name="description" content="Esnaf ve küçük işletmeler için veresiye defteri uygulaması: cari hesap, stok, gider ve kasa takibi, PDF ekstre ve WhatsApp'tan borç hatırlatma. iPhone'da." />
     <link rel="canonical" href="https://hesabimmuhasebe.com/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="apple-itunes-app" content="app-id=6826814944" />
@@ -60,8 +60,21 @@
             "@id": "https://hesabimmuhasebe.com/#org",
             "name": "Hesabım Muhasebe",
             "url": "https://hesabimmuhasebe.com/",
-            "logo": "https://hesabimmuhasebe.com/logo.svg",
-            "email": "destek@hesabimmuhasebe.com"
+            "logo": "https://hesabimmuhasebe.com/mail-logo.png",
+            "email": "destek@hesabimmuhasebe.com",
+            "sameAs": [
+              "https://apps.apple.com/tr/app/id6826814944",
+              "https://www.instagram.com/hesabimmuhasebe/"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://hesabimmuhasebe.com/#website",
+            "url": "https://hesabimmuhasebe.com/",
+            "name": "Hesabım Muhasebe",
+            "alternateName": ["Hesabım", "hesabimmuhasebe.com"],
+            "inLanguage": "tr",
+            "publisher": { "@id": "https://hesabimmuhasebe.com/#org" }
           },
           {
             "@type": "MobileApplication",
@@ -104,6 +117,7 @@
             <a href="/ozellikler/">Özellikler</a>
             <a href="/sektorler/">Sektörler</a>
             <a href="/nasil-calisir">Nasıl çalışır</a>
+            <a href="/rehber/">Rehber</a>
             <a href="/fiyatlar">Fiyatlar</a>
             <a href="/guvenlik">Güvenlik</a>
             <a href="/sss">SSS</a>
@@ -121,6 +135,7 @@
           <a href="/ozellikler/">Özellikler</a>
           <a href="/sektorler/">Sektörler</a>
           <a href="/nasil-calisir">Nasıl çalışır</a>
+          <a href="/rehber/">Rehber</a>
           <a href="/fiyatlar">Fiyatlar</a>
           <a href="/guvenlik">Güvenlik</a>
           <a href="/sss">SSS</a>
@@ -261,6 +276,30 @@
           </div>
         </section>
 
+        <!-- Rehber: uzun yazılar -->
+        <section class="sec">
+          <div class="wrap">
+            <div class="sec-head"><div><p class="kicker">Rehber</p><h2 class="h2">Veresiye, cari ve stok üzerine sade anlatımlar.</h2></div><a class="more" href="/rehber/">Tüm yazılar</a></div>
+            <div class="grid">
+              <a class="card" href="/rehber/veresiye-defteri-nasil-tutulur">
+                <h3>Veresiye defteri nasıl tutulur?</h3>
+                <p>Hangi bilgiler yazılır, örnek tablo, sık yapılan beş hata ve telefona geçiş.</p>
+                <span class="more">Yazıyı okuyun</span>
+              </a>
+              <a class="card" href="/rehber/borc-hatirlatma-mesaji-ornekleri">
+                <h3>Borç hatırlatma mesajı örnekleri</h3>
+                <p>Kopyalayıp gönderebileceğiniz 12 kibar mesaj ve hatırlatmanın zamanlaması.</p>
+                <span class="more">Yazıyı okuyun</span>
+              </a>
+              <a class="card" href="/rehber/cari-hesap-nedir">
+                <h3>Cari hesap nedir, nasıl takip edilir?</h3>
+                <p>Borç, alacak, bakiye; müşteri ve tedarikçi carisi; takip yöntemleri.</p>
+                <span class="more">Yazıyı okuyun</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
         <section class="cta">
           <div class="wrap cta-in">
             <h2>Defterinizi bugün telefona taşıyın.</h2>
@@ -285,11 +324,11 @@
           <div class="ftr-brand">
             <a class="brand" href="/"><img src="/logo.svg" width="32" height="32" alt="" /><span>Hesabım <b>Muhasebe</b></span></a>
             <p>Esnaf ve küçük işletmeler için veresiye defteri, cari hesap, stok, gider ve kasa takibi.</p>
-            <a class="mail" href="mailto:destek@hesabimmuhasebe.com">destek@hesabimmuhasebe.com</a>
+            <!--email_off--><a class="mail" href="mailto:destek@hesabimmuhasebe.com">destek@hesabimmuhasebe.com</a><!--/email_off-->
           </div>
-          <nav aria-label="Ürün"><h3>Ürün</h3><a href="/ozellikler/">Özellikler</a><a href="/sektorler/">Sektörler</a><a href="/nasil-calisir">Nasıl çalışır</a><a href="/fiyatlar">Fiyatlar</a><a href="/guvenlik">Güvenlik</a><a href="/sss">SSS</a><a class="js-store" data-store="auto" href="https://apps.apple.com/tr/app/id6826814944">Uygulamayı indir</a><a href="/app" rel="nofollow">Giriş yap</a></nav>
-          <nav aria-label="Destek"><h3>Destek</h3><a href="/destek.html">Yardım ve destek</a><a href="/hesap-sil.html">Hesap silme</a><a href="/en/support.html" hreflang="en">English</a><a href="/de/hilfe.html" hreflang="de">Deutsch</a></nav>
-          <nav aria-label="Yasal"><h3>Yasal</h3><a href="/gizlilik.html">Gizlilik politikası</a><a href="/kvkk.html">KVKK aydınlatma metni</a><a href="/kullanim-kosullari.html">Kullanım koşulları</a><a href="/cerez-politikasi.html">Çerez politikası</a><button type="button" class="lnk js-cookie-prefs">Çerez tercihleri</button></nav>
+          <nav aria-label="Ürün"><h3>Ürün</h3><a href="/ozellikler/">Özellikler</a><a href="/sektorler/">Sektörler</a><a href="/nasil-calisir">Nasıl çalışır</a><a href="/rehber/">Rehber</a><a href="/fiyatlar">Fiyatlar</a><a href="/guvenlik">Güvenlik</a><a href="/sss">SSS</a><a class="js-store" data-store="auto" href="https://apps.apple.com/tr/app/id6826814944">Uygulamayı indir</a><a href="/app" rel="nofollow">Giriş yap</a></nav>
+          <nav aria-label="Destek"><h3>Destek</h3><a href="/destek">Yardım ve destek</a><a href="/hesap-sil">Hesap silme</a><a href="/en/support" hreflang="en">English</a><a href="/de/hilfe" hreflang="de">Deutsch</a></nav>
+          <nav aria-label="Yasal"><h3>Yasal</h3><a href="/gizlilik">Gizlilik politikası</a><a href="/kvkk">KVKK aydınlatma metni</a><a href="/kullanim-kosullari">Kullanım koşulları</a><a href="/cerez-politikasi">Çerez politikası</a><button type="button" class="lnk js-cookie-prefs">Çerez tercihleri</button></nav>
         </div>
         <div class="wrap ftr-bot"><span>© 2026 Hesabım Muhasebe</span><span>Apple, App Store; Google Play ilgili şirketlerin ticari markalarıdır.</span></div>
       </footer>
@@ -319,7 +358,7 @@
       <!-- Çerez tercihleri: yalnızca isteğe bağlı bir ölçüm/reklam aracı eklendiğinde kendiliğinden açılır -->
       <div class="cookie" id="cerez" role="dialog" aria-labelledby="cerez-baslik" hidden>
         <h2 id="cerez-baslik">Çerez tercihleri</h2>
-        <p>Sitenin çalışması için gereken zorunlu çerezler her zaman açıktır. Analiz ve pazarlama çerezleri yalnızca onay verirseniz çalışır. <a href="/cerez-politikasi.html">Çerez politikası</a></p>
+        <p>Sitenin çalışması için gereken zorunlu çerezler her zaman açıktır. Analiz ve pazarlama çerezleri yalnızca onay verirseniz çalışır. <a href="/cerez-politikasi">Çerez politikası</a></p>
         <div class="cookie-opts" hidden>
           <label><input type="checkbox" checked disabled /> Zorunlu çerezler</label>
           <label><input type="checkbox" id="cerez-analiz" /> Analiz çerezleri</label>

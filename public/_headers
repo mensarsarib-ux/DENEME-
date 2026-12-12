@@ -1,0 +1,7 @@
+# Web uygulaması arama sonuçlarında görünmesin
+/app
+  X-Robots-Tag: noindex
+
+# Derlenen dosyaların adında içerik özeti var; uzun süre önbellekte kalabilir
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

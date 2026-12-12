@@ -12,8 +12,12 @@ Cloudflare Pages: /fiyatlar -> fiyatlar.html, /ozellikler/ -> ozellikler/index.h
 """
 import json
 import os
+import sys
 import re
 from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rehber import REHBER, YAYIN  # noqa: E402
 
 KOK = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PUB = os.path.join(KOK, "public")
@@ -53,6 +57,7 @@ NAV = [
     ("ozellikler", "/ozellikler/", "Özellikler"),
     ("sektorler", "/sektorler/", "Sektörler"),
     ("nasil", "/nasil-calisir", "Nasıl çalışır"),
+    ("rehber", "/rehber/", "Rehber"),
     ("fiyatlar", "/fiyatlar", "Fiyatlar"),
     ("guvenlik", "/guvenlik", "Güvenlik"),
     ("sss", "/sss", "SSS"),
@@ -205,7 +210,7 @@ SECTORS = [
 # ---------------------------------------------------------------- özellik ayrıntıları
 DETAIL = {
     "cari": {
-        "baslik": "Veresiye defteri ve cari hesap takibi",
+        "baslik": "Veresiye defteri ve cari hesap takip programı",
         "desc": "Müşteri ve tedarikçi cari hesaplarını telefonda tutun: satış, tahsilat, alış, ödeme, devir, iade ve indirim. Bakiye kendiliğinden hesaplanır.",
         "h1": "Kimin ne kadar borcu var, bir bakışta.",
         "lead": "Müşteri ve tedarikçilerinizin hesabını tek dokunuşla tutun. Satış, tahsilat, alış ve ödeme girildikçe bakiye kendiliğinden hesaplanır.",
@@ -220,7 +225,7 @@ DETAIL = {
         "sss": ["ekstre", "ekip", "kasa"], "ilgili": ["pdf", "kasa", "stok"],
     },
     "stok": {
-        "baslik": "Stok takibi uygulaması",
+        "baslik": "Stok takip programı ve uygulaması",
         "desc": "Ürünlerinizi 20 farklı birimle ekleyin; alış, satış, giriş ve çıkışla stok her an güncel. Satış müşterinin, alış tedarikçinin hesabına işlenir.",
         "h1": "Mal girer, mal çıkar; stok kendini tutar.",
         "lead": "Ürünlerinizi birimiyle ekleyin; alış, satış, giriş ve çıkışla eldeki miktar her an güncel kalsın. Satışlar müşterinin, alışlar tedarikçinin hesabına kendiliğinden işlensin.",
@@ -235,7 +240,7 @@ DETAIL = {
         "sss": ["birim", "stokgider"], "ilgili": ["cari", "kasa", "gider"],
     },
     "gider": {
-        "baslik": "Gider takibi uygulaması",
+        "baslik": "Gider takip programı: işletme giderleri",
         "desc": "Kira, fatura ve maaş gibi işletme giderlerini ayrı sekmede tutun. Ödenen ve ödenecek giderleri vadesiyle görün, raporlarda satış − alış − gider farkını izleyin.",
         "h1": "Kira, fatura, maaş: hepsi kayıt altında.",
         "lead": "İşletmenizin giderlerini ayrı bir sekmede tutun; ödenenleri ve ödenecekleri ayrı görün, vadesi gelen faturayı kaçırmayın.",
@@ -250,7 +255,7 @@ DETAIL = {
         "sss": ["vade", "kasa"], "ilgili": ["kasa", "cari", "stok"],
     },
     "kasa": {
-        "baslik": "Kasa, nakit akışı ve raporlar",
+        "baslik": "Kasa takibi, nakit akışı ve raporlar",
         "desc": "Nakit ve banka bakiyeniz, aylık giren ve çıkan para, geciken alacaklar ve dönem raporları tek uygulamada.",
         "h1": "Kasada ne var, bu ay ne girdi ne çıktı?",
         "lead": "Nakit ve banka bakiyeniz, ay ay giren ve çıkan para, geciken alacaklar ve dönem raporları tek yerde.",
@@ -265,7 +270,7 @@ DETAIL = {
         "sss": ["kasa", "internet"], "ilgili": ["cari", "gider", "pdf"],
     },
     "pdf": {
-        "baslik": "PDF cari hesap ekstresi ve WhatsApp borç hatırlatma",
+        "baslik": "Cari hesap ekstresi (PDF) ve borç hatırlatma",
         "desc": "Cari hesap ekstresini PDF olarak oluşturup WhatsApp, e-posta ya da mesajla gönderin. Borcu olan müşteriye kibar hatırlatma tek dokunuşla.",
         "h1": "Ekstreyi gönderin, borcu kibarca hatırlatın.",
         "lead": "Cari hesap ekstresini PDF olarak oluşturun, WhatsApp'tan ya da e-postayla gönderin. Borcu olan müşteriye hazır bir hatırlatma mesajı tek dokunuşla gider.",
@@ -280,7 +285,7 @@ DETAIL = {
         "sss": ["ekstre", "hatirlatma"], "ilgili": ["cari", "kasa", "ekip"],
     },
     "ekip": {
-        "baslik": "Ekiple birlikte kullanım",
+        "baslik": "Ekiple birlikte kullanım: ortak defter",
         "desc": "Çalışanınızı ya da ortağınızı ekibe davet edin; herkes kendi telefonundan aynı işletmenin hesaplarını görsün, kayıtlar anında eşitlensin.",
         "h1": "Aynı defter, herkesin telefonunda.",
         "lead": "Çalışanınızı ya da ortağınızı ekibe davet edin; herkes kendi telefonundan aynı işletmenin hesaplarını görsün, kayıtlar anında eşitlensin.",
@@ -354,11 +359,11 @@ def footer():
           <div class="ftr-brand">
             <a class="brand" href="/"><img src="/logo.svg" width="32" height="32" alt="" /><span>Hesabım <b>Muhasebe</b></span></a>
             <p>Esnaf ve küçük işletmeler için veresiye defteri, cari hesap, stok, gider ve kasa takibi.</p>
-            <a class="mail" href="mailto:destek@hesabimmuhasebe.com">destek@hesabimmuhasebe.com</a>
+            <!--email_off--><a class="mail" href="mailto:destek@hesabimmuhasebe.com">destek@hesabimmuhasebe.com</a><!--/email_off-->
           </div>
           <nav aria-label="Ürün"><h3>Ürün</h3>{urun}<a class="js-store" data-store="auto" href="{IOS}">Uygulamayı indir</a><a href="/app" rel="nofollow">Giriş yap</a></nav>
-          <nav aria-label="Destek"><h3>Destek</h3><a href="/destek.html">Yardım ve destek</a><a href="/hesap-sil.html">Hesap silme</a><a href="/en/support.html" hreflang="en">English</a><a href="/de/hilfe.html" hreflang="de">Deutsch</a></nav>
-          <nav aria-label="Yasal"><h3>Yasal</h3><a href="/gizlilik.html">Gizlilik politikası</a><a href="/kvkk.html">KVKK aydınlatma metni</a><a href="/kullanim-kosullari.html">Kullanım koşulları</a><a href="/cerez-politikasi.html">Çerez politikası</a><button type="button" class="lnk js-cookie-prefs">Çerez tercihleri</button></nav>
+          <nav aria-label="Destek"><h3>Destek</h3><a href="/destek">Yardım ve destek</a><a href="/hesap-sil">Hesap silme</a><a href="/en/support" hreflang="en">English</a><a href="/de/hilfe" hreflang="de">Deutsch</a></nav>
+          <nav aria-label="Yasal"><h3>Yasal</h3><a href="/gizlilik">Gizlilik politikası</a><a href="/kvkk">KVKK aydınlatma metni</a><a href="/kullanim-kosullari">Kullanım koşulları</a><a href="/cerez-politikasi">Çerez politikası</a><button type="button" class="lnk js-cookie-prefs">Çerez tercihleri</button></nav>
         </div>
         <div class="wrap ftr-bot"><span>© 2026 Hesabım Muhasebe</span><span>Apple, App Store; Google Play ilgili şirketlerin ticari markalarıdır.</span></div>
       </footer>
@@ -378,7 +383,7 @@ def footer():
       <!-- Çerez tercihleri: yalnızca isteğe bağlı bir ölçüm/reklam aracı eklendiğinde kendiliğinden açılır -->
       <div class="cookie" id="cerez" role="dialog" aria-labelledby="cerez-baslik" hidden>
         <h2 id="cerez-baslik">Çerez tercihleri</h2>
-        <p>Sitenin çalışması için gereken zorunlu çerezler her zaman açıktır. Analiz ve pazarlama çerezleri yalnızca onay verirseniz çalışır. <a href="/cerez-politikasi.html">Çerez politikası</a></p>
+        <p>Sitenin çalışması için gereken zorunlu çerezler her zaman açıktır. Analiz ve pazarlama çerezleri yalnızca onay verirseniz çalışır. <a href="/cerez-politikasi">Çerez politikası</a></p>
         <div class="cookie-opts" hidden>
           <label><input type="checkbox" checked disabled /> Zorunlu çerezler</label>
           <label><input type="checkbox" id="cerez-analiz" /> Analiz çerezleri</label>
@@ -457,8 +462,17 @@ def steps(items):
     return f'            <ol class="steps">\n{lis}\n            </ol>'
 
 # ---------------------------------------------------------------- sayfa iskeleti
-def page(path, title, desc, body, active, ld=None, og_title=None):
+def kisa_baslik(title):
+    """Arama sonucunda kesilmesin diye uzun başlıklarda marka eki kısaltılır (en çok ~65 karakter)"""
+    ek = " – Hesabım Muhasebe"
+    if title.endswith(ek) and len(title) > 65:
+        return title[: -len(ek)] + " – Hesabım"
+    return title
+
+def page(path, title, desc, body, active, ld=None, og_title=None, robots="index, follow, max-image-preview:large", og_type="website"):
     url = SITE + path
+    og_title = og_title or title
+    title = kisa_baslik(title)
     graph = [x for x in (ld or []) if x]
     ld_html = ""
     if graph:
@@ -472,13 +486,13 @@ def page(path, title, desc, body, active, ld=None, og_title=None):
     <title>{esc(title)}</title>
     <meta name="description" content="{esc(desc)}" />
     <link rel="canonical" href="{url}" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content="{robots}" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="apple-itunes-app" content="app-id=6826814944" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="{og_type}" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content="Hesabım Muhasebe" />
-    <meta property="og:title" content="{esc(og_title or title)}" />
+    <meta property="og:title" content="{esc(og_title)}" />
     <meta property="og:description" content="{esc(desc)}" />
     <meta property="og:url" content="{url}" />
     <meta property="og:image" content="{SITE}/site/paylasim.png" />
@@ -565,7 +579,7 @@ def build_features():
 {cta()}'''
     items = [("Özellikler", "/ozellikler/")]
     write("/ozellikler/", "ozellikler/index.html",
-          page("/ozellikler/", "Özellikler – Hesabım Muhasebe", "Hesabım Muhasebe'nin özellikleri: veresiye ve cari hesap, stok takibi, gider takibi, kasa ve raporlar, PDF ekstre ve WhatsApp hatırlatma, ekiple kullanım.",
+          page("/ozellikler/", "Özellikler: cari, stok, gider ve kasa takibi – Hesabım Muhasebe", "Hesabım Muhasebe'nin özellikleri: veresiye ve cari hesap, stok takibi, gider takibi, kasa ve raporlar, PDF ekstre ve WhatsApp hatırlatma, ekiple kullanım.",
                body, ("ozellikler", True), [breadcrumb_ld(items)]), "0.9")
 
     for k, u, t, *_ in FEATURES:
@@ -601,7 +615,7 @@ def build_features():
             <p class="faq-more"><a class="more" href="/sss">Tüm sorular</a></p>
           </div>
         </section>
-
+{rehber_linkleri(k)}
         <section class="sec sec-alt">
           <div class="wrap">
             <div class="sec-head"><h2 class="h2">Diğer özellikler</h2><a class="more" href="/ozellikler/">Tüm özellikler</a></div>
@@ -645,7 +659,7 @@ def build_sectors():
 
 {cta()}'''
     write("/sektorler/", "sektorler/index.html",
-          page("/sektorler/", "Sektörler – Hesabım Muhasebe", "Tekstil, toptancı, bakkal ve market, nalbur, oto tamir, kafe ve restoran, mobilya ve kırtasiye için veresiye, cari hesap, stok ve gider takibi.",
+          page("/sektorler/", "Sektörlere göre veresiye, cari ve stok takibi – Hesabım Muhasebe", "Tekstil, toptancı, bakkal ve market, nalbur, oto tamir, kafe ve restoran, mobilya ve kırtasiye için veresiye, cari hesap, stok ve gider takibi.",
                body, ("sektorler", True), [breadcrumb_ld(items)]), "0.8")
 
     for s in SECTORS:
@@ -740,7 +754,7 @@ def build_how():
 
 {cta()}'''
     write("/nasil-calisir", "nasil-calisir.html",
-          page("/nasil-calisir", "Nasıl çalışır – Hesabım Muhasebe", "Hesabım Muhasebe'ye üç adımda başlayın: uygulamayı indirin, telefon numaranızla girin, ilk müşterinizi ekleyin.",
+          page("/nasil-calisir", "Nasıl çalışır? Üç adımda başlayın – Hesabım Muhasebe", "Hesabım Muhasebe'ye üç adımda başlayın: uygulamayı indirin, telefon numaranızla girin, ilk müşterinizi ekleyin.",
                body, ("nasil", True), [breadcrumb_ld(items)]), "0.8")
 
 # ---------------------------------------------------------------- Güvenlik
@@ -749,7 +763,7 @@ def build_security():
     minis = [("Bulutta yedek", "Telefonunuz kaybolsa da hesabınıza girdiğiniz an verileriniz geri gelir."),
              ("Face ID ve parmak izi", "Uygulama kilidiyle defterinizi yalnızca siz açarsınız."),
              ("Güvenli ödeme", "Abonelikler App Store üzerinden; kart bilgileriniz bize gelmez."),
-             ("KVKK uyumlu", 'Defterinize girdiğiniz kayıtlar satılmaz ve reklam için kullanılmaz. <a href="/kvkk.html">KVKK aydınlatma metni</a>')]
+             ("KVKK uyumlu", 'Defterinize girdiğiniz kayıtlar satılmaz ve reklam için kullanılmaz. <a href="/kvkk">KVKK aydınlatma metni</a>')]
     mh = "\n".join(f'              <div class="mini"><h3>{h}</h3><p>{p}</p></div>' for h, p in minis)
     body = f'''{phero(items, "Verileriniz sizde ve güvende.", "Defterinizdeki kayıtlar işletmenizin en değerli bilgisidir. Hesabım onları yedekler, kilitler ve kimseyle paylaşmaz.")}
 
@@ -772,10 +786,10 @@ def build_security():
             </div>
             <div class="note">
               <h3>Belgeler</h3>
-              <p><a href="/kvkk.html">KVKK aydınlatma metni</a></p>
-              <p><a href="/gizlilik.html">Gizlilik politikası</a></p>
-              <p><a href="/kullanim-kosullari.html">Kullanım koşulları</a></p>
-              <p><a href="/hesap-sil.html">Hesap ve veri silme</a></p>
+              <p><a href="/kvkk">KVKK aydınlatma metni</a></p>
+              <p><a href="/gizlilik">Gizlilik politikası</a></p>
+              <p><a href="/kullanim-kosullari">Kullanım koşulları</a></p>
+              <p><a href="/hesap-sil">Hesap ve veri silme</a></p>
             </div>
           </div>
         </section>
@@ -871,13 +885,13 @@ def build_pricing():
                          {"@type": "Offer", "name": "Premium yıllık", "price": "1999.99", "priceCurrency": "TRY"},
                          {"@type": "Offer", "name": "Premium aylık", "price": "299.99", "priceCurrency": "TRY"}]}
     write("/fiyatlar", "fiyatlar.html",
-          page("/fiyatlar", "Fiyatlar – Hesabım Muhasebe", "Başlangıç planı süresiz ücretsiz. Premium yıllık 1.999,99 ₺ (ayda 166,67 ₺) ya da aylık 299,99 ₺: sınırsız işletme, kayıt ve ekip üyesi.",
+          page("/fiyatlar", "Fiyatlar: ücretsiz başlangıç ve Premium – Hesabım Muhasebe", "Başlangıç planı süresiz ücretsiz. Premium yıllık 1.999,99 ₺ (ayda 166,67 ₺) ya da aylık 299,99 ₺: sınırsız işletme, kayıt ve ekip üyesi.",
                body, ("fiyatlar", True), [breadcrumb_ld(items), offers]), "0.9")
 
 # ---------------------------------------------------------------- SSS
 def build_faq():
     items = [("Sık sorulan sorular", "/sss")]
-    lead = 'Hesabım hakkında en çok sorulan soruların yanıtları. Aradığınızı bulamazsanız <a href="mailto:destek@hesabimmuhasebe.com">destek@hesabimmuhasebe.com</a> adresine yazın.'
+    lead = 'Hesabım hakkında en çok sorulan soruların yanıtları. Aradığınızı bulamazsanız <!--email_off--><a href="mailto:destek@hesabimmuhasebe.com">destek@hesabimmuhasebe.com</a><!--/email_off--> adresine yazın.'
     body = f'''{phero(items, "Merak ettikleriniz", lead, show_stores=False)}
 
         <section class="sec">
@@ -885,7 +899,7 @@ def build_faq():
             <div class="faq">
 {faq_html(SSS_SIRA)}
             </div>
-            <p class="faq-more">Daha fazla yardım için <a href="/destek.html">yardım ve destek</a> sayfasına bakın.</p>
+            <p class="faq-more">Daha fazla yardım için <a href="/destek">yardım ve destek</a> sayfasına bakın.</p>
           </div>
         </section>
 
@@ -910,6 +924,7 @@ def build_home():
                 <span class="more">{m}</span>
               </a>''' for u, ic, c, t, p, m in kesfet)
     sec = sector_chips() + '<a class="all" href="/sektorler/">Tüm sektörler</a>'
+    rehber_one = "\n".join(rehber_kart(x) for x in ["veresiye-defteri-nasil-tutulur", "borc-hatirlatma-mesaji-ornekleri", "cari-hesap-nedir"])
     return f'''    <div id="site" class="site">
 {header(("", False))}
 
@@ -978,12 +993,201 @@ def build_home():
           </div>
         </section>
 
+        <!-- Rehber: uzun yazılar -->
+        <section class="sec">
+          <div class="wrap">
+            <div class="sec-head"><div><p class="kicker">Rehber</p><h2 class="h2">Veresiye, cari ve stok üzerine sade anlatımlar.</h2></div><a class="more" href="/rehber/">Tüm yazılar</a></div>
+            <div class="grid">
+{rehber_one}
+            </div>
+          </div>
+        </section>
+
 {cta()}
       </main>
 
 {footer()}
     </div>
 '''
+
+# ---------------------------------------------------------------- Rehber (uzun yazılar)
+REHBER_AD = {r["slug"]: r for r in REHBER}
+# Özellik sayfalarında gösterilecek ilgili rehber yazıları
+OZELLIK_REHBER = {
+    "cari": ["veresiye-defteri-nasil-tutulur", "cari-hesap-nedir"],
+    "pdf": ["cari-hesap-ekstresi-nedir", "borc-hatirlatma-mesaji-ornekleri"],
+    "stok": ["stok-takibi-nasil-yapilir"],
+    "gider": ["isletme-giderleri-nasil-takip-edilir"],
+    "kasa": ["on-muhasebe-nedir"],
+}
+AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+def tarih_tr(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)} {AYLAR[int(m)]} {y}"
+
+def rehber_kart(slug):
+    r = REHBER_AD[slug]
+    return f"""              <a class="card" href="/rehber/{slug}">
+                <h3>{r["h1"]}</h3>
+                <p>{r["kart"]}</p>
+                <span class="more">Yazıyı okuyun</span>
+              </a>"""
+
+def rehber_linkleri(ozellik):
+    """Özellik sayfasının altında ilgili rehber yazılarına bağlantı (yoksa boş)"""
+    slugs = OZELLIK_REHBER.get(ozellik, [])
+    if not slugs:
+        return ""
+    kartlar = "\n".join(rehber_kart(x) for x in slugs)
+    return f"""
+        <section class="sec">
+          <div class="wrap">
+            <div class="sec-head"><h2 class="h2">Rehberden</h2><a class="more" href="/rehber/">Tüm yazılar</a></div>
+            <div class="grid">
+{kartlar}
+            </div>
+          </div>
+        </section>
+"""
+
+def build_guides():
+    kartlar = "\n".join(rehber_kart(r["slug"]) for r in REHBER)
+    items = [("Rehber", "/rehber/")]
+    body = f"""{phero(items, "Esnaf ve küçük işletme rehberi", "Veresiye, cari hesap, stok ve gider takibi üzerine sade anlatımlar, örnek tablolar ve hazır mesajlar.", show_stores=False)}
+
+        <section class="sec sec-alt">
+          <div class="wrap">
+            <h2 class="h2">Tüm yazılar</h2>
+            <div class="grid">
+{kartlar}
+            </div>
+          </div>
+        </section>
+
+{cta()}"""
+    liste_ld = {"@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/rehber/{r['slug']}", "name": r["h1"]} for i, r in enumerate(REHBER)]}
+    write("/rehber/", "rehber/index.html",
+          page("/rehber/", "Rehber: veresiye, cari hesap, stok ve gider takibi – Hesabım Muhasebe",
+               "Esnaf ve küçük işletmeler için rehber: veresiye defteri nasıl tutulur, cari hesap nedir, borç hatırlatma mesajı örnekleri, stok ve gider takibi.",
+               body, ("rehber", True), [breadcrumb_ld(items), liste_ld]), "0.8")
+
+    for r in REHBER:
+        u = f"/rehber/{r['slug']}"
+        items = [("Rehber", "/rehber/"), (r["h1"], u)]
+        sss = "\n".join(f"              <details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in r["sss"])
+        ilgili = "\n".join(rehber_kart(x) for x in r["ilgili"])
+        f = FEAT[r["ozellik"]]
+        body = f"""{phero(items, r["h1"], r["lead"], show_stores=False)}
+
+        <section class="sec">
+          <div class="wrap narrow">
+            <p class="yazi-bilgi">Hesabım Muhasebe ekibi · Güncelleme: <time datetime="{YAYIN}">{tarih_tr(YAYIN)}</time></p>
+            <article class="yazi">
+{r["govde"].strip()}
+            </article>
+            <a class="yazi-cta" href="{f[1]}">
+              <span><b>{f[2]}</b>{f[3]}</span>
+              <span class="more">Özelliği inceleyin</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="sec sec-alt">
+          <div class="wrap narrow">
+            <p class="kicker">Sık sorulan sorular</p>
+            <h2 class="h2">Kısa yanıtlar</h2>
+            <div class="faq">
+{sss}
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <div class="wrap">
+            <div class="sec-head"><h2 class="h2">İlgili yazılar</h2><a class="more" href="/rehber/">Tüm yazılar</a></div>
+            <div class="grid">
+{ilgili}
+            </div>
+          </div>
+        </section>
+
+{cta()}"""
+        makale = {"@type": "Article", "headline": r["h1"], "description": r["desc"], "inLanguage": "tr",
+                  "datePublished": YAYIN, "dateModified": YAYIN, "mainEntityOfPage": SITE + u,
+                  "image": SITE + "/site/paylasim.png",
+                  "author": {"@type": "Organization", "name": "Hesabım Muhasebe", "url": SITE + "/"},
+                  "publisher": {"@type": "Organization", "name": "Hesabım Muhasebe", "logo": {"@type": "ImageObject", "url": SITE + "/mail-logo.png"}}}
+        write(u, f"rehber/{r['slug']}.html",
+              page(u, f"{r['baslik']} – Hesabım Muhasebe", r["desc"], body, ("rehber", False), [breadcrumb_ld(items), makale], og_type="article"), "0.7")
+
+# ---------------------------------------------------------------- 404 sayfası
+def build_404():
+    """Bulunmayan adresler için gerçek 404 sayfası (bu dosya varken Cloudflare Pages bilinmeyen adreslere 404 döner)"""
+    baglantilar = "".join(f'<a class="btn btn-ghost" href="{u}">{t}</a>' for _, u, t in NAV)
+    body = f"""        <section class="phero">
+          <div class="wrap phero-in">
+            <h1>Aradığınız sayfa bulunamadı.</h1>
+            <p class="lead">Adres değişmiş ya da yanlış yazılmış olabilir. Aşağıdaki sayfalardan devam edebilirsiniz.</p>
+            <p class="bulunamadi"><a class="btn btn-pri" href="/">Ana sayfa</a>{baglantilar}</p>
+          </div>
+        </section>"""
+    html = page("/404", "Sayfa bulunamadı – Hesabım Muhasebe", "Aradığınız sayfa bulunamadı.", body, ("", False), robots="noindex, follow")
+    html = html.replace(f'    <link rel="canonical" href="{SITE}/404" />\n', "")
+    with open(os.path.join(PUB, "404.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+
+# ---------------------------------------------------------------- elle yazılmış sayfaların düzeltmeleri
+# Destek üçlüsü birbirinin dil karşılığıdır
+DESTEK_DIL = [("tr", "/destek"), ("en", "/en/support"), ("de", "/de/hilfe")]
+
+def fix_static():
+    """
+    public/ altındaki elle yazılmış sayfalar (destek, yasal metinler, Android kopyaları) için:
+    asıl adres etiketi (canonical), .html uzantısız iç bağlantılar, e-posta gizlemesinin kapatılması.
+    Android kopyaları asıl sayfayı gösterir; indir sayfası dizine alınmaz. Tekrar çalıştırmak güvenlidir.
+    """
+    uretilen = {os.path.normpath(os.path.join(PUB, "404.html")), os.path.normpath(os.path.join(PUB, "sss.html")),
+                os.path.normpath(os.path.join(PUB, "fiyatlar.html")), os.path.normpath(os.path.join(PUB, "guvenlik.html")),
+                os.path.normpath(os.path.join(PUB, "nasil-calisir.html"))}
+    n = 0
+    for kok, _, dosyalar in os.walk(PUB):
+        rel_kok = os.path.relpath(kok, PUB).replace(os.sep, "/")
+        if rel_kok.split("/")[0] in ("ozellikler", "sektorler", "rehber", "site", "tanitim"):
+            continue
+        for ad in dosyalar:
+            if not ad.endswith(".html"):
+                continue
+            tam = os.path.normpath(os.path.join(kok, ad))
+            if tam in uretilen:
+                continue
+            rel = ("" if rel_kok == "." else rel_kok + "/") + ad[:-5]
+            adres = "/" + rel
+            asil = adres[len("/android"):] if adres.startswith("/android/") else adres
+            h = open(tam, encoding="utf-8").read()
+            eski = h
+            # iç bağlantılarda .html yok (sunucu zaten uzantısız adrese yönlendiriyor)
+            h = re.sub(r'href="(/[^"#?]*?)\.html(["#?])', r'href="\1\2', h)
+            # e-posta bağlantıları Cloudflare tarafından gizlenmesin (botlar için bozuk bağlantı üretiyor)
+            h = re.sub(r'(?<!<!--email_off-->)(<a\b[^>]*href="mailto:[^"]+"[^>]*>.*?</a>)', r"<!--email_off-->\1<!--/email_off-->", h, flags=re.S)
+            ekler = []
+            if 'rel="canonical"' not in h:
+                ekler.append(f'<link rel="canonical" href="{SITE}{asil}" />')
+            if adres == "/indir" and 'name="robots"' not in h:
+                ekler.append('<meta name="robots" content="noindex, follow" />')
+            if any(adres == u for _, u in DESTEK_DIL) and "hreflang=" not in h.split("</head>")[0]:
+                ekler += [f'<link rel="alternate" hreflang="{d}" href="{SITE}{u}" />' for d, u in DESTEK_DIL]
+            if ekler:
+                h = re.sub(r"(</title>)", lambda m: m.group(1) + "".join("\n  " + e for e in ekler), h, count=1)
+            if h != eski:
+                open(tam, "w", encoding="utf-8").write(h)
+                n += 1
+    return n
+
+def robots():
+    open(os.path.join(PUB, "robots.txt"), "w").write(
+        "User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /cdn-cgi/\n\nSitemap: https://hesabimmuhasebe.com/sitemap.xml\n")
 
 def update_index(block):
     p = os.path.join(KOK, "index.html")
@@ -994,8 +1198,9 @@ def update_index(block):
     open(p, "w", encoding="utf-8").write(s)
 
 def sitemap():
-    extra = [("/destek.html", "0.5"), ("/gizlilik.html", "0.3"), ("/kvkk.html", "0.3"), ("/kullanim-kosullari.html", "0.3"),
-             ("/cerez-politikasi.html", "0.2"), ("/en/support.html", "0.3"), ("/de/hilfe.html", "0.3")]
+    # Sunucu .html uzantılı adresleri uzantısıza yönlendirir; haritada yalnızca son adresler yer alır
+    extra = [("/destek", "0.5"), ("/gizlilik", "0.3"), ("/kvkk", "0.3"), ("/kullanim-kosullari", "0.3"),
+             ("/cerez-politikasi", "0.2"), ("/en/support", "0.3"), ("/de/hilfe", "0.3")]
     urls = [("/", "1.0")] + PAGES + extra
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:
@@ -1010,6 +1215,11 @@ if __name__ == "__main__":
     build_security()
     build_pricing()
     build_faq()
+    build_guides()
+    build_404()
     update_index(build_home())
     sitemap()
+    robots()
+    duzeltilen = fix_static()
+    print(f"{duzeltilen} elle yazılmış sayfa düzeltildi")
     print(f"{len(PAGES)} alt sayfa + ana sayfa üretildi")
