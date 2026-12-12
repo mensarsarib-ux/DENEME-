@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<!-- Stok reklamı: hesabim-ekleme / hesabim-paylas reklamlarıyla aynı görünüm.
+     Kaynak: ../stok-kayit/out/stok-seslendirmeli-9x16.mp4 (rec/ altına 30 fps kare olarak çıkarılır).
+     Sessiz aralıklar hızlandırılır; seslendirmeli aralıklar 1x oynar. ?h=1350 → 4:5 sürüm. -->
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  body{width:1080px;overflow:hidden;position:relative;color:#f4f8f8;
+       font-family:"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif;}
+  #stage{position:absolute;left:0;top:0;width:1080px;overflow:hidden;
+         background:radial-gradient(70% 50% at 50% 45%, #0d2226 0%, #071114 55%, #030708 100%);}
+  .el{position:absolute;opacity:0;}
+  .c{left:0;right:0;text-align:center;}
+  #cap{position:absolute;left:0;right:0;text-align:center;z-index:5;font-size:80px;font-weight:800;
+       line-height:1.1;letter-spacing:-1.5px;padding:0 50px;text-shadow:0 4px 24px rgba(0,0,0,.85);}
+  #cap span{display:inline-block;transition:none;}
+  #cap em{font-style:normal;color:#3DDBB0;}
+  #phone{position:absolute;left:0;top:0;box-sizing:border-box;transform-origin:0 0;
+         background:linear-gradient(150deg,#3b424b 0%,#14181d 22%,#0a0c0f 60%,#262c33 100%);
+         box-shadow:inset 0 0 0 2px #4a525c, inset 0 0 0 5px #0a0c0f, 0 40px 90px rgba(0,0,0,.75);}
+  #screen{position:absolute;overflow:hidden;background:#000;}
+  #screen img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  #shade{position:absolute;left:0;right:0;top:0;z-index:4;pointer-events:none;
+         background:linear-gradient(#030708 0%, rgba(3,7,8,.85) 55%, rgba(3,7,8,0) 100%);}
+  .title{font-size:86px;font-weight:800;line-height:1.12;letter-spacing:-1.5px;padding:0 60px;}
+  .title em{font-style:normal;color:#3DDBB0;}
+  .cta{left:190px;right:190px;height:150px;border-radius:80px;background:#3ec28a;color:#06241a;
+       font-size:70px;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+       box-shadow:0 0 70px rgba(62,194,138,.35);}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shade"></div>
+  <div id="cap"></div>
+  <div id="phone"><div id="screen"><img id="scr" src="rec/f_0001.jpg"></div></div>
+
+  <div class="el c title" id="tBig"></div>
+  <img class="el" id="logo" src="logo_app.png" style="left:380px;width:320px;height:320px;border-radius:70px;box-shadow:0 0 90px rgba(61,219,176,.28);">
+  <div class="el c title" id="tBrand">Hesabım <em>Muhasebe</em></div>
+  <div class="el cta" id="cta">Ücretsiz indir</div>
+  <img class="el" id="badge" src="badge_en.png" style="left:345px;width:390px;height:130px;">
+</div>
+
+<script>
+  const H = parseInt(new URLSearchParams(location.search).get('h') || '1920', 10);
+  const V = H === 1920;                       // 9:16 mi, 4:5 mi
+  const $ = id => document.getElementById(id);
+  const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+  const ease = x => 1 - Math.pow(1-clamp(x), 3);
+  const smooth = x => { x = clamp(x); return x*x*(3-2*x); };
+  document.body.style.height = H + 'px'; $('stage').style.height = H + 'px';
+
+  // ---- Düzen ----
+  const L = V ? { capTop:250, shade:520, phW:880, anchorY:1170, topMin:470, endY:480 }
+              : { capTop:70,  shade:290, phW:640, anchorY:800,  topMin:250, endY:120 };
+  const PAD = Math.round(L.phW*0.018), SW = L.phW - 2*PAD, SH = Math.round(SW*1920/1080), PH = SH + 2*PAD;
+  const phone = $('phone'), screen = $('screen');
+  Object.assign(phone.style, { width:L.phW+'px', height:PH+'px', borderRadius:(L.phW*0.15)+'px' });
+  Object.assign(screen.style, { left:PAD+'px', top:PAD+'px', width:SW+'px', height:SH+'px', borderRadius:(L.phW*0.13)+'px' });
+  $('cap').style.top = L.capTop + 'px';
+  $('shade').style.height = L.shade + 'px';
+  if (!V) $('cap').style.fontSize = '66px';
+
+  // ---- Kurgu: [kaynak başı, kaynak sonu, çıktı süresi] ----
+  const SEGS = [[0,3.6,3.6],[3.6,8.0,2.0],[8.0,14.0,6.0],[14.0,18.8,2.0],[18.8,24.4,5.6],[24.4,27.0,1.733],
+                [27.0,35.3,8.3],[35.3,38.0,1.5],[38.0,42.3,4.3],[42.3,48.6,2.52],[48.6,52.3,3.7],[52.3,55.0,1.5],[55.0,62.0,7.0]];
+  window.SEGS = SEGS;
+  function src(t){ let o = 0;
+    for (const [a,b,d] of SEGS){ if (t < o + d) return a + (t-o)/d*(b-a); o += d; }
+    return 62; }
+  window.TOTAL = SEGS.reduce((s,x)=>s+x[2],0) + 2.5;
+
+  // ---- Başlıklar (kaynak zamanına göre) ----
+  const CAPS = [
+    [0.5, 3.6,  'Stok takibi <em>çok kolay</em>'],
+    [3.6, 8.0,  'Artıya dokun, <em>stok sekmesi</em> aç'],
+    [8.0, 16.5, 'Ürününü <em>ekle</em>'],
+    [16.5,24.4, 'Mal mı aldın? <em>ALIŞ</em>'],
+    [24.4,27.0, 'Stok <em>kendiliğinden</em> artar'],
+    [27.0,32.6, 'Sattın mı? <em>SATIŞ</em>'],
+    [32.6,38.0, 'İade, üretim: <em>GİRİŞ</em>'],
+    [38.0,42.3, 'Fire, numune: <em>ÇIKIŞ</em>'],
+    [42.3,48.6, 'Stok <em>her an güncel</em>'],
+    [48.6,52.3, 'Satış, müşterinin <em>hesabına</em>'],
+    [52.3,57.2, 'Alış, tedarikçinin <em>hesabına</em>'],
+  ];
+  // "Kelime kelime" görünüm için başlığı span'lere böl
+  const capEls = CAPS.map(([a,b,html]) => {
+    const d = document.createElement('div'); d.innerHTML = html; const out = [];
+    d.childNodes.forEach(n => {
+      const isEm = n.nodeType === 1; const words = n.textContent.split(' ').filter(Boolean);
+      words.forEach(w => out.push(isEm ? `<span><em>${w}</em></span>` : `<span>${w}</span>`));
+    });
+    return out.join(' ');
+  });
+
+  // ---- Kamera: [kaynak zamanı, ölçek, odak (ekran yüksekliğinin oranı)] ----
+  const CAM = [[0,1,.5],[2.0,1,.5],[3.0,1.22,.3],[7.6,1.22,.3],[8.6,1.28,.25],[15.0,1.28,.25],[16.3,1,.5],
+               [18.8,1,.5],[19.6,1.22,.45],[22.4,1.22,.45],[23.0,1.15,.4],[24.6,1.15,.4],[25.4,1.25,.3],[27.0,1.25,.3],
+               [27.8,1.22,.45],[29.4,1.22,.45],[30.0,1.15,.4],[31.0,1.15,.4],[31.8,1.25,.3],[33.0,1.22,.4],
+               [42.4,1.22,.4],[43.0,1.25,.25],[45.0,1.25,.25],[46.0,1,.5],[48.5,1,.5],[49.3,1.25,.25],[52.3,1.25,.25],
+               [53.0,1,.5],[55.0,1,.5],[55.8,1.25,.25],[62,1.25,.25]];
+  function cam(s){
+    for (let i=0;i<CAM.length-1;i++){
+      const [t0,s0,f0] = CAM[i], [t1,s1,f1] = CAM[i+1];
+      if (s <= t1){ const p = smooth((s-t0)/(t1-t0)); return [s0+(s1-s0)*p, f0+(f1-f0)*p]; }
+    }
+    const l = CAM[CAM.length-1]; return [l[1], l[2]];
+  }
+
+  let cur = '';
+  async function setSrc(i){
+    const s = `rec/f_${String(i).padStart(4,'0')}.jpg`;
+    if (cur === s) return; cur = s; const img = $('scr'); img.src = s; await img.decode().catch(()=>{});
+  }
+  function show(el, t, t0, t1, y, rise=24){
+    if (t < t0 || t >= t1){ el.style.opacity = 0; return; }
+    const p = ease((t - t0)/0.4), q = 1 - ease((t - (t1 - 0.3))/0.3);
+    el.style.opacity = Math.min(p, t1 === Infinity ? 1 : q);
+    el.style.top = y + 'px';
+    el.style.transform = `translateY(${(1-p)*rise}px)`;
+  }
+
+  const END_TXT = 44.95, END_LOGO = 47.6;   // çıktı zamanı
+
+  window.render = async function(t){
+    const s = src(t);
+    // Telefon
+    const phOut = 1 - ease((t - (END_TXT-0.1))/0.4);
+    phone.style.opacity = phOut;
+    if (phOut > 0){
+      await setSrc(Math.min(1860, Math.max(1, Math.round(s*30)+1)));
+      let [sc, fy] = cam(s);
+      const intro = ease(t/0.6);                       // açılışta hafif yaklaşma
+      sc *= 0.94 + 0.06*intro;
+      let top = L.anchorY - (PAD + fy*SH)*sc;
+      top = Math.max(top, L.topMin);
+      const left = 540 - L.phW*sc/2;
+      phone.style.transform = `translate(${left}px, ${top + (1-phOut)*60}px) scale(${sc})`;
+    }
+    // Başlık
+    const cap = $('cap'); let shown = false;
+    for (let k=0;k<CAPS.length;k++){
+      const [a,b] = CAPS[k];
+      if (s >= a && s < b){
+        if (cap.dataset.k != k){ cap.dataset.k = k; cap.innerHTML = capEls[k]; }
+        const spans = cap.querySelectorAll('span'); const n = spans.length;
+        const t0 = (s - a), dur = Math.min(1.4, (b-a)*0.5);
+        spans.forEach((sp,i) => {
+          const p = ease((t0 - i*dur/n)/0.25);
+          sp.style.opacity = 0.28 + 0.72*p;
+          sp.style.transform = `translateY(${(1-p)*10}px)`;
+        });
+        const fin = 1 - ease((s - (b - 0.25))/0.25);
+        cap.style.opacity = Math.min(ease(t0/0.2), k === CAPS.length-1 ? Math.max(fin, 0) : 1);
+        shown = true; break;
+      }
+    }
+    if (!shown) cap.style.opacity = 0;
+    $('shade').style.opacity = phOut;
+
+    // Kapanış
+    const big = $('tBig');
+    if (!big.innerHTML) big.innerHTML = 'Stok ve cari hesap<br><em>tek uygulamada</em>';
+    show(big, t, END_TXT + 0.15, END_LOGO, V ? 780 : 470, 20);
+    const y = L.endY;
+    show($('logo'), t, END_LOGO, Infinity, y, 12);
+    show($('tBrand'), t, END_LOGO + 0.1, Infinity, y + 380, 14);
+    show($('cta'), t, END_LOGO + 1.0, Infinity, y + 560, 14);
+    show($('badge'), t, END_LOGO + 1.3, Infinity, y + 740, 14);
+  };
+  window.render(0);
+</script>
+</body>
+</html>
