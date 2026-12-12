@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 import Capacitor
 import FBSDKCoreKit
 import FirebaseCore
@@ -8,6 +9,9 @@ import FirebaseAuth
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
+
+    /// Meta olay köprüsü web görünümüne bir kez bağlanır (aynı ad iki kez eklenirse uygulama çöker)
+    private var metaBridgeReady = false
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Meta SDK: otomatik uygulama olayları (yükleme, açılış) için başlat. ATT izni istenmez.
@@ -49,6 +53,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        installMetaBridge()
+    }
+
+    /// Uygulamanın web tarafı (src/lib/metaEvents.ts) Meta'ya olay adını bu köprüden iletir.
+    /// Web görünümü henüz hazır değilse hiçbir şey yapılmaz; uygulama bir sonraki öne gelişinde yeniden denenir.
+    private func installMetaBridge() {
+        if metaBridgeReady { return }
+        guard let controller = window?.rootViewController as? CAPBridgeViewController,
+              let webView = controller.webView else { return }
+        webView.configuration.userContentController.add(self, name: "metaEvents")
+        metaBridgeReady = true
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
@@ -72,4 +87,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+/// Meta (Facebook) uygulama olayları: web tarafı yalnızca olayın adını gönderir, burada Meta SDK'sına iletilir.
+/// Yalnızca aşağıdaki dört ad kabul edilir; başka hiçbir veri (ad, tutar, telefon) alınmaz ve gönderilmez.
+extension AppDelegate: WKScriptMessageHandler {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "metaEvents",
+              let body = message.body as? [String: Any],
+              let name = body["name"] as? String else { return }
+        let allowed: Set<String> = [
+            "fb_mobile_complete_registration",
+            "fb_mobile_tutorial_completion",
+            "fb_mobile_level_achieved",
+            "fb_mobile_achievement_unlocked"
+        ]
+        guard allowed.contains(name) else { return }
+        AppEvents.shared.logEvent(AppEvents.Name(rawValue: name))
+    }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { t } from "../lib/i18n";
 import { haptic } from "../lib/haptics";
+import { metaGuideDone } from "../lib/metaEvents";
 
 /**
  * İlk müşteri rehberi: yeni hesap açan kişiye ilk müşteriyi ve bir satışı adım adım gösterir.
@@ -222,9 +223,11 @@ export default function Guide() {
     writeState(s);
     setStateRaw(s);
   };
-  const finish = () => {
+  /** Rehber biter: completed yalnızca son adımdaki İLERİ ile gelindiyse true (atlanınca false) */
+  const finish = (completed = false) => {
     haptic("light");
     setState("bitti");
+    if (completed) metaGuideDone();
     // Açılış kartı (App) bu olayla çıkar
     window.dispatchEvent(new Event("hesabim:rehber-bitti"));
   };
@@ -250,7 +253,7 @@ export default function Guide() {
   }, [state]);
 
   if (!active || !state) return null;
-  const step = currentStep(finish);
+  const step = currentStep(() => finish(true));
   if (!step) return null;
   const rect = measure(step.targets);
   if (!rect) return null;
@@ -332,7 +335,7 @@ export default function Guide() {
         <h3 className="guide-title">{step.title}</h3>
         <p className="guide-text">{step.text}</p>
         <div className="guide-foot">
-          <button type="button" className="guide-skip" onClick={finish}>
+          <button type="button" className="guide-skip" onClick={() => finish()}>
             {t("Rehberi atla")}
           </button>
           {step.action && (

@@ -21,6 +21,7 @@ import { PartyActionSheet, PartyRow } from "./PartyRow";
 import PartyTabs, { type TabInfo } from "./PartyTabs";
 import { Svg } from "./Icon";
 import { haptic } from "../lib/haptics";
+import { contactPickerAvailable } from "../lib/contacts";
 import { CASH_SALE_PARTY, formatQty, isCritical, qtyOf, unitShort, type Product, type StockMove } from "../data/stock";
 import { expenseTotal, nearestDue, unpaidOf } from "../data/expense";
 
@@ -132,7 +133,13 @@ export default function Dashboard({
   stockMoves = [],
   onSelectProduct = () => undefined,
   onDeleteProduct = () => undefined,
+  nextStep,
+  usage,
 }: {
+  /** "Müşterilerinizi ekleyin" kartı (az müşterisi olan işletme sahibine); verilmezse gösterilmez */
+  nextStep?: { onAdd: () => void; onDismiss: () => void };
+  /** Ücretsiz kullanım notu: etkin sekmede kullanılan ve toplam kayıt hakkı; verilmezse gösterilmez */
+  usage?: { used: number; max: number; onOpen: () => void };
   /** Etkin sekme bir stok sekmesi mi */
   stockActive?: boolean;
   /** Etkin sekme bir gider sekmesi mi */
@@ -536,7 +543,30 @@ export default function Dashboard({
         </div>
 
         <div className="party-list">
-        {rows.length === 0 ? (
+        {nextStep && !searchOpen && (
+          <div className="next-step" role="note">
+            <div className="next-step-text">
+              <strong>{t("Müşterilerinizi ekleyin")}</strong>
+              <p>{t("Kimin ne kadar borcu olduğunu tek ekranda görmek için müşterilerinizi ekleyin.")}</p>
+            </div>
+            <div className="next-step-actions">
+              <button
+                type="button"
+                className="next-step-btn"
+                onClick={() => {
+                  haptic("light");
+                  nextStep.onAdd();
+                }}
+              >
+                {contactPickerAvailable() ? t("Rehberden seç") : t("Yeni müşteri ekle")}
+              </button>
+              <button type="button" className="next-step-close" onClick={nextStep.onDismiss}>
+                {t("Kapat")}
+              </button>
+            </div>
+          </div>
+        )}
+        {rows.length === 0 && nextStep && !searchOpen ? null : rows.length === 0 ? (
           <div className="search-empty">
             <p>
               {searching
@@ -592,6 +622,19 @@ export default function Dashboard({
               </li>
             ))}
           </ul>
+        )}
+        {usage && !searchOpen && (
+          <button
+            type="button"
+            className={`usage-note ${usage.used >= usage.max ? "is-full" : ""}`}
+            onClick={() => {
+              haptic("light");
+              usage.onOpen();
+            }}
+          >
+            <span>{t("Bu sekmede {max} kayıt hakkınızdan {n} tanesini kullandınız.", { max: usage.max, n: usage.used })}</span>
+            <b>{t("Premium'u incele")}</b>
+          </button>
         )}
         </div>
       </section>

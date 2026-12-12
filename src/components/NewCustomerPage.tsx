@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Account, AccountId, Customer, PartyKind } from "../data/mock";
 import { RECUR_PERIODS, nextDate, parseYmd, rebaseLast, skipUntilToday, ymd, type RecurPeriod, type Recurring } from "../data/recurring";
 import { parseAmount } from "../lib/amount";
@@ -69,10 +69,13 @@ export default function NewCustomerPage({
   existingNames,
   initial,
   accounts = [],
+  autoPick = false,
   onSave,
   onBack,
 }: {
   kind: PartyKind;
+  /** Sayfa açılır açılmaz rehber seçicisi açılır (ana sayfadaki "Rehberden seç" kartından gelindiyse) */
+  autoPick?: boolean;
   /** Sabit giderin ödendi olarak yazılacağı hesaplar (yalnızca gider kaleminde) */
   accounts?: Account[];
   /** Gider sekmesine kalem ekleniyor: yalnızca ad (ve not) sorulur, hazır kalemler önerilir */
@@ -177,6 +180,16 @@ export default function NewCustomerPage({
     if (picked.email) setEmail(picked.email);
     haptic("success");
   }
+
+  // Ana sayfadaki karttan gelindiyse rehber bir kez kendiliğinden açılır (yalnızca yerel uygulamada)
+  const autoPicked = useRef(false);
+  useEffect(() => {
+    if (!autoPick || autoPicked.current || expense || initial || !contactPickerAvailable()) return;
+    autoPicked.current = true;
+    void fromContacts();
+    // Yalnızca sayfa açılışında çalışır
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="cust-page">

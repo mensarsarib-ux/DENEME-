@@ -44,7 +44,7 @@ import TeamMemberPage from "./components/TeamMemberPage";
 import type { TeamPerson } from "./lib/cloud";
 import { renameBusiness } from "./lib/cloud";
 import { migrateLocalWorkspaces } from "./lib/migrate";
-import { LIMITS, canAddItem, canAddTab, onPlanChange, type Plan } from "./lib/plan";
+import { CURRENT_PLAN, LIMITS, canAddItem, canAddTab, onPlanChange, type Plan } from "./lib/plan";
 import { syncPlanFromServer } from "./lib/entitlement";
 import { businessPlan, deleteMyAccount, pull, refreshOwnerPlan } from "./lib/cloud";
 import { businessList, listWorkspaces } from "./lib/storage";
@@ -77,6 +77,7 @@ import { setDarkHeader } from "./lib/theme";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
 import IntroSlides, { introDone } from "./components/IntroSlides";
 import { GUIDE_KEY, startGuide } from "./components/Guide";
+import { metaActive, metaLimitReached, metaRegistered } from "./lib/metaEvents";
 import InviteCard from "./components/InviteCard";
 import { cloudEnabled, DEVICE_LIMIT_NOTICE_KEY, heartbeat, loadSession, readRecoveryToken, signOut, syncAccountLanguage, type Session } from "./lib/cloud";
 import { useCloudSync } from "./lib/useCloudSync";
@@ -93,7 +94,7 @@ type View =
   | { name: "menu"; page: MenuPage }
   | { name: "edit"; id: string; back: View }
   | { name: "party"; id: string; back?: View }
-  | { name: "new"; kind: PartyKind }
+  | { name: "new"; kind: PartyKind; pick?: boolean }
   | { name: "product"; id: string; back?: View }
   | { name: "newProduct"; tabId: string }
   | { name: "editProduct"; id: string; back: View };
@@ -109,6 +110,8 @@ const SAMPLE_DATA = !cloudEnabled;
  * rehberi başlar. Rehber bitince (ya da atlanınca) telefon doğrulanır; açılan hesaba telefondaki kayıtlar yazılır.
  */
 const TRIAL_KEY = "hesabim:deneme";
+/** Ana sayfadaki "Müşterilerinizi ekleyin" kartı kapatıldıysa "1" */
+const NEXT_STEP_KEY = "hesabim:adim-kapali";
 function readFlag(key: string): string | null {
   try {
     return localStorage.getItem(key);
@@ -242,6 +245,8 @@ export default function App() {
     products,
     stockMoves,
   };
+  // Ana sayfadaki "Müşterilerinizi ekleyin" kartı kapatıldı mı (bu cihazda bir daha gösterilmez)
+  const [nextStepHidden, setNextStepHidden] = useState(() => readFlag(NEXT_STEP_KEY) === "1");
   // Paket sınırı uyarısı: hangi sınırın dolduğu ve paketler sayfasında gösterilecek neden
   const [limitNotice, setLimitNotice] = useState<LimitKind | null>(null);
   const [planReason, setPlanReason] = useState<LimitKind | null>(null);
@@ -259,6 +264,15 @@ export default function App() {
       alive = false;
     };
   }, [session, welcome]);
+  // Reklam ölçümü: bu kurulumda açılan yeni hesap üç kayda (müşteri ya da tedarikçi) ulaşınca bir kez bildirilir.
+  // Gider kalemleri, arşivdekiler ve otomatik açılan peşin satış kaydı sayılmaz.
+  const cariCount = (() => {
+    const expense = expensePartyIds(groups, parties);
+    return parties.filter((p) => !expense.has(p.id) && !p.archived && p.id !== CASH_SALE_PARTY).length;
+  })();
+  useEffect(() => {
+    if (session && cariCount >= 3) metaActive();
+  }, [session, cariCount]);
   // Açık cihazı sunucuya bildirir: açılışta, sonra dakikada bir ve uygulama öne gelince
   useEffect(() => {
     if (!session) return;
@@ -737,7 +751,11 @@ export default function App() {
             // Kendi işletmesini açan yeni hesapta ilk müşteri rehberi başlar (davetle katılan üyede başlamaz)
             if (info?.isNew && !joinNext && info.businessName) startGuide();
           }
-          if (info?.isNew && !joinNext) setWelcome("wait");
+          if (info?.isNew && !joinNext) {
+            setWelcome("wait");
+            // Reklam ölçümü: yeni hesap açıldı (yalnızca olay adı gönderilir)
+            metaRegistered();
+          }
           setSession(next);
           setView(joinNext ? { name: "menu", page: "join" } : { name: "home" });
         }}
@@ -788,6 +806,23 @@ export default function App() {
   // Paket sınırı arşivlenmiş kayıtları da sayar (arşivleyip yenisini eklemek sınırı aşmasın)
   // Peşin satış kaydı otomatik açılır; paket sınırına sayılmaz
   const allOf = (kind: PartyKind) => parties.filter((p) => p.kind === kind && p.id !== CASH_SALE_PARTY);
+  // İlk müşteri rehberi şu an ekranda mı (rehber sürerken ana sayfaya başka yönlendirme konmaz)
+  const guideRunning = (() => {
+    const s = readFlag(GUIDE_KEY);
+    return s === "aktif" || s === "bakiye";
+  })();
+  // "Müşterilerinizi ekleyin" kartı: işletme sahibinin Müşteriler sekmesinde üçten az müşteri varken görünür
+  const showNextStep =
+    !nextStepHidden &&
+    !memberBusinessId &&
+    welcome === "off" &&
+    !guideRunning &&
+    currentTab === "customer" &&
+    membersOf("customer").filter((p) => p.id !== CASH_SALE_PARTY).length < 3;
+  // Ücretsiz kullanım notu: etkin sekmede kayıt hakkının bitmesine üç ya da daha az kayıt kaldıysa görünür
+  const tabUsed = stockActive ? productsOf(currentTab).length : allOf(currentTab).length;
+  const tabMax = LIMITS[limitPlan ?? CURRENT_PLAN].itemsPerTab;
+  const showUsage = !memberBusinessId && welcome === "off" && !guideRunning && Number.isFinite(tabMax) && tabUsed >= tabMax - 3;
   function setArchived(id: string, archived: boolean) {
     setParties((prev) => prev.map((p) => (p.id === id ? { ...p, archived: archived || undefined } : p)));
   }
@@ -1050,6 +1085,8 @@ export default function App() {
       window.alert(t("Bu işletmenin paket sınırına ulaşıldı. Daha fazlası için işletme yetkilisinin Premium'a geçmesi gerekir."));
       return;
     }
+    // Reklam ölçümü: paket sınırına ulaşan kullanıcı (ekip kurma isteği sınır sayılmaz)
+    if (kind !== "team") metaLimitReached();
     setLimitNotice(kind);
   }
 
@@ -1207,6 +1244,7 @@ export default function App() {
         accounts={accounts}
         groupName={t(group?.name ?? "")}
         existingNames={membersOf(kind).map((p) => p.name)}
+        autoPick={view.pick}
         onBack={() => setView({ name: "home" })}
         onSave={(party) => {
           setParties((prev) => [...prev, party]);
@@ -1497,14 +1535,14 @@ export default function App() {
           <p className="sheet-note">{limitText(limitNotice)}</p>
           <button
             type="button"
-            className="action-btn"
+            className="limit-cta action-btn"
             onClick={() => {
               setPlanReason(limitNotice);
               setLimitNotice(null);
               go({ name: "menu", page: "plans" });
             }}
           >
-            {t("İleri")}
+            {t("Premium'u incele")}
           </button>
           <button type="button" className="help-link" onClick={() => setLimitNotice(null)}>
             {t("Vazgeç")}
@@ -1575,6 +1613,30 @@ export default function App() {
       onCreateTab={createTab}
       onRenameTab={renameTab}
       onDeleteTab={deleteTab}
+      nextStep={
+        showNextStep
+          ? {
+              onAdd: () => go({ name: "new", kind: "customer", pick: true }),
+              onDismiss: () => {
+                writeFlag(NEXT_STEP_KEY, "1");
+                setNextStepHidden(true);
+              },
+            }
+          : undefined
+      }
+      usage={
+        showUsage
+          ? {
+              used: tabUsed,
+              max: tabMax,
+              onOpen: () => {
+                // Hak tamamen dolduysa paketler sayfasının üstünde nedeni de yazar
+                setPlanReason(tabUsed >= tabMax ? "items" : null);
+                go({ name: "menu", page: "plans" });
+              },
+            }
+          : undefined
+      }
     />
     {drawerOpen && (
       <MenuDrawer
@@ -1585,6 +1647,7 @@ export default function App() {
           setDrawerOpen(false);
           // Menüden işletme eklenirken sınır dolmuşsa uyarı penceresi açılır
           if ((page as string) === "limit:businesses") {
+            metaLimitReached();
             setLimitNotice("businesses");
             return;
           }
