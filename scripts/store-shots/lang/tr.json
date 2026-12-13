@@ -1,41 +1,118 @@
 {
   "code": "tr",
   "locale": "tr-TR",
-  "money": { "code": "TRY", "scale": 1, "step": 50 },
+  "money": {
+    "code": "TRY",
+    "scale": 1,
+    "step": 50
+  },
   "phone": "+90 555 010 20 30",
   "headlines": [
-    "Veresiye defteriniz <em>cebinizde</em>",
-    "Satış ve tahsilat <em>tek dokunuşla</em>",
-    "Borcu <em>WhatsApp'tan</em> hatırlatın",
-    "Cari hesap ekstresi <em>PDF olarak</em>",
-    "Stoğunuz ve kârınız <em>anlık</em>",
-    "Giderleriniz <em>kalem kalem</em>",
-    "Nakit akışı ve <em>raporlar</em>",
-    "En çok kimden <em>alacaklısınız</em>",
-    "Ekibinizle birlikte, <em>yetki sizde</em>",
-    "Para birimi, yedek ve <em>Face ID kilidi</em>"
+    "Veresiye defteri: <em>kim ne kadar borçlu</em>",
+    "Satış ve tahsilatı <em>saniyeler içinde yazın</em>",
+    "Borcu <em>WhatsApp'tan hatırlatın</em>",
+    "Cari hesap ekstresini <em>PDF olarak gönderin</em>",
+    "Stok miktarı, değeri ve <em>kritik stok uyarısı</em>",
+    "<em>Hangi ürün ne kazandırıyor</em> görün",
+    "Sabit giderler <em>kendiliğinden yazılır</em>",
+    "Kasaya giren, çıkan ve <em>net nakit</em>",
+    "<em>Geciken alacaklar</em> gün gün önünüzde",
+    "Ekibinizi ekleyin, <em>erişimi siz belirleyin</em>"
   ],
-  "business": { "name": "Akçay Kumaş", "owner": "Mert Akçay" },
-  "tabs": { "customers": "Müşteriler", "suppliers": "Tedarikçiler", "expenses": "Giderler", "stock": "Stok" },
-  "accounts": { "cash": "Nakit", "bank": "Banka" },
+  "business": {
+    "name": "Akçay Kumaş",
+    "owner": "Mert Akçay"
+  },
+  "tabs": {
+    "customers": "Müşteriler",
+    "suppliers": "Tedarikçiler",
+    "expenses": "Giderler",
+    "stock": "Stok"
+  },
+  "accounts": {
+    "cash": "Nakit",
+    "bank": "Banka"
+  },
   "names": {
-    "c1": "Yıldırım Konfeksiyon", "c2": "Elif Terzi Atölyesi", "c3": "Güneş Perde ve Tül", "c4": "Karaca Butik",
-    "c5": "Doğan Hazır Giyim", "c6": "Selin Moda Evi", "c7": "Aksoy Döşeme", "c8": "Polat Gelinlik",
-    "s1": "Ege İplik Dokuma", "s2": "Marmara Aksesuar", "s3": "Toros Ambalaj", "s4": "Bahar Boya Apre"
+    "c1": "Yıldırım Konfeksiyon",
+    "c2": "Elif Terzi Atölyesi",
+    "c3": "Güneş Perde ve Tül",
+    "c4": "Karaca Butik",
+    "c5": "Doğan Hazır Giyim",
+    "c6": "Selin Moda Evi",
+    "c7": "Aksoy Döşeme",
+    "c8": "Polat Gelinlik",
+    "s1": "Ege İplik Dokuma",
+    "s2": "Marmara Aksesuar",
+    "s3": "Toros Ambalaj",
+    "s4": "Bahar Boya Apre"
   },
-  "expenses": { "e1": "Kira", "e2": "Elektrik, su, doğalgaz", "e3": "Personel maaşı", "e4": "Yakıt ve ulaşım", "e5": "Telefon ve internet", "e6": "Vergi ve sigorta" },
-  "expenseDesc": { "e1": "Dükkân kirası", "e2": "Aylık fatura", "e3": "Maaş ödemesi", "e4": "Akaryakıt", "e5": "İnternet faturası", "e6": "Vergi ödemesi" },
-  "products": { "linen": "Keten kumaş", "cotton": "Pamuklu penye", "gabardine": "Gabardin", "lining": "Astar", "zipper": "Metal fermuar 20 cm", "button": "Düğme (kutu)" },
-  "units": { "m": "m", "kg": "kg", "roll": "top", "pcs": "adet", "box": "kutu" },
+  "expenses": {
+    "e1": "Kira",
+    "e2": "Elektrik, su, doğalgaz",
+    "e3": "Personel maaşı",
+    "e4": "Yakıt ve ulaşım",
+    "e5": "Telefon ve internet",
+    "e6": "Vergi ve sigorta"
+  },
+  "expenseDesc": {
+    "e1": "Dükkân kirası",
+    "e2": "Aylık fatura",
+    "e3": "Maaş ödemesi",
+    "e4": "Akaryakıt",
+    "e5": "İnternet faturası",
+    "e6": "Vergi ödemesi"
+  },
+  "products": {
+    "linen": "Keten kumaş",
+    "cotton": "Pamuklu penye",
+    "gabardine": "Gabardin",
+    "lining": "Astar",
+    "zipper": "Metal fermuar 20 cm",
+    "button": "Düğme (kutu)"
+  },
+  "units": {
+    "m": "m",
+    "kg": "kg",
+    "roll": "top",
+    "pcs": "adet",
+    "box": "kutu"
+  },
   "desc": {
-    "fabricSale": "Kumaş satışı", "bulkOrder": "Toplu sipariş", "productSale": "Ürün satışı", "liningSale": "Astar satışı",
-    "partial": "Kısmi ödeme", "transfer": "Havale", "cashPay": "Nakit ödeme", "cheque": "Çek tahsilatı",
-    "rawBuy": "Kumaş alımı", "accessoryBuy": "Aksesuar alımı", "packagingBuy": "Ambalaj malzemesi", "dyeBuy": "Boya alımı",
-    "opening": "Açılış", "damaged": "Lekeli parça", "fromWorkshop": "Atölyeden geldi"
+    "fabricSale": "Kumaş satışı",
+    "bulkOrder": "Toplu sipariş",
+    "productSale": "Ürün satışı",
+    "liningSale": "Astar satışı",
+    "partial": "Kısmi ödeme",
+    "transfer": "Havale",
+    "cashPay": "Nakit ödeme",
+    "cheque": "Çek tahsilatı",
+    "rawBuy": "Kumaş alımı",
+    "accessoryBuy": "Aksesuar alımı",
+    "packagingBuy": "Ambalaj malzemesi",
+    "dyeBuy": "Boya alımı",
+    "opening": "Açılış",
+    "damaged": "Lekeli parça",
+    "fromWorkshop": "Atölyeden geldi"
   },
-  "team": { "members": ["+90 555 010 41 52", "+90 555 010 63 74", "+90 555 010 85 96"], "pending": ["+90 555 010 17 28"] },
+  "team": {
+    "members": [
+      "+90 555 010 41 52",
+      "+90 555 010 63 74",
+      "+90 555 010 85 96"
+    ],
+    "pending": [
+      "+90 555 010 17 28"
+    ]
+  },
   "notes": [
-    { "title": "Sevkiyat", "text": "Cuma günü Doğan Hazır Giyim siparişi kargoya verilecek." },
-    { "title": "Fiyat teklifi", "text": "Ege İplik'ten 30 top pamuklu kumaş için teklif iste." }
+    {
+      "title": "Sevkiyat",
+      "text": "Cuma günü Doğan Hazır Giyim siparişi kargoya verilecek."
+    },
+    {
+      "title": "Fiyat teklifi",
+      "text": "Ege İplik'ten 30 top pamuklu kumaş için teklif iste."
+    }
   ]
 }

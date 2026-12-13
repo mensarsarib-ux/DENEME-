@@ -27,7 +27,7 @@ const SCREEN_W = 330, K = SCREEN_W / APP_W, SCREEN_H = Math.round(APP_H * K);
 const BEZEL = 9, PHONE_W = SCREEN_W + BEZEL * 2, PHONE_H = SCREEN_H + BEZEL * 2, PHONE_TOP = 200;
 
 // Sıra önemlidir: ilk üçü aramada görünür
-const SHOTS = ["veresiye", "satis-tahsilat", "hatirlatma", "ekstre", "stok", "gider", "raporlar", "alacak", "ekip", "ayarlar"];
+const SHOTS = ["veresiye", "satis-tahsilat", "hatirlatma", "ekstre", "stok", "urun-kari", "gider", "raporlar", "geciken", "ekip"];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -109,14 +109,6 @@ async function captureLanguage(browser, L) {
     localStorage.setItem("hesabim:plan", JSON.stringify({ plan: "premium", userId: "demo" }));
     for (const [k, v] of Object.entries(data)) localStorage.setItem("hesabim:v1:" + k, JSON.stringify(v));
   }, { data, lang: L.appLang || L.code.slice(0, 2) });
-  // Face ID satırı yalnızca iPhone'da görünür; görselde de görünsün diye kilit desteği "var" sayılır
-  await ctx.route("**/src/lib/appLock.ts*", async (route) => {
-    const res = await route.fetch();
-    let body = await res.text();
-    body = body.replace(/export async function lockAvailable\(\)\s*\{/, "export async function lockAvailable() { return { available: true, faceId: true };");
-    body = body.replace(/export async function verifyOwner\(\)\s*\{/, "export async function verifyOwner() { return true;");
-    await route.fulfill({ response: res, body });
-  });
   // Ekip sayfasının sunucu çağrıları örnek veriyle karşılanır
   const team = L.team || { members: [], pending: [] };
   await ctx.route("**/rest/v1/rpc/**", (route) => {
@@ -159,14 +151,14 @@ async function captureLanguage(browser, L) {
   // 1) Ana sayfa: müşteri listesi ve nakit akışı
   await home();
   shots.veresiye = await grab();
-  // 8) En çok alacak olunan müşteriler (pasta grafik)
-  await slide(3);
-  shots.alacak = await grab();
+  // 9) Geciken alacaklar: borcun yaşına göre dilimler
+  await slide(2);
+  shots.geciken = await grab();
   // 5) Stok sekmesi
   await byText(L.tabs.stock).click();
   await slide(0);
   shots.stok = await grab();
-  // 6) Gider kalemi sayfası: sabit gider, vadesi yaklaşan ödenecek ve geçmiş ödemeler
+  // 7) Gider kalemi sayfası: sabit gider, vadesi yaklaşan ödenecek ve geçmiş ödemeler
   await byText(L.tabs.expenses).click();
   await p.waitForTimeout(400);
   await byText(L.expenses.e1).click();
@@ -197,19 +189,20 @@ async function captureLanguage(browser, L) {
   await p.waitForTimeout(800);
   await byText(await t("PDF'i oluştur")).click();
   shots.ekstre = await grab(3500);
-  // 7) Raporlar
+  // 8) Raporlar: satış − alış farkı, giderler, nakit akışı
   await home();
   await openMenu("Raporlar");
   shots.raporlar = await grab();
-  // 10) Ayarlar: para birimi, yedek, kilit
-  await home();
-  await openMenu("Ayarlar");
-  // "Veriler yalnızca bu tarayıcıda saklanır" notu yalnızca web sürümüne özgüdür
-  await p.addStyleTag({ content: ".set-foot{display:none}" });
-  // Kilit anahtarı açılır (tarayıcıda Face ID olmadığı için doğrulama atlanır; uygulama kilitlenmez)
-  await p.locator(`input[aria-label="${await t("Uygulama kilidi")}"]`).click();
-  shots.ayarlar = await grab();
-  // 9) Ekiplerim
+  // 6) Raporlar: ürün ürün brüt kâr (satış ve ortalama maliyet)
+  const profitTitle = await t("Ürünlerden brüt kâr");
+  await p.evaluate((title) => {
+    const el = [...document.querySelectorAll("h2,h3,strong,span,div")].find((n) => n.childElementCount === 0 && n.textContent.trim() === title);
+    const card = el.closest("section") || el.parentElement;
+    card.scrollIntoView({ block: "start" });
+    window.scrollBy(0, -76);
+  }, profitTitle);
+  shots["urun-kari"] = await grab();
+  // 10) Ekiplerim
   await p.goto(base + "scripts/store-shots/team.html");
   await p.waitForSelector(".team-row");
   shots.ekip = await grab();

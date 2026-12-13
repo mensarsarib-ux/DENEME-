@@ -62,6 +62,8 @@ const ROWS = [
   ["c7", S, 114, 9, "productSale", 26300], ["c7", T, 120, 10, "cashPay", 18000, "cash"],
   ["c6", S, 116, 13, "fabricSale", 24700], ["c6", T, 121, 11, "transfer", 15000, "bank"],
   ["s1", A, 109, 9, "rawBuy", 49000], ["s1", O, 117, 13, "transfer", 40000, "bank"], ["s2", A, 113, 10, "accessoryBuy", 9800], ["s2", O, 119, 12, "cashPay", 9800, "cash"],
+  // Geciken alacak dilimleri dolsun diye ödenmemiş eski satışlar
+  ["c4", S, 72, 11, "productSale", 12400], ["c6", S, 101, 10, "liningSale", 18600], ["c2", S, 44, 13, "fabricSale", 9300],
   // 5 ay önce
   ["c1", S, 138, 10, "bulkOrder", 29800], ["c1", T, 142, 11, "transfer", 25000, "bank"],
   ["c5", S, 140, 15, "fabricSale", 38400], ["c5", T, 148, 12, "transfer", 30000, "bank"],
