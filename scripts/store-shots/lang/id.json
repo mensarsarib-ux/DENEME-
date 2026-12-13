@@ -1,0 +1,152 @@
+{
+  "code": "id",
+  "locale": "id-ID",
+  "money": {
+    "code": "IDR",
+    "scale": 50,
+    "step": 500
+  },
+  "headlines": [
+    "Buku utang:<br><em>siapa utang berapa</em>",
+    "Catat jual &amp; bayar <em>dalam sekejap</em>",
+    "Tagih utang <em>lewat WhatsApp</em>",
+    "Kirim rekap utang<br><em>dalam PDF</em>",
+    "Jumlah, nilai &amp; <em>stok yang menipis</em>",
+    "Lihat<br><em>laba tiap produk</em>",
+    "Biaya tetap <em>tercatat otomatis</em>",
+    "Arus kas:<br><em>masuk, keluar, selisih</em>",
+    "Umur piutang: <em>siapa menunggak</em>",
+    "Tambah tim,<br><em>Anda atur aksesnya</em>"
+  ],
+  "business": {
+    "name": "Toko Grosir Makmur",
+    "owner": "Agus Santoso"
+  },
+  "tabs": {
+    "customers": "Pelanggan",
+    "suppliers": "Pemasok",
+    "expenses": "Pengeluaran",
+    "stock": "Stok"
+  },
+  "accounts": {
+    "cash": "Tunai",
+    "bank": "Bank"
+  },
+  "names": {
+    "c1": "Toko Sumber Rejeki",
+    "c2": "Warung Bu Sari",
+    "c3": "Toko Maju Jaya",
+    "c4": "UD Berkah Abadi",
+    "c5": "Warung Pak Budi",
+    "c6": "Toko Sinar Baru",
+    "c7": "CV Mitra Sejahtera",
+    "c8": "Bengkel Jaya Motor",
+    "s1": "Grosir Sembako Barokah",
+    "s2": "CV Anugerah Pangan",
+    "s3": "UD Sumber Makmur",
+    "s4": "Agen Telur Bu Wati"
+  },
+  "expenses": {
+    "e1": "Sewa toko",
+    "e2": "Listrik dan air",
+    "e3": "Gaji karyawan",
+    "e4": "Bensin dan ongkir",
+    "e5": "Pulsa dan internet",
+    "e6": "Pajak dan asuransi"
+  },
+  "expenseDesc": {
+    "e1": "Sewa bulanan",
+    "e2": "Tagihan bulanan",
+    "e3": "Bayar gaji",
+    "e4": "Bensin",
+    "e5": "Tagihan internet",
+    "e6": "Bayar pajak"
+  },
+  "products": {
+    "linen": "Beras 5 kg",
+    "cotton": "Minyak goreng 1 L",
+    "gabardine": "Gula pasir 1 kg",
+    "lining": "Telur ayam 1 kg",
+    "zipper": "Mi instan (dus)",
+    "button": "Kopi saset (renceng)",
+    "thread": "Tepung terigu 1 kg",
+    "elastic": "Kecap manis 520 ml"
+  },
+  "units": {
+    "m": "pcs",
+    "kg": "pcs",
+    "roll": "pcs",
+    "pcs": "pcs",
+    "box": "pcs"
+  },
+  "prices": {
+    "linen": [
+      68000,
+      75000
+    ],
+    "cotton": [
+      16000,
+      18000
+    ],
+    "gabardine": [
+      16500,
+      18500
+    ],
+    "lining": [
+      27000,
+      30000
+    ],
+    "zipper": [
+      105000,
+      118000
+    ],
+    "button": [
+      13000,
+      15000
+    ],
+    "thread": [
+      11000,
+      13000
+    ],
+    "elastic": [
+      19000,
+      22000
+    ]
+  },
+  "desc": {
+    "fabricSale": "Penjualan sembako",
+    "bulkOrder": "Pesanan grosir",
+    "productSale": "Penjualan barang",
+    "liningSale": "Belanja bulanan",
+    "partial": "Bayar sebagian",
+    "transfer": "Transfer bank",
+    "cashPay": "Bayar tunai",
+    "cheque": "Pencairan giro",
+    "rawBuy": "Beli sembako",
+    "accessoryBuy": "Beli beras dan gula",
+    "packagingBuy": "Beli kemasan",
+    "dyeBuy": "Beli telur",
+    "opening": "Stok awal",
+    "damaged": "Barang rusak",
+    "fromWorkshop": "Kiriman dari gudang"
+  },
+  "team": {
+    "members": [
+      "dewi.s@example.com",
+      "rizky.p@example.com",
+      "sinta.w@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Kirim barang",
+      "text": "Jumat kirim pesanan Warung Bu Sari."
+    },
+    {
+      "title": "Tanya harga",
+      "text": "Tanya harga 40 karung beras ke Grosir Sembako Barokah."
+    }
+  ],
+  "entryDigits": "250000"
+}

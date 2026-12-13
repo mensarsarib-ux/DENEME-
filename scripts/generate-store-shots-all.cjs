@@ -154,12 +154,9 @@ async function captureLanguage(browser, L) {
     n.scrollTop = 1e6;
     const top = n.getBoundingClientRect().top;
     const first = [...el.children].find((li) => li.getBoundingClientRect().top >= top - 8);
-    if (first && n.scrollTop > 0) {
-      const gap = first.getBoundingClientRect().top - top;
-      // En sonda daha fazla kaydırılamadığı için listenin altına o kadar boşluk eklenir
-      el.style.paddingBottom = `${(parseFloat(getComputedStyle(el).paddingBottom) || 0) + gap}px`;
-      n.scrollTop += gap;
-    }
+    // En üstteki satır yarım kesildiyse liste bir önceki satırın başına geri kaydırılır (kesik satır yalnızca altta kalabilir)
+    const cut = [...el.children].find((li) => li.getBoundingClientRect().bottom > top + 1);
+    if (cut && cut !== first && n.scrollTop > 0) n.scrollTop -= top - cut.getBoundingClientRect().top;
   });
 
   const shots = {};
