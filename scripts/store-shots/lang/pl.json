@@ -149,5 +149,8 @@
       "title": "Zapytać o cenę",
       "text": "Zapytać Mleczarnia „Zielona Łąka” o cenę 40 worków mąki."
     }
+  ],
+  "stockSkip": [
+    "elastic"
   ]
 }

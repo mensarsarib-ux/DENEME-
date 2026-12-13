@@ -149,5 +149,8 @@
       "title": "Cotação",
       "text": "Pedir à Atacado Irmãos Souza o preço de 40 fardos de arroz."
     }
+  ],
+  "stockSkip": [
+    "elastic"
   ]
 }
