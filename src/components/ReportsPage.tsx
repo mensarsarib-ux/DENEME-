@@ -12,7 +12,7 @@ import {
 } from "../data/stock";
 import { money } from "../lib/format";
 import { haptic } from "../lib/haptics";
-import { t } from "../lib/i18n";
+import { BRAND, t } from "../lib/i18n";
 import { MENU_ITEMS } from "../lib/menu";
 import {
   reportPeriods,
@@ -100,7 +100,7 @@ export default function ReportsPage({
   const periods = reportPeriods();
   const label = periods.find((p) => p.value === period)?.label ?? "";
   const net = report.totals.satis - report.totals.alis;
-  const text = reportText(businessName || t("Hesabım"), label, report);
+  const text = reportText(businessName || BRAND, label, report);
   const cashNet = report.cashIn - report.cashOut;
   // Stok: yalnızca ürün varsa gösterilir
   const profits = productProfits(products, stockMoves, reportRange(period)).slice(0, 5);

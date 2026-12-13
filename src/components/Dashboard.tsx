@@ -14,7 +14,7 @@ import {
 } from "../data/mock";
 import { money } from "../lib/format";
 import { findMatch, type MatchRange } from "../lib/search";
-import { locale, t } from "../lib/i18n";
+import { BRAND, locale, t } from "../lib/i18n";
 import StatsCarousel from "./StatsCarousel";
 import Highlight from "./Highlight";
 import { PartyActionSheet, PartyRow } from "./PartyRow";
@@ -279,9 +279,9 @@ export default function Dashboard({
             },
       ))
     .sort((a, b) => {
-      if (listSort === "balance-asc") return a.balance - b.balance || a.name.localeCompare(b.name, "tr");
-      if (listSort === "balance-desc") return b.balance - a.balance || a.name.localeCompare(b.name, "tr");
-      return a.name.localeCompare(b.name, "tr");
+      if (listSort === "balance-asc") return a.balance - b.balance || a.name.localeCompare(b.name, locale());
+      if (listSort === "balance-desc") return b.balance - a.balance || a.name.localeCompare(b.name, locale());
+      return a.name.localeCompare(b.name, locale());
     });
 
   /** Basılı tutulan kayıt: altında arşivle / sil kartı açılır */
@@ -306,7 +306,7 @@ export default function Dashboard({
         .filter((r) => r.range !== null)
         .sort(
           (a, b) =>
-            a.range![0] - b.range![0] || a.name.localeCompare(b.name, "tr"),
+            a.range![0] - b.range![0] || a.name.localeCompare(b.name, locale()),
         )
     : allRows;
 
@@ -423,7 +423,7 @@ export default function Dashboard({
                 {profile.logo ? <img src={profile.logo} alt="" /> : <Svg d={SHOP_ICON} />}
               </span>
               <span className="company-text">
-                <strong>{profile.name || t("Hesabım")}</strong>
+                <strong>{profile.name || BRAND}</strong>
                 {profile.email && <small>{profile.email}</small>}
               </span>
             </div>

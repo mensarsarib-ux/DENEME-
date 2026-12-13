@@ -113,7 +113,8 @@ export default function BusinessRequestsPage({ onBack }: { onBack: () => void })
           {changes.map((c) => (
             <div key={c.id} className="request-row">
               <div className="request-text">
-                <small>{c.message}</small>
+                {/* Sunucunun yazdığı sabit Türkçe cümleler burada çevrilir; üyenin kendi dilinde yazdığı ayrıntı olduğu gibi kalır */}
+                <small>{t(c.message)}</small>
                 <small>{new Date(c.created_at).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small>
               </div>
             </div>

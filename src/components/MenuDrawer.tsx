@@ -9,7 +9,7 @@ import { CURRENT_PLAN, LIMITS, PLAN_NAME, canAddBusiness, canUseTeam, planName, 
 /** Şimdilik menüde gösterilmeyen sayfalar; kodları durur, listeden çıkarılarak tekrar açılabilir */
 const HIDDEN_PAGES: MenuPage[] = [];
 import { Svg } from "./Icon";
-import { t } from "../lib/i18n";
+import { BRAND, t } from "../lib/i18n";
 import { activeWorkspace, switchWorkspace } from "../lib/storage";
 import { STORE_ICON } from "./BusinessPlus";
 import { appVersion } from "../lib/version";
@@ -115,7 +115,7 @@ export default function MenuDrawer({
             <span className="drawer-biz-mark" aria-hidden="true">
               <Svg d={STORE_ICON} />
             </span>
-            <span className="drawer-biz-title">{businesses.find((b) => b.id === currentId)?.name ?? t("Hesabım")}</span>
+            <span className="drawer-biz-title">{businesses.find((b) => b.id === currentId)?.name ?? BRAND}</span>
           </button>
         </div>
         {bizOpen && (

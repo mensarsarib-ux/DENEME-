@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Customer, Group, PartyKind } from "../data/mock";
 import { haptic } from "../lib/haptics";
-import { t } from "../lib/i18n";
+import { locale, t } from "../lib/i18n";
 import { MENU_ITEMS } from "../lib/menu";
 import { findMatch } from "../lib/search";
 import ContactSheet, { type ContactPatch } from "./ContactSheet";
@@ -35,7 +35,7 @@ export default function ContactsPage({
   const rows = parties
     .map((p) => ({ p, range: findMatch(p.name, query) }))
     .filter((r) => !query.trim() || r.range)
-    .sort((a, b) => a.p.name.localeCompare(b.p.name, "tr"));
+    .sort((a, b) => a.p.name.localeCompare(b.p.name, locale()));
 
   return (
     <div className="cust-page">

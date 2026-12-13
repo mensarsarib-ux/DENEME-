@@ -1,4 +1,4 @@
-// Türkçe karakterlere duyarsız arama: "ayse" yazınca "Ayşe" bulunur.
+// Aksanlara duyarsız arama: "ayse" yazınca "Ayşe", "jose" yazınca "José", "muller" yazınca "Müller" bulunur.
 const FOLD: Record<string, string> = {
   ı: "i",
   ş: "s",
@@ -9,14 +9,28 @@ const FOLD: Record<string, string> = {
   â: "a",
   î: "i",
   û: "u",
+  ł: "l",
+  ø: "o",
+  đ: "d",
+  ё: "е",
+  أ: "ا",
+  إ: "ا",
+  آ: "ا",
+  ى: "ي",
 };
+
+/** Latin harfli aksanlı harfin yalın hâli (é → e, ñ → n, ä → a); tek harfe inmiyorsa ya da Latin değilse harfin kendisi */
+function plain(lower: string): string {
+  const base = lower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return base.length === 1 && /[a-z]/.test(base) ? base : lower;
+}
 
 /** Küçük harfe çevirip aksanları sadeleştirir; metnin uzunluğu değişmez. */
 export function fold(text: string): string {
   let out = "";
   for (const ch of text) {
     const lower = ch.toLocaleLowerCase("tr-TR");
-    out += lower.length === ch.length ? (FOLD[lower] ?? lower) : ch;
+    out += lower.length === ch.length ? (FOLD[lower] ?? plain(lower)) : ch;
   }
   return out;
 }

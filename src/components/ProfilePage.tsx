@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Profile } from "../data/mock";
 import { haptic } from "../lib/haptics";
-import { t } from "../lib/i18n";
+import { BRAND, t } from "../lib/i18n";
 import { MENU_ITEMS } from "../lib/menu";
 import CompanyLogo from "./CompanyLogo";
 import PageHeader from "./PageHeader";
@@ -73,7 +73,7 @@ export default function ProfilePage({
         <div className="profile-preview" aria-live="polite">
           <CompanyLogo logo={draft.logo} name={draft.name} size={44} />
           <span className="company-text">
-            <strong>{draft.name.trim() || t("Hesabım")}</strong>
+            <strong>{draft.name.trim() || BRAND}</strong>
           </span>
         </div>
 

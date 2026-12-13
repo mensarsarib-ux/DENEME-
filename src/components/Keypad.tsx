@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { haptic } from "../lib/haptics";
+import { decimalSeparator } from "../lib/format";
 import { t } from "../lib/i18n";
 import { Svg } from "./Icon";
 
@@ -10,13 +11,18 @@ const MIN_PRESS_MS = 110;
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
-/** Tutar girişi için ekran tuş takımı. Değer "12,50" gibi metin olarak tutulur. */
+/**
+ * Tutar girişi için ekran tuş takımı. Değer "12,50" gibi metin olarak tutulur; ondalık tuşunda dilin
+ * ayırıcısı görünür (İngilizcede "."). `decimals` 0 ise (yen, won gibi kuruşsuz para birimi) ondalık girilmez.
+ */
 export default function Keypad({
   value,
   onChange,
+  decimals = 2,
 }: {
   value: string;
   onChange: (next: string) => void;
+  decimals?: 0 | 2;
 }) {
   // Basılı görünen tuş: iOS'ta olduğu gibi basınca anında, bırakınca yavaşça söner
   const [down, setDown] = useState<string | null>(null);
@@ -49,13 +55,13 @@ export default function Keypad({
       return;
     }
     if (key === ",") {
-      if (value.includes(",")) return;
+      if (decimals === 0 || value.includes(",")) return;
       onChange(value === "" ? "0," : `${value},`);
       return;
     }
     if (value.length >= MAX_LENGTH) return;
-    const decimals = value.split(",")[1];
-    if (decimals !== undefined && decimals.length >= 2) return;
+    const fraction = value.split(",")[1];
+    if (fraction !== undefined && fraction.length >= 2) return;
     // Baştaki gereksiz sıfırı kaldır: "0" + "5" → "5"
     onChange(value === "0" ? key : value + key);
   }
@@ -77,10 +83,11 @@ export default function Keypad({
         type="button"
         className={`key-fn ${down === "," ? "is-down" : ""}`}
         aria-label={t("Virgül")}
+        disabled={decimals === 0}
         {...gesture(",")}
         onClick={(e) => e.detail === 0 && press(",")}
       >
-        <span className="key-num">,</span>
+        <span className="key-num">{decimals === 0 ? "" : decimalSeparator()}</span>
       </button>
       <button
         type="button"

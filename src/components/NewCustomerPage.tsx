@@ -135,10 +135,10 @@ export default function NewCustomerPage({
   const recChanged = JSON.stringify(recurring ?? null) !== JSON.stringify(rec0 ?? null);
 
   const trimmed = name.trim();
-  const lower = trimmed.toLocaleLowerCase("tr-TR");
+  const lower = trimmed.toLocaleLowerCase(locale());
   const duplicate =
     trimmed !== "" &&
-    existingNames.some((n) => n.toLocaleLowerCase("tr-TR") === lower);
+    existingNames.some((n) => n.toLocaleLowerCase(locale()) === lower);
   // Firma adı yazılmadan ve aynı isim varken ekleme yapılamaz
   const changed =
     !initial ||
@@ -151,7 +151,7 @@ export default function NewCustomerPage({
   const canSave = trimmed !== "" && !duplicate && changed && recValid;
   // Hazır gider kalemleri kullanıcının dilinde; bu sekmede zaten olanlar önerilmez
   const suggestions = EXPENSE_SUGGESTIONS.map((s) => t(s)).filter(
-    (s) => !existingNames.some((n) => n.toLocaleLowerCase("tr-TR") === s.toLocaleLowerCase("tr-TR")),
+    (s) => !existingNames.some((n) => n.toLocaleLowerCase(locale()) === s.toLocaleLowerCase(locale())),
   );
 
   function submit(event: FormEvent) {

@@ -8,7 +8,7 @@ import {
 import { haptic } from "../lib/haptics";
 import { money } from "../lib/format";
 import { Svg } from "./Icon";
-import { t } from "../lib/i18n";
+import { t, locale } from "../lib/i18n";
 
 export interface TabInfo {
   id: string;
@@ -142,14 +142,14 @@ export default function PartyTabs({
   }
 
   const trimmed = name.trim();
-  const lower = trimmed.toLocaleLowerCase("tr-TR");
+  const lower = trimmed.toLocaleLowerCase(locale());
   const editingId = dialog && dialog.type === "rename" ? dialog.tab.id : null;
   // Aynı isimde başka bir sekme olamaz (düzenlenen sekmenin kendisi hariç)
   const duplicate =
     trimmed !== "" &&
     tabs.some(
       (t) =>
-        t.id !== editingId && t.name.toLocaleLowerCase("tr-TR") === lower,
+        t.id !== editingId && t.name.toLocaleLowerCase(locale()) === lower,
     );
   const canSubmit =
     trimmed !== "" &&

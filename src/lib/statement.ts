@@ -1,6 +1,6 @@
 import type { Account, Customer, Profile, Transaction } from "../data/mock";
 import { signOf, transactionsOf, kindOf } from "../data/mock";
-import { currencyCode, money } from "./format";
+import { currencyCode, currencyDecimals, money } from "./format";
 import { locale, t } from "./i18n";
 import qrcode from "qrcode-generator";
 
@@ -59,17 +59,37 @@ export interface StatementData {
   period: string;
 }
 
-const two = (n: number) => String(n).padStart(2, "0");
-
-/** "22.10.26 13:15" */
+/** İşlem tarihi, dilin kısa biçimiyle: Türkçede "22.10.26 13:15", İngilizcede "10/22/26, 13:15" */
 const dateText = (iso: string) => {
-  const d = new Date(iso);
-  return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${two(d.getFullYear() % 100)} ${two(d.getHours())}:${two(d.getMinutes())}`;
+  const date = new Date(iso);
+  // Yılı başa yazan dillerde (Japonca, Korece, Çince) iki haneli yıl gün sanılabilir: "26/07/24". Bu dillerde yıl dört hanelidir.
+  let yearFirst = false;
+  try {
+    const parts = new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", year: "2-digit" }).formatToParts(date);
+    yearFirst = parts.find((x) => x.type !== "literal")?.type === "year";
+  } catch {
+    /* varsayılan: iki haneli yıl */
+  }
+  return date
+    .toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: yearFirst ? "numeric" : "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .replace(BIDI_MARKS, "");
 };
 
-/** Para simgesiz tutar: "24.525,00" */
-const plain = (value: number) =>
-  new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+/** Yön işaretleri (LRM, RLM, ALM): Arapça tarihlerde gelir; soldan sağa çizilen tabloda rakamların sırasını bozar */
+const BIDI_MARKS = /[\u200E\u200F\u061C]/g;
+/** Sağdan sola yazılan harfler (İbrani, Arap ve sunum biçimleri) */
+const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+/** Metnin ilk harfi sağdan sola bir yazıdan mı: cümle o yönde okunur ("أعدّ … Hesabım" gibi karışık metinler için) */
+const startsRtl = (s: string) => {
+  const first = s.match(/\p{L}/u)?.[0];
+  return !!first && RTL_CHAR.test(first);
+};
+
+/** Para simgesiz tutar: "24.525,00"; kuruşsuz para birimlerinde (yen, won) ondalık yazılmaz */
+const plain = (value: number) => {
+  const d = currencyDecimals();
+  return new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(value);
+};
 
 /**
  * Dönem sınırının ekrandaki yazısı: "01.12.2026" ya da saat seçildiyse "01.12.2026 09:30".
@@ -77,7 +97,8 @@ const plain = (value: number) =>
  */
 const dayText = (stamp: string, edge: "from" | "to") => {
   const [day, time] = stamp.split("T");
-  const date = day.split("-").reverse().join(".");
+  const [y, m, d] = day.split("-").map(Number);
+  const date = new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "2-digit", month: "2-digit", year: "numeric" });
   const whole = !time || (edge === "from" ? time === "00:00" : time === "23:59");
   return whole ? date : `${date} ${time}`;
 };
@@ -243,6 +264,8 @@ export async function renderStatement(input: StatementInput, links: PageLink[] =
     ctx.font = `${weight} ${size}px ${FONT}`;
     ctx.fillStyle = color;
     ctx.textAlign = align;
+    // Tablo her dilde soldan sağa dizilir; yalnızca Arapça gibi sağdan sola başlayan metin kendi yönünde çizilir
+    ctx.direction = startsRtl(s) ? "rtl" : "ltr";
     ctx.fillText(s, x, yy);
   };
 
@@ -361,7 +384,9 @@ export async function renderStatement(input: StatementInput, links: PageLink[] =
       c.font = `400 19px ${FONT}`;
       c.fillStyle = MUTED;
       c.textAlign = "center";
-      c.fillText(t("Sayfa {n} / {total}", { n: i + 1, total: pages.length }), W / 2, H - 50);
+      const label = t("Sayfa {n} / {total}", { n: i + 1, total: pages.length });
+      c.direction = startsRtl(label) ? "rtl" : "ltr";
+      c.fillText(label, W / 2, H - 50);
     });
   }
   return pages;

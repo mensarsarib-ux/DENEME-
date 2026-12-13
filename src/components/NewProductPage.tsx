@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { UNITS, type Product } from "../data/stock";
 import { parseAmount } from "../lib/amount";
-import { t } from "../lib/i18n";
+import { t, locale } from "../lib/i18n";
 import { Svg } from "./Icon";
 
 /** Ürün kutusu simgesi (stok sekmesi ve ürün sayfalarında) */
@@ -55,8 +55,8 @@ export default function NewProductPage({
   }, []);
 
   const trimmed = name.trim();
-  const lower = trimmed.toLocaleLowerCase("tr-TR");
-  const duplicate = trimmed !== "" && existingNames.some((n) => n.toLocaleLowerCase("tr-TR") === lower);
+  const lower = trimmed.toLocaleLowerCase(locale());
+  const duplicate = trimmed !== "" && existingNames.some((n) => n.toLocaleLowerCase(locale()) === lower);
   const buyV = numberOrEmpty(buy);
   const sellV = numberOrEmpty(sell);
   const criticalV = numberOrEmpty(critical);

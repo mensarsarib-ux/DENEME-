@@ -20,9 +20,9 @@ import {
   type StockMove,
 } from "../data/stock";
 import { parseAmount } from "../lib/amount";
-import { currencySymbol, formatDateTime, money } from "../lib/format";
+import { amountText, currencyDecimals, currencySymbol, formatDateTime, money } from "../lib/format";
 import { haptic } from "../lib/haptics";
-import { t } from "../lib/i18n";
+import { t, locale } from "../lib/i18n";
 import { findMatch } from "../lib/search";
 import { useKeyboardLift } from "../lib/useKeyboardLift";
 import Keypad from "./Keypad";
@@ -485,14 +485,14 @@ export default function ProductPage({
             <button
               type="button"
               className={`stock-field ${field === "qty" ? "is-active" : ""}`}
-              aria-label={t("Miktar")}
+              aria-label={t("Miktar ({u})", { u: unit })}
               onClick={() => {
                 setField("qty");
                 setKeypadOpen(true);
               }}
             >
               <small>{t("Miktar ({u})", { u: unit })}</small>
-              <span className={qty ? "" : "is-empty"}>{qty || "0"}</span>
+              <span className={qty ? "" : "is-empty"}>{qty ? amountText(qty) : "0"}</span>
             </button>
             {withPrice && (
               <button
@@ -505,7 +505,7 @@ export default function ProductPage({
                 }}
               >
                 <small>{t("Birim fiyat")} ({currencySymbol()})</small>
-                <span className={price ? "" : "is-empty"}>{price || "0"}</span>
+                <span className={price ? "" : "is-empty"}>{price ? amountText(price) : "0"}</span>
               </button>
             )}
           </div>
@@ -616,6 +616,7 @@ export default function ProductPage({
         <div className={`keypad-wrap ${keypadOpen ? "is-open" : ""}`} aria-hidden={!keypadOpen}>
           <div className="keypad-inner">
             <Keypad
+              decimals={field === "qty" ? 2 : currencyDecimals()}
               value={field === "qty" ? qty : price}
               onChange={(v) => {
                 if (field === "qty") setQty(v);
@@ -927,11 +928,11 @@ function PartyPicker({
   const searching = query.trim() !== "";
   const list = parties
     .filter((p) => p.id !== CASH_SALE_PARTY && !p.archived && (searching ? findMatch(p.name, query) !== null : p.kind === tab))
-    .sort((a, b) => a.name.localeCompare(b.name, "tr"));
+    .sort((a, b) => a.name.localeCompare(b.name, locale()));
   const tabOrder = [primary, ...groups.map((g) => g.id).filter((id) => id !== primary)];
   const groupName = (id: string) => t(groups.find((g) => g.id === id)?.name ?? "");
   const trimmed = newName.trim();
-  const exists = parties.some((p) => p.kind === primary && p.name.toLocaleLowerCase("tr-TR") === trimmed.toLocaleLowerCase("tr-TR"));
+  const exists = parties.some((p) => p.kind === primary && p.name.toLocaleLowerCase(locale()) === trimmed.toLocaleLowerCase(locale()));
 
   return (
     <div className="action-backdrop" data-keep-keypad onClick={onClose}>
@@ -961,7 +962,7 @@ function PartyPicker({
         )}
         <div className="search-field picker-search" role="search">
           <Svg d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.3-4.3" />
-          <input type="search" autoComplete="off" placeholder={t("Ara")} aria-label={t("Ara")} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" autoComplete="off" placeholder={kind === "ALIŞ" ? t("Tedarikçi ara") : t("Müşteri ara")} aria-label={kind === "ALIŞ" ? t("Tedarikçi ara") : t("Müşteri ara")} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         {!searching && (
           <div className="picker-tabs" role="tablist">

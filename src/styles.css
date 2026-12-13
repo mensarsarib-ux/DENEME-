@@ -446,11 +446,13 @@ button {
   gap: 10px;
 }
 
+/* Dönem adı ile tutar yan yana sığmazsa (uzun ay adı, büyük tutar) tutar alt satıra iner; üst üste binmez */
 .month-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: 6px 12px;
 }
 
 .month-nav {
@@ -491,6 +493,7 @@ button {
   flex-direction: column;
   align-items: flex-end;
   min-width: 0;
+  margin-inline-start: auto;
 }
 
 .month-net-label {
@@ -775,10 +778,15 @@ body {
   display: none;
 }
 
-/* İki sekme satırı tam doldurur; + butonu sağa kaydırınca görünür */
+/*
+ * İki sekme satırı tam doldurur; + butonu sağa kaydırınca görünür.
+ * Alt satırdaki özet (ör. "6 kalem · bu ay 161.300,00 ₺") yarım genişliğe sığmıyorsa sekme içeriği kadar genişler;
+ * tutar kesilmez. Satır zaten yana kaydırılabilir.
+ */
 .party-tab {
-  flex: 0 0 calc((100% - 8px) / 2);
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: calc((100% - 8px) / 2);
+  max-width: calc(100% - 52px);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1954,6 +1962,7 @@ body {
 .drawer-biz-add {
   display: grid;
   place-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
   margin: 4px 0 8px;
@@ -2666,7 +2675,21 @@ a.action-btn {
 .sync-loading { min-height: calc(100dvh - env(safe-area-inset-top, 0px)); display: grid; place-items: center; color: var(--muted); background: var(--bg-bottom); }
 .account-email { margin: 0; font-weight: 600; word-break: break-all; }
 
-.cust-name strong { white-space: nowrap; }
+/* Sayfa başlığı: tek satıra sığmazsa sözcük aralarından ikinci satıra iner; sağdaki düğmenin altına girmez */
+.cust-name strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.cust-header > .header-add,
+.cust-header > .cust-tools { flex: none; }
 
 /* Bağlı cihazlar */
 .device-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -3475,8 +3498,10 @@ a.action-btn {
 }
 
 /* Menü plan kartı: mevcut paket ve üst pakete geç */
+/* Düğme yazısı uzun olan dillerde (ör. "Overstappen naar Premium") düğme alt satıra iner; yazının üstüne binmez */
 .plan-card {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
@@ -3491,6 +3516,7 @@ a.action-btn {
   display: grid;
   gap: 2px;
   min-width: 0;
+  flex: 1 1 120px;
 }
 
 .plan-card-label {
@@ -3503,6 +3529,7 @@ a.action-btn {
 
 .plan-card-btn {
   flex: none;
+  margin-inline-start: auto;
   padding: 8px 12px;
   border: 0;
   border-radius: 12px;
@@ -3842,10 +3869,15 @@ a.action-btn {
   cursor: pointer;
 }
 
+/* Uzun dillerde (Almanca, Lehçe) iki bağlantı yan yana sığmaz: bağlantı bölünmez, sığmayan alt satıra geçer */
 .paywall-links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 16px;
+  gap: 0 16px;
+}
+.paywall-link {
+  white-space: nowrap;
 }
 
 /* Dosya ekle: etiket olarak görünen düğme */
@@ -5353,7 +5385,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 /* Listede gider kalemi: ad ve altında "Ödenecek …" ya da "Bu ay" */
 .row-name-stack { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
 .row-name-stack .row-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Gider satırının alt yazısı (ödenecek tutar · vade): uzun dillerde kesilmez, gerekirse ikinci satıra iner */
+.row-sub { font-size: 0.78rem; color: var(--muted); white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .row-sub.is-debt { color: var(--red); font-weight: 600; }
 /* Gider sayfası */
 .expense-avatar { background: #5a2b2b; color: #ff9d92; }
@@ -5467,3 +5500,11 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 
 /* Paket sınırı penceresi: asıl düğme (Premium'u incele) belirgin, Vazgeç ikincil */
 .action-btn.limit-cta { justify-content: center; border-color: transparent; background: var(--blue); color: #fff; font-weight: 700; }
+
+/* Başlıklar satırlara dengeli bölünür: uzun dillerde ve Japonca/Çincede son satırda tek sözcük ya da tek harf kalmaz */
+.intro-title,
+.paywall-title,
+.sheet-title,
+.card-head h2 {
+  text-wrap: balance;
+}

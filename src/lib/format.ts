@@ -1,14 +1,18 @@
-import { DEFAULT_CURRENCY, currencyOf } from "./currencies";
+import { DEFAULT_CURRENCY, currencyOf, hasDecimals, symbolFor } from "./currencies";
 import { LANGUAGES, getLanguage, locale } from "./i18n";
+import { deviceRegion } from "./region";
 
 /** Etkin para birimi; ayarlardan seçilince App tarafından güncellenir (tutarlar çevrilmez, yalnızca biçim değişir) */
 let currency = DEFAULT_CURRENCY;
 
 /**
- * Para sembolü görsel olarak hep sayının sağında durur: "60.187,00 ₺".
- * Soldan sağa dillerde sembol sayıdan sonra yazılır. Sağdan sola (Arapça) dilde sembol sayıdan önce yazılır,
- * çünkü o yönde önce yazılan öğe ekranın sağında kalır.
- * Sayı ve sembol burada birleştirilir; tarayıcıya göre sembolün yeri değişmez.
+ * Para simgesinin yeri dile göre değişir:
+ * - Türkçede alışılmış görünüm korunur: "60.187,00 ₺".
+ * - Diğer dillerde o dilin yazım kuralı uygulanır: İngilizce "$60,187.00", Felemenkçe "€ 60.187,00",
+ *   Almanca "60.187,00 €", Japonca "¥60,187".
+ * - Sağdan sola (Arapça) dilde simge sayıdan önce yazılır; o yönde önce yazılan öğe ekranın sağında kalır.
+ * Kuruşu olmayan para birimlerinde (yen, won…) ondalık basamak gösterilmez.
+ * Sayı ve simge burada birleştirilir; tarayıcıya göre simgenin yeri değişmez.
  */
 /** Sayı biçimleyicileri dil ve basamak sayısına göre bir kez oluşturulur (uzun listelerde her satırda yeniden kurulmaz) */
 const formatters = new Map<string, Intl.NumberFormat>();
@@ -22,11 +26,54 @@ function numberFormat(digits: [number, number]): Intl.NumberFormat {
   return f;
 }
 
+/** Para biriminin kuruş basamağı: 0 (yen, won gibi) ya da 2 */
+export function currencyDecimals(code: string = currency): 0 | 2 {
+  return hasDecimals(code) ? 2 : 0;
+}
+
+/** Dilin yazım kuralı: simge sayıdan önce mi, arada boşluk var mı (dil başına bir kez hesaplanır) */
+const placements = new Map<string, { before: boolean; gap: boolean }>();
+function placement(): { before: boolean; gap: boolean } {
+  const key = locale();
+  let p = placements.get(key);
+  if (!p) {
+    p = { before: false, gap: true };
+    if (getLanguage() !== "tr") {
+      try {
+        const parts = new Intl.NumberFormat(key, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" }).formatToParts(1);
+        const c = parts.findIndex((x) => x.type === "currency");
+        const n = parts.findIndex((x) => x.type === "integer");
+        if (c >= 0 && n >= 0) {
+          const between = parts.slice(Math.min(c, n) + 1, Math.max(c, n)).some((x) => x.type === "literal" && /\s/.test(x.value));
+          p = { before: c < n, gap: between };
+        }
+      } catch {
+        /* eski tarayıcı: simge sonda kalır */
+      }
+    }
+    placements.set(key, p);
+  }
+  return p;
+}
+
+const LETTER = /\p{L}/u;
+
+/** Arap harfli simge (ر.س, د.إ) soldan sağa dillerde sayının yönünü bozmasın diye yön yalıtımı içine alınır */
+const RTL_LETTER = /[\u0590-\u08FF]/;
+
 function withSymbol(value: number, digits: [number, number]): string {
   const num = numberFormat(digits).format(value);
-  const symbol = currencyOf(currency).symbol;
+  const raw = symbolFor(currencyOf(currency), deviceRegion());
   const rtl = LANGUAGES.find((l) => l.code === getLanguage())?.rtl;
-  return rtl ? `\u200F${symbol}\u00A0${num}` : `${num}\u00A0${symbol}`;
+  if (rtl) return `\u200F${raw}\u00A0${num}`;
+  const symbol = RTL_LETTER.test(raw) ? `\u2068${raw}\u2069` : raw;
+  const { before, gap } = placement();
+  if (!before) return `${num}\u00A0${symbol}`;
+  // Eksi işareti simgeden önce yazılır: "-$120.00". Harfle biten simgelerde (Rp, R$ değil; zł, kr, Fr) araya boşluk girer.
+  const sign = /^[-\u2212]/.test(num) ? num[0] : "";
+  const body = sign ? num.slice(1) : num;
+  const space = gap || LETTER.test(raw[raw.length - 1] ?? "") ? "\u00A0" : "";
+  return `${sign}${symbol}${space}${body}`;
 }
 
 let formatLocale = "";
@@ -41,9 +88,14 @@ export function setCurrency(code: string) {
 /** Etkin para biriminin ISO kodu (TRY, USD…) */
 export const currencyCode = () => currency;
 
-export const currencySymbol = () => currencyOf(currency).symbol;
+export const currencySymbol = () => symbolFor(currencyOf(currency), deviceRegion());
 
-export const money = { format: (value: number) => withSymbol(value, [2, 2]) };
+export const money = {
+  format: (value: number) => {
+    const d = currencyDecimals();
+    return withSymbol(value, [d, d]);
+  },
+};
 
 /** Grafik sütunları gibi dar alanlar için kuruşsuz biçim */
 export const moneyRound = { format: (value: number) => withSymbol(value, [0, 0]) };
@@ -59,3 +111,23 @@ export function formatDateTime(iso: string): string {
     })
     .toLocaleUpperCase(locale());
 }
+
+/** Dilin ondalık ayırıcısı: Türkçe ve Almancada ",", İngilizcede "." */
+const separators = new Map<string, string>();
+export function decimalSeparator(): string {
+  const key = locale();
+  let sep = separators.get(key);
+  if (!sep) {
+    sep = ",";
+    try {
+      sep = new Intl.NumberFormat(key).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ",";
+    } catch {
+      /* varsayılan virgül */
+    }
+    separators.set(key, sep);
+  }
+  return sep;
+}
+
+/** Tuş takımıyla yazılan tutar metni ("12,5") ekranda dilin ondalık ayırıcısıyla gösterilir ("12.5") */
+export const amountText = (typed: string): string => typed.replace(",", decimalSeparator());

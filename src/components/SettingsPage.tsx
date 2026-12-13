@@ -7,7 +7,9 @@ import { currentDeviceId, isPhoneAccountEmail, listDevices, removeDevice, type D
 import type { Settings } from "../data/mock";
 import { LANGUAGES, currencyName, locale, t, type Language } from "../lib/i18n";
 import { onIOS } from "../lib/platform";
-import { CURRENCIES, currencyOf } from "../lib/currencies";
+import { CURRENCIES, currencyOf, regionCurrency, symbolFor } from "../lib/currencies";
+import { deviceRegion } from "../lib/region";
+import { fold } from "../lib/search";
 import { haptic } from "../lib/haptics";
 import { saveTextFile } from "../lib/saveBackup";
 import { MENU_ITEMS } from "../lib/menu";
@@ -271,7 +273,21 @@ export default function SettingsPage({
   const thisDevice = currentDeviceId();
   const nowMs = Date.now();
   const [pickingCurrency, setPickingCurrency] = useState(false);
+  const [currencyQuery, setCurrencyQuery] = useState("");
   const current = currencyOf(settings.currency);
+  const region = deviceRegion();
+  // Sıra: seçili olan, telefonun ülkesinin parası, en yaygın üçü; kalanlar dilin alfabesine göre
+  const currencyRows = (() => {
+    const named = CURRENCIES.map((c) => ({ c, name: currencyName(c.code, c.name) }));
+    const first = [settings.currency, regionCurrency(region), "USD", "EUR", "GBP"];
+    const rank = (code: string) => {
+      const i = first.indexOf(code);
+      return i < 0 ? first.length : i;
+    };
+    named.sort((a, b) => rank(a.c.code) - rank(b.c.code) || a.name.localeCompare(b.name, locale()));
+    const q = fold(currencyQuery.trim());
+    return q ? named.filter(({ c, name }) => fold(name).includes(q) || c.code.toLowerCase().includes(q)) : named;
+  })();
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     onChange({ ...settings, [key]: value });
 
@@ -349,8 +365,11 @@ export default function SettingsPage({
                 icon={ICONS.coin}
                 tone="green"
                 title={t("Para birimi")}
-                value={`${current.symbol} ${current.code}`}
-                onClick={() => setPickingCurrency(true)}
+                value={`${symbolFor(current, region)} ${current.code}`}
+                onClick={() => {
+                  setCurrencyQuery("");
+                  setPickingCurrency(true);
+                }}
               />
               <Row icon={ICONS.brush} tone="indigo" title={t("Görünüm")} value={themeName} onClick={() => setGroup("gorunum")} />
               <Row icon={ICONS.vibrate} tone="orange" title={t("Titreşim")}>
@@ -670,8 +689,17 @@ export default function SettingsPage({
           <div className="action-sheet currency-sheet" role="dialog" aria-label={t("Para birimi seç")} onClick={(e) => e.stopPropagation()}>
             <div className="action-handle" aria-hidden="true" />
             <h2 className="sheet-title">{t("Para birimi seç")}</h2>
+            <input
+              className="country-search"
+              type="search"
+              autoComplete="off"
+              placeholder={t("Para birimi ara")}
+              aria-label={t("Para birimi ara")}
+              value={currencyQuery}
+              onChange={(e) => setCurrencyQuery(e.target.value)}
+            />
             <ul className="currency-list">
-              {CURRENCIES.map((c) => (
+              {currencyRows.map(({ c, name }) => (
                 <li key={c.code}>
                   <button
                     type="button"
@@ -683,9 +711,9 @@ export default function SettingsPage({
                       setPickingCurrency(false);
                     }}
                   >
-                    <span className="currency-badge" aria-hidden="true">{c.symbol}</span>
+                    <span className="currency-badge" aria-hidden="true">{symbolFor(c, region)}</span>
                     <span className="setting-text">
-                      <strong>{c.flag} {currencyName(c.code, c.name)}</strong>
+                      <strong>{c.flag} {name}</strong>
                       <small>{c.code}</small>
                     </span>
                     {c.code === settings.currency && <span className="currency-check" aria-hidden="true">✓</span>}

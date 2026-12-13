@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { t } from "../lib/i18n";
+import { getLanguage, t } from "../lib/i18n";
 
 /** Tanıtım tamamlandı işareti (cihaz başına; ilk açılışta bir kez gösterilir) */
 const INTRO_KEY = "hesabim:tanitim";
@@ -34,6 +34,18 @@ function markIntroDone() {
   } catch {
     /* depolama erişilemiyorsa bir sonraki açılışta tekrar gösterilir */
   }
+}
+
+/**
+ * Tanıtım görselleri uygulamanın ekran görüntüleridir ve içlerinde yazı vardır; bu yüzden dile özeldir.
+ * Görseli hazır olan dillerde public/tanitim/<dil>/kart-N.png gösterilir (Türkçe: public/tanitim/kart-N.png).
+ * Görseli olmayan dilde başka dilde ekran göstermek yerine kartın simgesi gösterilir.
+ */
+const SHOT_LANGUAGES: readonly string[] = ["tr"];
+function localizedShot(shot: string | undefined): string | undefined {
+  const lang = getLanguage();
+  if (!shot || !SHOT_LANGUAGES.includes(lang)) return undefined;
+  return lang === "tr" ? shot : shot.replace("/tanitim/", `/tanitim/${lang}/`);
 }
 
 const SLIDES: { title: string; text: string; icon: string; shot?: string }[] = [
@@ -136,8 +148,8 @@ export default function IntroSlides({ onDone }: { onDone: (signin?: boolean) => 
         >
           {SLIDES.map((slide, k) => (
             <div className="intro-slide" key={k} aria-hidden={k !== index}>
-              {slide.shot ? (
-                <img className="intro-shot" src={slide.shot} alt={t("Uygulama ekran görüntüsü")} draggable={false} />
+              {localizedShot(slide.shot) ? (
+                <img className="intro-shot" src={localizedShot(slide.shot)} alt={t("Uygulama ekran görüntüsü")} draggable={false} />
               ) : (
                 <div className="intro-icon" aria-hidden="true">{slide.icon}</div>
               )}

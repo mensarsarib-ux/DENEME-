@@ -1,3 +1,5 @@
+import { locale } from "../lib/i18n";
+
 /** İşletme logosu: yuvarlak; fotoğraf yoksa firma adının baş harfleri gösterilir */
 export default function CompanyLogo({
   logo,
@@ -14,7 +16,7 @@ export default function CompanyLogo({
     .slice(0, 2)
     .map((w) => w[0])
     .join("")
-    .toLocaleUpperCase("tr-TR");
+    .toLocaleUpperCase(locale());
   return (
     <span
       className={`company-logo ${logo ? "has-photo" : ""}`}

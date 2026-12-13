@@ -16,10 +16,10 @@ import {
   type EntryKind,
   type Transaction,
 } from "../data/mock";
-import { formatDateTime, money } from "../lib/format";
+import { amountText, currencyDecimals, formatDateTime, money } from "../lib/format";
 import { ACCENT } from "../lib/accents";
 import { haptic } from "../lib/haptics";
-import { t } from "../lib/i18n";
+import { BRAND, t } from "../lib/i18n";
 import { Svg } from "./Icon";
 import { parseAmount } from "../lib/amount";
 import { saveViaViewer } from "../lib/saveFile";
@@ -310,7 +310,7 @@ export default function CustomerPage({
   function reminderText(): string {
     return t("Merhaba {name}, {business} olarak hatırlatmak isteriz: güncel borç bakiyeniz {amount}. Ödemeniz için şimdiden teşekkür ederiz.", {
       name: customer.name,
-      business: profile.name || t("Hesabım"),
+      business: profile.name || BRAND,
       amount: money.format(owed),
     });
   }
@@ -573,7 +573,7 @@ export default function CustomerPage({
               aria-label={t("Tutar")}
               onClick={() => setKeypadOpen(true)}
             >
-              {amount || "0"}
+              {amount ? amountText(amount) : "0"}
             </button>
             <button
               className="save-btn"
@@ -639,7 +639,7 @@ export default function CustomerPage({
           aria-hidden={!keypadOpen}
         >
           <div className="keypad-inner">
-            <Keypad value={amount} onChange={setAmount} />
+            <Keypad value={amount} onChange={setAmount} decimals={currencyDecimals()} />
           </div>
         </div>
       </div>
