@@ -166,6 +166,9 @@ async function captureLanguage(browser, L) {
   // Tuş takımı kapatılır ki gider listesi görünsün; liste en yeni kayda kaydırılır
   await p.locator(`button[aria-label="${await t("Tuş takımını aç")}"]`).click();
   await p.waitForTimeout(500);
+  // Ödenecek türü seçilir: giriş kutusu kırmızı (ödendi) çerçeveyle hata gibi görünmesin
+  await p.locator(".entry-tabs button").nth(1).click();
+  await p.waitForTimeout(300);
   await toLatest();
   shots.gider = await grab();
   // 2) Müşteri hesabı: satış tutarı yazılırken
@@ -189,18 +192,28 @@ async function captureLanguage(browser, L) {
   await p.waitForTimeout(800);
   await byText(await t("PDF'i oluştur")).click();
   shots.ekstre = await grab(3500);
-  // 8) Raporlar: satış − alış farkı, giderler, nakit akışı
+  // Raporlar sayfasını verilen bölümün kartı en üstte tam görünecek şekilde kaydırır (üstte yarım kart kalmaz)
+  const toCard = async (titleKey) => {
+    const title = await t(titleKey);
+    await p.evaluate((title) => {
+      const el = [...document.querySelectorAll("h2,h3,strong,span,div")].find((n) => n.childElementCount === 0 && n.textContent.trim() === title);
+      const card = el.closest("section") || el.parentElement;
+      let sc = card.parentElement;
+      while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      // Son kartlar da en üste gelebilsin diye kaydırma alanının altına geçici boşluk eklenir
+      if (sc) sc.style.paddingBottom = "600px";
+      if (sc) sc.scrollTop += card.getBoundingClientRect().top - sc.getBoundingClientRect().top - 14;
+      else window.scrollBy(0, card.getBoundingClientRect().top - 14);
+    }, title);
+  };
   await home();
   await openMenu("Raporlar");
+  await p.waitForTimeout(600);
+  // 8) Raporlar: nakit akışı (kasaya giren, çıkan, net)
+  await toCard("Nakit akışı");
   shots.raporlar = await grab();
   // 6) Raporlar: ürün ürün brüt kâr (satış ve ortalama maliyet)
-  const profitTitle = await t("Ürünlerden brüt kâr");
-  await p.evaluate((title) => {
-    const el = [...document.querySelectorAll("h2,h3,strong,span,div")].find((n) => n.childElementCount === 0 && n.textContent.trim() === title);
-    const card = el.closest("section") || el.parentElement;
-    card.scrollIntoView({ block: "start" });
-    window.scrollBy(0, -76);
-  }, profitTitle);
+  await toCard("Ürünlerden brüt kâr");
   shots["urun-kari"] = await grab();
   // 10) Ekiplerim
   await p.goto(base + "scripts/store-shots/team.html");
