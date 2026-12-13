@@ -3,7 +3,7 @@ import { Capacitor } from "@capacitor/core";
 import { CURRENT_PLAN, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
 import { buyPlan, loadProducts, ownsOnDevice, PENDING_MESSAGE, PREMIUM_OPTIONS, planProduct, purchasesAvailable, refreshPlan, restorePlan } from "../lib/purchases";
 import { haptic } from "../lib/haptics";
-import { locale, t } from "../lib/i18n";
+import { locale, t, getLanguage } from "../lib/i18n";
 import { SUPPORT_ICON } from "../lib/menu";
 import PageHeader from "./PageHeader";
 
@@ -85,9 +85,9 @@ const price = (value: number) =>
     ? "₺0"
     : `₺${value.toLocaleString(locale(), { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
-/** Ücretsiz paketin fiyatı: App Store'un para birimi biliniyorsa onunla ("$0", "0 €"), bilinmiyorsa eskisi gibi "₺0" */
+/** Ücretsiz paketin fiyatı: mağazanın para birimi biliniyorsa onunla ("$0", "0 €"); bilinmiyorsa Türkçede "₺0", diğer dillerde yalnızca "0" */
 const freePrice = (currency?: string) => {
-  if (!currency) return "₺0";
+  if (!currency) return getLanguage() === "tr" ? "₺0" : "0";
   try {
     return new Intl.NumberFormat(locale(), { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(0);
   } catch {
