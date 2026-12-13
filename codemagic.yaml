@@ -70,3 +70,35 @@ workflows:
         script: cd android && ./gradlew bundleRelease
     artifacts:
       - android/app/build/outputs/bundle/release/*.aab
+
+  # Mağaza metinleri (store/metadata/*.json): önce "kontrol" çalıştırılır, çıktısı incelenir, sonra "yükle".
+  # İkisi de yalnızca elle başlatılır; uygulama derlemez.
+  magaza-metin-kontrol:
+    name: Mağaza metinleri - KONTROL (hiçbir şey değiştirmez)
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Ne değişecek
+        script: python3 scripts/asc_metadata.py kontrol
+
+  magaza-metin-yukle:
+    name: Mağaza metinleri - YÜKLE
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Metinleri yükle
+        script: python3 scripts/asc_metadata.py yukle
