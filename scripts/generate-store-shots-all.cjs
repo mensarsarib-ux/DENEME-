@@ -6,6 +6,7 @@
 //   npx vite --port 5199                                  (ayrı terminalde)
 //   node scripts/generate-store-shots-all.cjs             (lang/ altındaki bütün diller)
 //   node scripts/generate-store-shots-all.cjs tr en       (yalnızca verilen diller)
+// Latin dışı diller için sistemde Noto yazı tipleri gerekir: apt-get install fonts-noto-core fonts-noto-cjk
 // Çıktı: store/app-store-17/<kod>/01-…png … 10-…png ve store/app-store-17/_ozet/<kod>.jpg (10'u yan yana özet)
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -13,8 +14,8 @@ const path = require("path");
 const { build } = require("./store-shots/data.cjs");
 
 const root = path.join(__dirname, "..");
-const langDir = path.join(__dirname, "store-shots", "lang");
-const outRoot = path.join(root, "store", "app-store-17");
+const langDir = process.env.SHOTS_LANG_DIR || path.join(__dirname, "store-shots", "lang");
+const outRoot = process.env.SHOTS_OUT || path.join(root, "store", "app-store-17");
 const base = process.env.SHOTS_BASE || "http://localhost:5199/";
 
 // Mağaza görseli: 440x956 mantıksal, 3x ölçekle 1320x2868
@@ -151,6 +152,8 @@ async function captureLanguage(browser, L) {
     await p.waitForTimeout(700);
   };
 
+  const toLatest = () => p.evaluate(() => { const el = document.querySelector(".tx-list"); let n = el; while (n && n.scrollHeight <= n.clientHeight + 1) n = n.parentElement; (n || el).scrollTop = 1e6; });
+
   const shots = {};
   // 1) Ana sayfa: müşteri listesi ve nakit akışı
   await home();
@@ -162,19 +165,31 @@ async function captureLanguage(browser, L) {
   await byText(L.tabs.stock).click();
   await slide(0);
   shots.stok = await grab();
-  // 6) Gider sekmesi
+  // 6) Gider kalemi sayfası: sabit gider, vadesi yaklaşan ödenecek ve geçmiş ödemeler
   await byText(L.tabs.expenses).click();
+  await p.waitForTimeout(400);
+  await byText(L.expenses.e1).click();
+  await p.waitForTimeout(600);
+  // Tuş takımı kapatılır ki gider listesi görünsün; liste en yeni kayda kaydırılır
+  await p.locator(`button[aria-label="${await t("Tuş takımını aç")}"]`).click();
+  await p.waitForTimeout(500);
+  await toLatest();
   shots.gider = await grab();
   // 2) Müşteri hesabı: satış tutarı yazılırken
   await home();
   await openCustomer();
-  await p.evaluate(() => { const el = document.querySelector(".tx-list"); let n = el; while (n && n.scrollHeight <= n.clientHeight + 1) n = n.parentElement; (n || el).scrollTop = 1e6; });
+  await toLatest();
   for (const d of L.entryDigits || "12500") await p.locator(".keypad button, [class*=keypad] button").filter({ hasText: new RegExp(`^${d}$`) }).first().click();
   shots["satis-tahsilat"] = await grab();
   // 3) Paylaş menüsü: ödeme hatırlatması
   await home();
   await openCustomer();
   await p.locator(`button[aria-label="${await t("Paylaş")}"]`).first().click();
+  // Arka plan biraz daha az karartılır ve hatırlatma satırı vurgulanır (göz ilk oraya gitsin)
+  await p.addStyleTag({ content: `.action-backdrop{background:rgba(4,10,14,.38)!important;backdrop-filter:none!important}
+    .share-option.is-shot{background:rgba(61,219,176,.13);box-shadow:inset 0 0 0 1.5px rgba(61,219,176,.75);border-radius:16px}
+    .share-option.is-shot svg{color:#3DDBB0;stroke:#3DDBB0}` });
+  await p.locator(".share-option").nth(1).evaluate((el) => el.classList.add("is-shot"));
   shots.hatirlatma = await grab(700);
   // 4) PDF hesap ekstresi
   await byText(await t("PDF oluştur")).click();
@@ -210,7 +225,9 @@ async function main() {
   for (const code of langs) {
     const L = JSON.parse(fs.readFileSync(path.join(langDir, `${code}.json`), "utf8"));
     if (!Array.isArray(L.headlines) || L.headlines.length !== SHOTS.length) throw new Error(`${code}: ${SHOTS.length} başlık gerekli`);
-    const fontStack = L.font || `"Inter","Helvetica Neue",Arial,sans-serif`;
+    // Başlık yazı tipi: Latin ve Kiril için Inter; diğer yazılar için Noto (fonts-noto-core, fonts-noto-cjk kurulu olmalı)
+    const script = { ar: `"Noto Sans Arabic"`, hi: `"Noto Sans Devanagari"`, ja: `"Noto Sans CJK JP"`, ko: `"Noto Sans CJK KR"`, zh: `"Noto Sans CJK SC"` }[code.slice(0, 2)];
+    const fontStack = L.font || `${script ? script + "," : ""}"Inter","Noto Sans","Helvetica Neue",Arial,sans-serif`;
     const shots = await captureLanguage(browser, L);
     const out = path.join(outRoot, code);
     fs.mkdirSync(out, { recursive: true });

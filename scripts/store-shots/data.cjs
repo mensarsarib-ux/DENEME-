@@ -71,7 +71,7 @@ const ROWS = [
 
 // Gider kalemleri: [kalem, kaç gün önce, tutar, ödendi mi (hesap) | vade (gün sonra)]
 const EXPENSES = [
-  ["e1", 3, 28000, "bank"], ["e2", 5, 6450, "bank"], ["e3", 1, 86000, "bank"], ["e4", 2, 4800, "cash"], ["e5", 6, 1950, "bank"],
+  ["e1", 3, 28000, { due: 2 }], ["e2", 5, 6450, "bank"], ["e3", 1, 86000, "bank"], ["e4", 2, 4800, "cash"], ["e5", 6, 1950, "bank"],
   ["e4", 9, 3600, "cash"], ["e6", 4, 23400, { due: 6 }], ["e2", 0, 7120, { due: 2 }],
   ["e1", 33, 28000, "bank"], ["e2", 35, 5980, "bank"], ["e3", 31, 84000, "bank"], ["e4", 38, 5200, "cash"], ["e5", 36, 1950, "bank"], ["e6", 40, 21800, "bank"],
   ["e1", 63, 26000, "bank"], ["e2", 65, 5400, "bank"], ["e3", 61, 84000, "bank"], ["e4", 66, 4300, "cash"], ["e5", 67, 1850, "bank"], ["e6", 70, 20900, "bank"],
@@ -126,7 +126,10 @@ function build(L) {
     ...["s1", "s2", "s3", "s4"].map((id) => ({ id, name: need("names", id), kind: "supplier" })),
     ...["e1", "e2", "e3", "e4", "e5", "e6"].map((id) => ({ id, name: need("expenses", id), kind: "gexp" })),
   ];
-  parties[0].phone = L.phone; // hatırlatma ekranı için (kurgusal numara)
+  parties[0].phone = L.phone;
+  // Kira sabit giderdir: her ay kendiliğinden ödenecek olarak yazılır (bu ayınki yazılmış durumda)
+  const rentDay = due(-3);
+  parties.find((x) => x.id === "e1").recurring = { amount: amt(28000), period: "month", start: rentDay, last: rentDay }; // hatırlatma ekranı için (kurgusal numara)
 
   const transactions = ROWS.map(([party, type, d, h, desc, amount, account], i) => ({
     id: `t${i + 1}`,
