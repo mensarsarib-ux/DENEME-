@@ -69,7 +69,9 @@
     "gabardine": "Gabardin",
     "lining": "Astar",
     "zipper": "Metal fermuar 20 cm",
-    "button": "Düğme (kutu)"
+    "button": "Düğme (kutu)",
+    "thread": "Dikiş ipliği",
+    "elastic": "Lastik"
   },
   "units": {
     "m": "m",

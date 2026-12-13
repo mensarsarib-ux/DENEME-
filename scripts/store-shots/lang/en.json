@@ -69,7 +69,9 @@
     "gabardine": "Gabardine",
     "lining": "Lining",
     "zipper": "Metal zipper 8 in",
-    "button": "Buttons (box)"
+    "button": "Buttons (box)",
+    "thread": "Sewing thread",
+    "elastic": "Elastic band"
   },
   "units": {
     "m": "yd",

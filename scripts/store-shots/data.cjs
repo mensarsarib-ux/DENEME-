@@ -89,6 +89,8 @@ const PRODUCTS = [
   ["p4", "lining", "m", 38, 60, 200, 900],
   ["p5", "zipper", "pcs", 4.5, 7.5, 500, 2400],
   ["p6", "button", "box", 120, 185, 10, 46],
+  ["p7", "thread", "pcs", 18, 28, 100, 640],
+  ["p8", "elastic", "m", 6, 10, 200, 1200],
 ];
 // Stok hareketleri: [ürün, tür, miktar, kaç gün önce, açıklama anahtarı, cari]
 const MOVES = [
@@ -98,6 +100,7 @@ const MOVES = [
   ["p4", "SATIŞ", 320, 3, "liningSale", "c2"], ["p4", "SATIŞ", 280, 10, "liningSale", "c6"], ["p4", "GİRİŞ", 150, 6, "fromWorkshop"],
   ["p5", "SATIŞ", 900, 2, "productSale", "c7"], ["p5", "ALIŞ", 1000, 9, "accessoryBuy", "s2"], ["p5", "SATIŞ", 650, 11, "productSale", "c3"],
   ["p6", "SATIŞ", 18, 4, "productSale", "c8"], ["p6", "SATIŞ", 21, 9, "productSale", "c5"],
+  ["p7", "SATIŞ", 120, 3, "productSale", "c4"], ["p8", "SATIŞ", 260, 6, "productSale", "c6"],
 ];
 
 /**

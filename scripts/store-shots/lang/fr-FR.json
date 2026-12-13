@@ -68,7 +68,9 @@
     "gabardine": "Sucre 1 kg",
     "lining": "Farine de blé 1 kg",
     "zipper": "Café moulu 250 g",
-    "button": "Eau minérale 6 × 1,5 L"
+    "button": "Eau minérale 6 × 1,5 L",
+    "thread": "Pâtes 500 g",
+    "elastic": "Lait UHT 1 L"
   },
   "units": {
     "m": "pcs",
@@ -101,6 +103,14 @@
     "button": [
       1.9,
       2.9
+    ],
+    "thread": [
+      0.7,
+      1.1
+    ],
+    "elastic": [
+      0.8,
+      1.15
     ]
   },
   "desc": {

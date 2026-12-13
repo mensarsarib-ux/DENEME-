@@ -68,7 +68,9 @@
     "gabardine": "Olio extravergine 1 L",
     "lining": "Caffè macinato 250 g",
     "zipper": "Acqua minerale 6 × 1,5 L",
-    "button": "Farina 00 1 kg"
+    "button": "Farina 00 1 kg",
+    "thread": "Zucchero 1 kg",
+    "elastic": "Latte UHT 1 L"
   },
   "units": {
     "m": "pz",
@@ -101,6 +103,14 @@
     "button": [
       0.6,
       0.95
+    ],
+    "thread": [
+      0.9,
+      1.35
+    ],
+    "elastic": [
+      0.8,
+      1.2
     ]
   },
   "desc": {
