@@ -1,0 +1,153 @@
+{
+  "code": "es-ES",
+  "appLang": "es",
+  "locale": "es-ES",
+  "money": {
+    "code": "EUR",
+    "scale": 0.03,
+    "step": 5
+  },
+  "entryDigits": "250",
+  "headlines": [
+    "Clientes:<br><em>quién te debe y cuánto</em>",
+    "Apunta ventas y cobros<br><em>en segundos</em>",
+    "Recuerda la deuda<br><em>por WhatsApp</em>",
+    "Envía el extracto de cuenta<br><em>en PDF</em>",
+    "Existencias, valor y<br><em>stock bajo</em>",
+    "Tu beneficio,<br><em>producto a producto</em>",
+    "Gastos fijos<br><em>que se apuntan solos</em>",
+    "Entradas, salidas y<br><em>neto de caja</em>",
+    "Deudas atrasadas:<br><em>30, 60, 90 días</em>",
+    "Añade tu equipo y<br><em>elige su acceso</em>"
+  ],
+  "business": {
+    "name": "Comestibles Romero",
+    "owner": "Javier Romero"
+  },
+  "tabs": {
+    "customers": "Clientes",
+    "suppliers": "Proveedores",
+    "expenses": "Gastos",
+    "stock": "Almacén"
+  },
+  "accounts": {
+    "cash": "Caja",
+    "bank": "Banco"
+  },
+  "names": {
+    "c1": "Bar La Parada",
+    "c2": "Frutería Hermanos Gil",
+    "c3": "Panadería San Roque",
+    "c4": "Taller Mecánico Ortega",
+    "c5": "Ferretería El Candado",
+    "c6": "Peluquería Marisol",
+    "c7": "Restaurante Casa Paco",
+    "c8": "Reformas Navarro S.L.",
+    "s1": "Distribuciones Levante",
+    "s2": "Almacenes Castilla",
+    "s3": "Bebidas del Sur",
+    "s4": "Suministros Ibéricos"
+  },
+  "expenses": {
+    "e1": "Alquiler del local",
+    "e2": "Luz y agua",
+    "e3": "Nóminas",
+    "e4": "Gasoil y transporte",
+    "e5": "Teléfono e internet",
+    "e6": "Impuestos y seguros"
+  },
+  "expenseDesc": {
+    "e1": "Alquiler",
+    "e2": "Recibo mensual",
+    "e3": "Pago de nóminas",
+    "e4": "Gasoil",
+    "e5": "Factura de internet",
+    "e6": "Pago de impuestos"
+  },
+  "products": {
+    "linen": "Aceite de oliva 1 L",
+    "cotton": "Café molido 250 g",
+    "gabardine": "Harina de trigo 1 kg",
+    "lining": "Leche entera 1 L",
+    "zipper": "Agua mineral 1,5 L",
+    "button": "Detergente 3 L",
+    "thread": "Arroz redondo 1 kg",
+    "elastic": "Azúcar 1 kg"
+  },
+  "units": {
+    "m": "uds.",
+    "kg": "uds.",
+    "roll": "uds.",
+    "pcs": "uds.",
+    "box": "uds."
+  },
+  "prices": {
+    "linen": [
+      6,
+      7.5
+    ],
+    "cotton": [
+      2.5,
+      3.4
+    ],
+    "gabardine": [
+      0.7,
+      1
+    ],
+    "lining": [
+      0.8,
+      1.1
+    ],
+    "zipper": [
+      0.3,
+      0.5
+    ],
+    "button": [
+      5,
+      7
+    ],
+    "thread": [
+      1.1,
+      1.5
+    ],
+    "elastic": [
+      0.9,
+      1.3
+    ]
+  },
+  "desc": {
+    "fabricSale": "Venta de género",
+    "bulkOrder": "Pedido grande",
+    "productSale": "Reparto semanal",
+    "liningSale": "Pedido del mes",
+    "partial": "Pago a cuenta",
+    "transfer": "Transferencia",
+    "cashPay": "Pago en efectivo",
+    "cheque": "Cobro de cheque",
+    "rawBuy": "Compra de género",
+    "accessoryBuy": "Aceite y harina",
+    "packagingBuy": "Embalajes",
+    "dyeBuy": "Bebidas",
+    "opening": "Existencias iniciales",
+    "damaged": "Género dañado",
+    "fromWorkshop": "Del almacén"
+  },
+  "team": {
+    "members": [
+      "lucia.m@example.com",
+      "pablo.g@example.com",
+      "marta.r@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Reparto",
+      "text": "El viernes llevar el pedido de Frutería Hermanos Gil."
+    },
+    {
+      "title": "Pedir precio",
+      "text": "Preguntar a Almacenes Castilla el precio de 40 cajas de aceite."
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "code": "pl",
+  "appLang": "pl",
+  "locale": "pl-PL",
+  "money": {
+    "code": "PLN",
+    "scale": 0.12,
+    "step": 10
+  },
+  "entryDigits": "1250",
+  "headlines": [
+    "Zeszyt długów:<br><em>kto ile jest winien</em>",
+    "Sprzedaż i wpłaty<br><em>w kilka sekund</em>",
+    "Przypomnij o długu<br><em>przez WhatsApp</em>",
+    "Wyślij klientowi<br><em>wyciąg w PDF</em>",
+    "Stany magazynowe i<br><em>niskie zapasy</em>",
+    "Zobacz zysk<br><em>na każdym towarze</em>",
+    "Stałe wydatki<br><em>zapisują się same</em>",
+    "Wpływy, wydatki i<br><em>wynik miesiąca</em>",
+    "Zaległe należności<br><em>według wieku</em>",
+    "Dodaj zespół i<br><em>zdecyduj o dostępie</em>"
+  ],
+  "business": {
+    "name": "Hurtownia Nowak",
+    "owner": "Tomasz Nowak"
+  },
+  "tabs": {
+    "customers": "Klienci",
+    "suppliers": "Dostawcy",
+    "expenses": "Wydatki",
+    "stock": "Magazyn"
+  },
+  "accounts": {
+    "cash": "Kasa",
+    "bank": "Bank"
+  },
+  "names": {
+    "c1": "Sklep Spożywczy „U Basi”",
+    "c2": "Piekarnia Kowalski",
+    "c3": "Warzywniak „Zielony Koszyk”",
+    "c4": "Bar Mleczny „Smakosz”",
+    "c5": "Delikatesy „Pod Lipą”",
+    "c6": "Cukiernia „Słodki Kącik”",
+    "c7": "Kawiarnia „Filiżanka”",
+    "c8": "Kiosk „Na Rogu”",
+    "s1": "Hurtownia Spożywcza „Mazowsze”",
+    "s2": "Mleczarnia „Zielona Łąka”",
+    "s3": "Hurtownia Napojów „Źródło”",
+    "s4": "Młyn Wiśniewski"
+  },
+  "expenses": {
+    "e1": "Czynsz za lokal",
+    "e2": "Prąd i woda",
+    "e3": "Wynagrodzenia",
+    "e4": "Paliwo i transport",
+    "e5": "Telefon i internet",
+    "e6": "Podatki i ubezpieczenie"
+  },
+  "expenseDesc": {
+    "e1": "Czynsz",
+    "e2": "Rachunek miesięczny",
+    "e3": "Wypłata pensji",
+    "e4": "Paliwo",
+    "e5": "Rachunek za internet",
+    "e6": "Zapłata podatku"
+  },
+  "products": {
+    "linen": "Mąka pszenna 25 kg",
+    "cotton": "Cukier 25 kg",
+    "gabardine": "Olej rzepakowy 5 l",
+    "lining": "Ryż 5 kg",
+    "zipper": "Herbata czarna 100 torebek",
+    "button": "Woda 1,5 l (zgrzewka)",
+    "thread": "Makaron 500 g",
+    "elastic": "Kasza gryczana 1 kg"
+  },
+  "units": {
+    "m": "szt.",
+    "kg": "szt.",
+    "roll": "szt.",
+    "pcs": "szt.",
+    "box": "szt."
+  },
+  "prices": {
+    "linen": [
+      55,
+      70
+    ],
+    "cotton": [
+      75,
+      90
+    ],
+    "gabardine": [
+      32,
+      40
+    ],
+    "lining": [
+      22,
+      28
+    ],
+    "zipper": [
+      9,
+      12
+    ],
+    "button": [
+      9,
+      12
+    ],
+    "thread": [
+      3,
+      4.2
+    ],
+    "elastic": [
+      6,
+      8
+    ]
+  },
+  "desc": {
+    "fabricSale": "Sprzedaż: mąka, cukier",
+    "bulkOrder": "Duże zamówienie",
+    "productSale": "Dostawa tygodniowa",
+    "liningSale": "Zamówienie miesięczne",
+    "partial": "Wpłata częściowa",
+    "transfer": "Przelew",
+    "cashPay": "Wpłata gotówką",
+    "cheque": "Wpłata czekiem",
+    "rawBuy": "Zakup towaru",
+    "accessoryBuy": "Mąka i cukier",
+    "packagingBuy": "Opakowania",
+    "dyeBuy": "Napoje",
+    "opening": "Stan początkowy",
+    "damaged": "Towar uszkodzony",
+    "fromWorkshop": "Z magazynu"
+  },
+  "team": {
+    "members": [
+      "anna.k@example.com",
+      "piotr.w@example.com",
+      "kasia.z@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Dostawa",
+      "text": "W piątek zawieźć zamówienie do Piekarnia Kowalski."
+    },
+    {
+      "title": "Zapytać o cenę",
+      "text": "Zapytać Mleczarnia „Zielona Łąka” o cenę 40 worków mąki."
+    }
+  ]
+}

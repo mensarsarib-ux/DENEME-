@@ -1,0 +1,153 @@
+{
+  "code": "de-DE",
+  "appLang": "de",
+  "locale": "de-DE",
+  "money": {
+    "code": "EUR",
+    "scale": 0.03,
+    "step": 5
+  },
+  "entryDigits": "250",
+  "headlines": [
+    "Schuldenbuch:<br><em>wer schuldet was</em>",
+    "Verkauf und Zahlung<br><em>sofort notiert</em>",
+    "Zahlungserinnerung<br><em>per WhatsApp</em>",
+    "Kontoauszug<br><em>als PDF senden</em>",
+    "Lagerbestand, Wert,<br><em>Mindestbestand</em>",
+    "Ihr Gewinn,<br><em>Artikel für Artikel</em>",
+    "Fixkosten<br><em>automatisch eingetragen</em>",
+    "Einnahmen, Ausgaben &amp;<br><em>Cashflow</em>",
+    "Offene Posten<br><em>nach Alter in Tagen</em>",
+    "Team einladen,<br><em>Zugriff festlegen</em>"
+  ],
+  "business": {
+    "name": "Feinkost Hansen",
+    "owner": "Jan Hansen"
+  },
+  "tabs": {
+    "customers": "Kunden",
+    "suppliers": "Lieferanten",
+    "expenses": "Ausgaben",
+    "stock": "Lager"
+  },
+  "accounts": {
+    "cash": "Kasse",
+    "bank": "Bank"
+  },
+  "names": {
+    "c1": "Bäckerei Schneider",
+    "c2": "Imbiss Yıldız",
+    "c3": "Malerbetrieb Hoffmann",
+    "c4": "Kiosk am Markt",
+    "c5": "Autowerkstatt Krüger",
+    "c6": "Friseursalon Demir",
+    "c7": "Gasthaus Zur Linde",
+    "c8": "Blumenhaus Wagner",
+    "s1": "Getränke Brandt Großhandel",
+    "s2": "Frischemarkt Öztürk",
+    "s3": "Lebensmittel Lehmann GmbH",
+    "s4": "Süßwaren Becker"
+  },
+  "expenses": {
+    "e1": "Ladenmiete",
+    "e2": "Strom und Wasser",
+    "e3": "Löhne",
+    "e4": "Sprit und Transport",
+    "e5": "Telefon und Internet",
+    "e6": "Steuern und Versicherung"
+  },
+  "expenseDesc": {
+    "e1": "Miete",
+    "e2": "Monatsabschlag",
+    "e3": "Lohnzahlung",
+    "e4": "Tanken",
+    "e5": "Internetrechnung",
+    "e6": "Steuerzahlung"
+  },
+  "products": {
+    "linen": "Mineralwasser 6 × 1,5 l",
+    "cotton": "Kaffee 500 g",
+    "gabardine": "Sonnenblumenöl 1 l",
+    "lining": "Basmatireis 5 kg",
+    "zipper": "Schwarztee 500 g",
+    "button": "Zucker 1 kg",
+    "thread": "Weizenmehl 1 kg",
+    "elastic": "Spaghetti 500 g"
+  },
+  "units": {
+    "m": "Stk.",
+    "kg": "Stk.",
+    "roll": "Stk.",
+    "pcs": "Stk.",
+    "box": "Stk."
+  },
+  "prices": {
+    "linen": [
+      2.5,
+      3.5
+    ],
+    "cotton": [
+      5,
+      6.5
+    ],
+    "gabardine": [
+      1.6,
+      2.2
+    ],
+    "lining": [
+      9,
+      12
+    ],
+    "zipper": [
+      4,
+      5.5
+    ],
+    "button": [
+      0.9,
+      1.3
+    ],
+    "thread": [
+      0.6,
+      0.9
+    ],
+    "elastic": [
+      0.8,
+      1.2
+    ]
+  },
+  "desc": {
+    "fabricSale": "Getränkelieferung",
+    "bulkOrder": "Großbestellung",
+    "productSale": "Wochenlieferung",
+    "liningSale": "Monatsbestellung",
+    "partial": "Teilzahlung bar",
+    "transfer": "Überweisung",
+    "cashPay": "Barzahlung",
+    "cheque": "Scheck eingelöst",
+    "rawBuy": "Wareneinkauf",
+    "accessoryBuy": "Reis und Zucker",
+    "packagingBuy": "Verpackung",
+    "dyeBuy": "Getränke",
+    "opening": "Anfangsbestand",
+    "damaged": "Beschädigte Ware",
+    "fromWorkshop": "Vom Lager"
+  },
+  "team": {
+    "members": [
+      "lena.k@example.com",
+      "tim.b@example.com",
+      "sevgi.a@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Lieferung",
+      "text": "Freitag die Bestellung für Imbiss Yıldız liefern."
+    },
+    {
+      "title": "Preis anfragen",
+      "text": "Bei Frischemarkt Öztürk Preis für 40 Sack Reis anfragen."
+    }
+  ]
+}

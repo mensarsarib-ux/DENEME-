@@ -1,0 +1,156 @@
+{
+  "code": "ko",
+  "appLang": "ko",
+  "locale": "ko-KR",
+  "money": {
+    "code": "KRW",
+    "scale": 35,
+    "step": 1000
+  },
+  "entryDigits": "250000",
+  "headlines": [
+    "외상장부:<br><em>누가 얼마인지 한눈에</em>",
+    "매출·수금을<br><em>몇 초 만에 기록</em>",
+    "WhatsApp으로<br><em>외상값 알림</em>",
+    "거래내역서를<br><em>PDF로 전송</em>",
+    "재고 수량·금액과<br><em>부족 품목 표시</em>",
+    "어떤 품목이<br><em>얼마 남기는지</em>",
+    "고정 지출은<br><em>자동으로 기록</em>",
+    "들어온 돈·나간 돈·<br><em>순현금</em>",
+    "오래된 미수금을<br><em>기간별로</em>",
+    "직원 초대,<br><em>접근은 내가 결정</em>"
+  ],
+  "business": {
+    "name": "한마음 식자재",
+    "owner": "김성호"
+  },
+  "tabs": {
+    "customers": "거래처",
+    "suppliers": "매입처",
+    "expenses": "지출",
+    "stock": "재고"
+  },
+  "accounts": {
+    "cash": "현금",
+    "bank": "은행"
+  },
+  "names": {
+    "c1": "한솔마트",
+    "c2": "대성철물",
+    "c3": "행복한 빵집",
+    "c4": "우리정육점",
+    "c5": "민지네 분식",
+    "c6": "청솔식당",
+    "c7": "새봄꽃집",
+    "c8": "미래인테리어",
+    "s1": "동양식자재",
+    "s2": "한빛유통",
+    "s3": "서울농산",
+    "s4": "대한포장"
+  },
+  "expenses": {
+    "e1": "가게 월세",
+    "e2": "전기·수도",
+    "e3": "직원 급여",
+    "e4": "유류비·운송",
+    "e5": "통신비",
+    "e6": "세금·보험"
+  },
+  "expenseDesc": {
+    "e1": "월세",
+    "e2": "월 요금",
+    "e3": "급여 지급",
+    "e4": "주유",
+    "e5": "인터넷 요금",
+    "e6": "세금 납부"
+  },
+  "products": {
+    "linen": "쌀 20kg",
+    "cotton": "식용유 18L",
+    "gabardine": "밀가루 20kg",
+    "lining": "설탕 15kg",
+    "zipper": "계란 30구",
+    "button": "고춧가루 1kg",
+    "thread": "간장 1.8L",
+    "elastic": "참기름 300ml"
+  },
+  "units": {
+    "m": "개",
+    "kg": "개",
+    "roll": "개",
+    "pcs": "개",
+    "box": "개"
+  },
+  "prices": {
+    "linen": [
+      55000,
+      65000
+    ],
+    "cotton": [
+      55000,
+      66000
+    ],
+    "gabardine": [
+      22000,
+      27000
+    ],
+    "lining": [
+      25000,
+      30000
+    ],
+    "zipper": [
+      7000,
+      8800
+    ],
+    "button": [
+      28000,
+      34000
+    ],
+    "thread": [
+      8000,
+      10000
+    ],
+    "elastic": [
+      7000,
+      9000
+    ]
+  },
+  "desc": {
+    "fabricSale": "식자재 납품",
+    "bulkOrder": "대량 주문",
+    "productSale": "주간 납품",
+    "liningSale": "월 주문",
+    "partial": "일부 입금",
+    "transfer": "계좌이체",
+    "cashPay": "현금 결제",
+    "cheque": "수표 입금",
+    "rawBuy": "상품 매입",
+    "accessoryBuy": "쌀·밀가루",
+    "packagingBuy": "포장재",
+    "dyeBuy": "음료",
+    "opening": "기초 재고",
+    "damaged": "파손 상품",
+    "fromWorkshop": "창고에서"
+  },
+  "team": {
+    "members": [
+      "jiwoo.p@example.com",
+      "minho.l@example.com",
+      "seoyeon.c@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "배송",
+      "text": "금요일에 대성철물 주문 배송하기."
+    },
+    {
+      "title": "가격 문의",
+      "text": "한빛유통에 쌀 40포대 가격 물어보기."
+    }
+  ],
+  "stockSkip": [
+    "elastic"
+  ]
+}

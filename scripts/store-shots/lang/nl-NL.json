@@ -1,0 +1,153 @@
+{
+  "code": "nl-NL",
+  "appLang": "nl",
+  "locale": "nl-NL",
+  "money": {
+    "code": "EUR",
+    "scale": 0.03,
+    "step": 5
+  },
+  "entryDigits": "250",
+  "headlines": [
+    "Schuldenboek:<br><em>wie moet nog betalen</em>",
+    "Verkoop en betaling<br><em>zo genoteerd</em>",
+    "Betalingsherinnering<br><em>via WhatsApp</em>",
+    "Rekeningoverzicht<br><em>als pdf sturen</em>",
+    "Voorraad, waarde,<br><em>minimumvoorraad</em>",
+    "Welk product<br><em>levert wat op?</em>",
+    "Vaste lasten<br><em>automatisch geboekt</em>",
+    "Geld erin, eruit en<br><em>wat overblijft</em>",
+    "Hoe lang staat<br><em>een schuld al open?</em>",
+    "Team uitnodigen,<br><em>toegang bepalen</em>"
+  ],
+  "business": {
+    "name": "Groothandel Meijer",
+    "owner": "Sander Meijer"
+  },
+  "tabs": {
+    "customers": "Klanten",
+    "suppliers": "Leveranciers",
+    "expenses": "Uitgaven",
+    "stock": "Voorraad"
+  },
+  "accounts": {
+    "cash": "Kas",
+    "bank": "Bank"
+  },
+  "names": {
+    "c1": "Bakkerij Van Dijk",
+    "c2": "Snackbar De Hoek",
+    "c3": "Schildersbedrijf Jansen",
+    "c4": "Toko Yılmaz",
+    "c5": "Garage Bakker",
+    "c6": "Kapsalon Meryem",
+    "c7": "Café 't Hoekje",
+    "c8": "Bloemenhuis De Vries",
+    "s1": "Drankenhandel Visser",
+    "s2": "Groothandel Öztürk",
+    "s3": "Versmarkt De Boer",
+    "s4": "Zoetwaren Smit"
+  },
+  "expenses": {
+    "e1": "Huur winkel",
+    "e2": "Gas, water en licht",
+    "e3": "Lonen",
+    "e4": "Brandstof en transport",
+    "e5": "Telefoon en internet",
+    "e6": "Belastingen en verzekering"
+  },
+  "expenseDesc": {
+    "e1": "Huur",
+    "e2": "Maandtermijn",
+    "e3": "Loonbetaling",
+    "e4": "Tanken",
+    "e5": "Internetrekening",
+    "e6": "Belastingbetaling"
+  },
+  "products": {
+    "linen": "Bronwater 6 × 1,5 l",
+    "cotton": "Koffie 500 g",
+    "gabardine": "Zonnebloemolie 1 l",
+    "lining": "Basmatirijst 5 kg",
+    "zipper": "Zwarte thee 500 g",
+    "button": "Suiker 1 kg",
+    "thread": "Tarwebloem 1 kg",
+    "elastic": "Spaghetti 500 g"
+  },
+  "units": {
+    "m": "st.",
+    "kg": "st.",
+    "roll": "st.",
+    "pcs": "st.",
+    "box": "st."
+  },
+  "prices": {
+    "linen": [
+      2.5,
+      3.5
+    ],
+    "cotton": [
+      5,
+      6.5
+    ],
+    "gabardine": [
+      1.6,
+      2.2
+    ],
+    "lining": [
+      9,
+      12
+    ],
+    "zipper": [
+      4,
+      5.5
+    ],
+    "button": [
+      0.9,
+      1.3
+    ],
+    "thread": [
+      0.6,
+      0.9
+    ],
+    "elastic": [
+      0.8,
+      1.2
+    ]
+  },
+  "desc": {
+    "fabricSale": "Levering dranken",
+    "bulkOrder": "Grote bestelling",
+    "productSale": "Weeklevering",
+    "liningSale": "Maandbestelling",
+    "partial": "Deelbetaling contant",
+    "transfer": "Overboeking",
+    "cashPay": "Contante betaling",
+    "cheque": "Cheque geïnd",
+    "rawBuy": "Inkoop goederen",
+    "accessoryBuy": "Rijst en suiker",
+    "packagingBuy": "Verpakking",
+    "dyeBuy": "Frisdrank",
+    "opening": "Beginvoorraad",
+    "damaged": "Beschadigde waar",
+    "fromWorkshop": "Uit het magazijn"
+  },
+  "team": {
+    "members": [
+      "eva.d@example.com",
+      "daan.b@example.com",
+      "noor.a@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Levering",
+      "text": "Vrijdag de bestelling van Snackbar De Hoek afleveren."
+    },
+    {
+      "title": "Prijs opvragen",
+      "text": "Bij Groothandel Öztürk de prijs van 40 zakken rijst vragen."
+    }
+  ]
+}

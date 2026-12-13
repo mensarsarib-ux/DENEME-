@@ -1,0 +1,156 @@
+{
+  "code": "ja",
+  "appLang": "ja",
+  "locale": "ja-JP",
+  "money": {
+    "code": "JPY",
+    "scale": 4,
+    "step": 100
+  },
+  "entryDigits": "25000",
+  "headlines": [
+    "売掛帳：<br><em>誰がいくら未払いか</em>",
+    "売上と入金を<br><em>数秒で記録</em>",
+    "入金のお願いを<br><em>WhatsAppで</em>",
+    "取引明細を<br><em>PDFで送信</em>",
+    "在庫数・金額と<br><em>在庫わずか表示</em>",
+    "商品別の粗利が<br><em>ひと目でわかる</em>",
+    "家賃などの固定費は<br><em>自動で記帳</em>",
+    "入金・出金・差引を<br><em>月ごとに</em>",
+    "未回収の売掛金を<br><em>経過日数別に</em>",
+    "スタッフを招待し<br><em>使える事業を指定</em>"
+  ],
+  "business": {
+    "name": "山田商店",
+    "owner": "山田 健一"
+  },
+  "tabs": {
+    "customers": "得意先",
+    "suppliers": "仕入先",
+    "expenses": "経費",
+    "stock": "在庫"
+  },
+  "accounts": {
+    "cash": "現金",
+    "bank": "銀行"
+  },
+  "names": {
+    "c1": "田中商店",
+    "c2": "鈴木青果店",
+    "c3": "山本工務店",
+    "c4": "居酒屋 さくら",
+    "c5": "佐藤精肉店",
+    "c6": "喫茶 こもれび",
+    "c7": "中村ベーカリー",
+    "c8": "小林クリーニング",
+    "s1": "丸山食品卸",
+    "s2": "東和物産",
+    "s3": "大橋製粉",
+    "s4": "北斗パッケージ"
+  },
+  "expenses": {
+    "e1": "店舗家賃",
+    "e2": "電気・水道",
+    "e3": "給与",
+    "e4": "ガソリン・配送",
+    "e5": "電話・ネット",
+    "e6": "税金・保険"
+  },
+  "expenseDesc": {
+    "e1": "家賃",
+    "e2": "月額料金",
+    "e3": "給与支払い",
+    "e4": "ガソリン代",
+    "e5": "ネット料金",
+    "e6": "税金の支払い"
+  },
+  "products": {
+    "linen": "コシヒカリ 5kg",
+    "cotton": "しょうゆ 1L",
+    "gabardine": "サラダ油 1.5L",
+    "lining": "緑茶 500ml",
+    "zipper": "小麦粉 1kg",
+    "button": "卵 10個入り",
+    "thread": "砂糖 1kg",
+    "elastic": "みそ 750g"
+  },
+  "units": {
+    "m": "個",
+    "kg": "個",
+    "roll": "個",
+    "pcs": "個",
+    "box": "個"
+  },
+  "prices": {
+    "linen": [
+      2800,
+      3400
+    ],
+    "cotton": [
+      320,
+      420
+    ],
+    "gabardine": [
+      450,
+      580
+    ],
+    "lining": [
+      70,
+      110
+    ],
+    "zipper": [
+      220,
+      290
+    ],
+    "button": [
+      230,
+      300
+    ],
+    "thread": [
+      200,
+      260
+    ],
+    "elastic": [
+      380,
+      480
+    ]
+  },
+  "desc": {
+    "fabricSale": "米・調味料の売上",
+    "bulkOrder": "まとめ注文",
+    "productSale": "週の配達分",
+    "liningSale": "月の注文",
+    "partial": "一部入金",
+    "transfer": "銀行振込",
+    "cashPay": "現金払い",
+    "cheque": "小切手入金",
+    "rawBuy": "商品仕入れ",
+    "accessoryBuy": "米・調味料",
+    "packagingBuy": "包装資材",
+    "dyeBuy": "飲料",
+    "opening": "期首在庫",
+    "damaged": "破損品",
+    "fromWorkshop": "倉庫から"
+  },
+  "team": {
+    "members": [
+      "sato.y@example.com",
+      "ito.k@example.com",
+      "kato.m@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "配達",
+      "text": "金曜に鈴木青果店へ注文品を届ける。"
+    },
+    {
+      "title": "見積もり",
+      "text": "東和物産に米40袋の値段を聞く。"
+    }
+  ],
+  "stockSkip": [
+    "elastic"
+  ]
+}

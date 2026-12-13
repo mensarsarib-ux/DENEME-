@@ -1,0 +1,153 @@
+{
+  "code": "en-US",
+  "appLang": "en",
+  "locale": "en-US",
+  "money": {
+    "code": "USD",
+    "scale": 0.1,
+    "step": 5
+  },
+  "entryDigits": "1250",
+  "headlines": [
+    "Customer ledger:<br><em>who owes you what</em>",
+    "Log sales &amp; payments<br><em>in seconds</em>",
+    "Send payment reminders<br><em>on WhatsApp</em>",
+    "Send account statements<br><em>as PDF</em>",
+    "Inventory value &amp;<br><em>low-stock list</em>",
+    "See your profit<br><em>on every product</em>",
+    "Fixed expenses<br><em>added automatically</em>",
+    "Cash in, cash out &amp;<br><em>net cash flow</em>",
+    "Overdue balances<br><em>30, 60, 90+ days</em>",
+    "Add your team,<br><em>you control access</em>"
+  ],
+  "business": {
+    "name": "Main Street Supply",
+    "owner": "Michael Brooks"
+  },
+  "tabs": {
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "expenses": "Expenses",
+    "stock": "Inventory"
+  },
+  "accounts": {
+    "cash": "Cash",
+    "bank": "Bank"
+  },
+  "names": {
+    "c1": "Rivera Auto Repair",
+    "c2": "Maple Street Deli",
+    "c3": "Johnson Hardware",
+    "c4": "Sunny Side Diner",
+    "c5": "Bell & Sons Plumbing",
+    "c6": "Lakeview Bakery",
+    "c7": "Carter Landscaping",
+    "c8": "Ortiz Family Market",
+    "s1": "Midwest Wholesale Foods",
+    "s2": "Summit Packaging Co.",
+    "s3": "Harbor Beverage Supply",
+    "s4": "Great Plains Produce"
+  },
+  "expenses": {
+    "e1": "Rent",
+    "e2": "Utilities",
+    "e3": "Payroll",
+    "e4": "Fuel and delivery",
+    "e5": "Phone and internet",
+    "e6": "Taxes and insurance"
+  },
+  "expenseDesc": {
+    "e1": "Store rent",
+    "e2": "Monthly bill",
+    "e3": "Payroll",
+    "e4": "Fuel",
+    "e5": "Internet bill",
+    "e6": "Tax payment"
+  },
+  "products": {
+    "linen": "Coffee beans, 5 lb bag",
+    "cotton": "Paper towels, case of 12",
+    "gabardine": "Bottled water, 24-pack",
+    "lining": "Cooking oil, 1 gal",
+    "zipper": "All-purpose flour, 25 lb",
+    "button": "Trash bags, box of 100",
+    "thread": "Sugar, 10 lb bag",
+    "elastic": "Paper cups, sleeve of 50"
+  },
+  "units": {
+    "m": "pcs",
+    "kg": "pcs",
+    "roll": "pcs",
+    "pcs": "pcs",
+    "box": "pcs"
+  },
+  "prices": {
+    "linen": [
+      28,
+      36
+    ],
+    "cotton": [
+      14,
+      19
+    ],
+    "gabardine": [
+      4,
+      6
+    ],
+    "lining": [
+      9,
+      12
+    ],
+    "zipper": [
+      10,
+      14
+    ],
+    "button": [
+      12,
+      16
+    ],
+    "thread": [
+      6,
+      8
+    ],
+    "elastic": [
+      3,
+      5
+    ]
+  },
+  "desc": {
+    "fabricSale": "Weekly order",
+    "bulkOrder": "Bulk order",
+    "productSale": "Weekly delivery",
+    "liningSale": "Monthly order",
+    "partial": "Partial payment",
+    "transfer": "Bank transfer",
+    "cashPay": "Cash payment",
+    "cheque": "Check deposited",
+    "rawBuy": "Stock purchase",
+    "accessoryBuy": "Coffee and flour",
+    "packagingBuy": "Packaging",
+    "dyeBuy": "Beverages",
+    "opening": "Opening stock",
+    "damaged": "Damaged goods",
+    "fromWorkshop": "From warehouse"
+  },
+  "team": {
+    "members": [
+      "emily.r@example.com",
+      "jake.m@example.com",
+      "sofia.g@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Delivery",
+      "text": "Deliver the Maple Street Deli order on Friday."
+    },
+    {
+      "title": "Price check",
+      "text": "Ask Summit Packaging Co. for a price on 40 cases."
+    }
+  ]
+}

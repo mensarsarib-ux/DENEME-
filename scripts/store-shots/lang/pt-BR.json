@@ -1,0 +1,153 @@
+{
+  "code": "pt-BR",
+  "appLang": "pt",
+  "locale": "pt-BR",
+  "money": {
+    "code": "BRL",
+    "scale": 0.15,
+    "step": 5
+  },
+  "entryDigits": "450",
+  "headlines": [
+    "Caderneta de fiado:<br><em>quem te deve</em>",
+    "Anote venda e pagamento<br><em>na hora</em>",
+    "Cobre o fiado<br><em>pelo WhatsApp</em>",
+    "Envie o extrato do cliente<br><em>em PDF</em>",
+    "Quantidade, valor e<br><em>estoque baixo</em>",
+    "Veja o<br><em>lucro de cada produto</em>",
+    "Despesas fixas<br><em>lançadas sozinhas</em>",
+    "Entradas, saídas e<br><em>saldo do caixa</em>",
+    "Fiado em atraso:<br><em>há quantos dias</em>",
+    "Convide a equipe,<br><em>defina o acesso</em>"
+  ],
+  "business": {
+    "name": "Atacadão Boa Praça",
+    "owner": "Carlos Oliveira"
+  },
+  "tabs": {
+    "customers": "Clientes",
+    "suppliers": "Fornecedores",
+    "expenses": "Despesas",
+    "stock": "Estoque"
+  },
+  "accounts": {
+    "cash": "Caixa",
+    "bank": "Banco"
+  },
+  "names": {
+    "c1": "Mercadinho São Jorge",
+    "c2": "Padaria Pão Quente",
+    "c3": "Lanchonete da Neide",
+    "c4": "Bar do Tião",
+    "c5": "Dona Lúcia Ferreira",
+    "c6": "Seu Antônio Pereira",
+    "c7": "Oficina do Juca",
+    "c8": "Restaurante Sabor Mineiro",
+    "s1": "Distribuidora Santa Rita",
+    "s2": "Atacado Irmãos Souza",
+    "s3": "Laticínios Boa Vista",
+    "s4": "Bebidas Vale do Sol"
+  },
+  "expenses": {
+    "e1": "Aluguel do ponto",
+    "e2": "Luz e água",
+    "e3": "Salários",
+    "e4": "Combustível e frete",
+    "e5": "Telefone e internet",
+    "e6": "Impostos e seguro"
+  },
+  "expenseDesc": {
+    "e1": "Aluguel",
+    "e2": "Conta do mês",
+    "e3": "Pagamento de salários",
+    "e4": "Combustível",
+    "e5": "Conta de internet",
+    "e6": "Pagamento de impostos"
+  },
+  "products": {
+    "linen": "Arroz 5 kg",
+    "cotton": "Feijão carioca 1 kg",
+    "gabardine": "Óleo de soja 900 ml",
+    "lining": "Café 500 g",
+    "zipper": "Açúcar 1 kg",
+    "button": "Leite longa vida 1 L",
+    "thread": "Farinha de mandioca 1 kg",
+    "elastic": "Macarrão 500 g"
+  },
+  "units": {
+    "m": "un.",
+    "kg": "un.",
+    "roll": "un.",
+    "pcs": "un.",
+    "box": "un."
+  },
+  "prices": {
+    "linen": [
+      24,
+      30
+    ],
+    "cotton": [
+      7,
+      9
+    ],
+    "gabardine": [
+      6,
+      8
+    ],
+    "lining": [
+      18,
+      24
+    ],
+    "zipper": [
+      4,
+      5.5
+    ],
+    "button": [
+      4.5,
+      6
+    ],
+    "thread": [
+      6,
+      8
+    ],
+    "elastic": [
+      4,
+      5.5
+    ]
+  },
+  "desc": {
+    "fabricSale": "Compra do mês",
+    "bulkOrder": "Pedido grande",
+    "productSale": "Entrega da semana",
+    "liningSale": "Pedido do mês",
+    "partial": "Pagamento parcial",
+    "transfer": "Pix recebido",
+    "cashPay": "Pagamento em dinheiro",
+    "cheque": "Cheque depositado",
+    "rawBuy": "Compra de mercadoria",
+    "accessoryBuy": "Arroz e feijão",
+    "packagingBuy": "Embalagens",
+    "dyeBuy": "Bebidas",
+    "opening": "Estoque inicial",
+    "damaged": "Mercadoria avariada",
+    "fromWorkshop": "Do depósito"
+  },
+  "team": {
+    "members": [
+      "juliana.s@example.com",
+      "rafael.c@example.com",
+      "bruna.l@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Entrega",
+      "text": "Levar o pedido do Padaria Pão Quente na sexta."
+    },
+    {
+      "title": "Cotação",
+      "text": "Pedir à Atacado Irmãos Souza o preço de 40 fardos de arroz."
+    }
+  ]
+}

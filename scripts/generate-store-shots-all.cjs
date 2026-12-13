@@ -49,6 +49,7 @@ function storePage({ title, img, bar, foot, rtl, lang, fontStack }) {
       radial-gradient(130% 60% at 50% -6%,#1b5a5c 0%,#113a40 42%,rgba(11,24,30,0) 100%),
       linear-gradient(180deg,#0f2f35 0%,#0b1c23 55%,#081318 100%);}
   .head{position:absolute;top:44px;left:26px;right:26px;height:${PHONE_TOP - 44 - 24}px;display:flex;align-items:center;justify-content:center}
+  html[lang=ja] h1,html[lang=zh] h1,html[lang=ko] h1{word-break:keep-all;line-break:strict}
   h1{text-align:center;font-size:40px;line-height:1.14;font-weight:800;letter-spacing:-.6px;text-wrap:balance;max-width:100%}
   h1 em{font-style:normal;color:#3DDBB0}
   .phone{position:absolute;left:50%;top:${PHONE_TOP}px;margin-left:${-PHONE_W / 2}px;width:${PHONE_W}px;height:${PHONE_H}px}
@@ -87,9 +88,15 @@ function storePage({ title, img, bar, foot, rtl, lang, fontStack }) {
       const h = document.getElementById("t"), box = h.parentElement;
       let size = 40;
       const lines = () => Math.round(h.getBoundingClientRect().height / (size * 1.14));
-      while (size > 22 && (lines() > 2 || h.scrollWidth > box.clientWidth || h.getBoundingClientRect().height > box.clientHeight)) {
-        size -= 1; h.style.fontSize = size + "px";
+      const fit = () => { while (size > 22 && (lines() > 2 || h.scrollWidth > box.clientWidth || h.getBoundingClientRect().height > box.clientHeight)) { size -= 1; h.style.fontSize = size + "px"; } };
+      // Vurgulu kısım iki satıra bölünmesin: bölünürse önüne satır sonu konur, yine bölünürse yazı küçülür
+      const emSplit = () => [...h.querySelectorAll("em")].some((e) => new Set([...e.getClientRects()].map((r) => Math.round(r.top))).size > 1);
+      fit();
+      const em = h.querySelector("em");
+      if (emSplit() && em && !h.querySelector("br") && em.previousSibling && em.previousSibling.textContent.trim()) {
+        em.before(document.createElement("br")); size = 40; h.style.fontSize = size + "px"; fit();
       }
+      while (size > 22 && emSplit()) { size -= 1; h.style.fontSize = size + "px"; }
       document.body.dataset.size = size; document.body.dataset.lines = lines();
     })();
   </script>

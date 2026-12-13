@@ -1,0 +1,153 @@
+{
+  "code": "es-MX",
+  "appLang": "es",
+  "locale": "es-MX",
+  "money": {
+    "code": "MXN",
+    "scale": 0.2,
+    "step": 10
+  },
+  "entryDigits": "1500",
+  "headlines": [
+    "Libreta de fiados:<br><em>quién te debe</em>",
+    "Anota ventas y abonos<br><em>en segundos</em>",
+    "Recuerda la deuda<br><em>por WhatsApp</em>",
+    "Envía el estado de cuenta<br><em>en PDF</em>",
+    "Inventario, valor y<br><em>stock bajo</em>",
+    "Mira cuánto ganas<br><em>por producto</em>",
+    "Gastos fijos<br><em>que se anotan solos</em>",
+    "Lo que entra, sale y<br><em>queda en caja</em>",
+    "Deudas atrasadas:<br><em>30, 60, 90 días</em>",
+    "Suma a tu equipo y<br><em>elige su acceso</em>"
+  ],
+  "business": {
+    "name": "Abarrotes El Sol",
+    "owner": "Jorge Hernández"
+  },
+  "tabs": {
+    "customers": "Clientes",
+    "suppliers": "Proveedores",
+    "expenses": "Gastos",
+    "stock": "Inventario"
+  },
+  "accounts": {
+    "cash": "Caja",
+    "bank": "Banco"
+  },
+  "names": {
+    "c1": "Abarrotes Doña Lupita",
+    "c2": "Miscelánea La Esperanza",
+    "c3": "Tortillería La Guadalupana",
+    "c4": "Ferretería El Tornillo",
+    "c5": "Papelería San Judas",
+    "c6": "Carnicería El Torito",
+    "c7": "Taquería Don Beto",
+    "c8": "Taller Mecánico Hermanos Ruiz",
+    "s1": "Distribuidora del Bajío",
+    "s2": "Mayoreo Los Altos",
+    "s3": "Lácteos San Miguel",
+    "s4": "Dulces y Botanas del Centro"
+  },
+  "expenses": {
+    "e1": "Renta del local",
+    "e2": "Luz y agua",
+    "e3": "Sueldos",
+    "e4": "Gasolina y fletes",
+    "e5": "Teléfono e internet",
+    "e6": "Impuestos y seguros"
+  },
+  "expenseDesc": {
+    "e1": "Renta",
+    "e2": "Recibo del mes",
+    "e3": "Pago de sueldos",
+    "e4": "Gasolina",
+    "e5": "Recibo de internet",
+    "e6": "Pago de impuestos"
+  },
+  "products": {
+    "linen": "Arroz 1 kg",
+    "cotton": "Frijol negro 1 kg",
+    "gabardine": "Aceite vegetal 1 L",
+    "lining": "Azúcar estándar 1 kg",
+    "zipper": "Huevo blanco 30 pzas",
+    "button": "Refresco de cola 600 ml",
+    "thread": "Harina de maíz 1 kg",
+    "elastic": "Café soluble 200 g"
+  },
+  "units": {
+    "m": "pzas",
+    "kg": "pzas",
+    "roll": "pzas",
+    "pcs": "pzas",
+    "box": "pzas"
+  },
+  "prices": {
+    "linen": [
+      24,
+      30
+    ],
+    "cotton": [
+      30,
+      38
+    ],
+    "gabardine": [
+      38,
+      46
+    ],
+    "lining": [
+      26,
+      32
+    ],
+    "zipper": [
+      80,
+      98
+    ],
+    "button": [
+      14,
+      18
+    ],
+    "thread": [
+      20,
+      26
+    ],
+    "elastic": [
+      80,
+      98
+    ]
+  },
+  "desc": {
+    "fabricSale": "Venta de abarrotes",
+    "bulkOrder": "Pedido de mayoreo",
+    "productSale": "Surtido semanal",
+    "liningSale": "Pedido del mes",
+    "partial": "Abono a cuenta",
+    "transfer": "Transferencia",
+    "cashPay": "Pago en efectivo",
+    "cheque": "Depósito de cheque",
+    "rawBuy": "Compra de mercancía",
+    "accessoryBuy": "Arroz y frijol",
+    "packagingBuy": "Bolsas y empaques",
+    "dyeBuy": "Refrescos",
+    "opening": "Inventario inicial",
+    "damaged": "Mercancía dañada",
+    "fromWorkshop": "De la bodega"
+  },
+  "team": {
+    "members": [
+      "karla.m@example.com",
+      "luis.r@example.com",
+      "ana.p@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Entrega",
+      "text": "El viernes llevar el pedido de Miscelánea La Esperanza."
+    },
+    {
+      "title": "Pedir precio",
+      "text": "Preguntar a Mayoreo Los Altos el precio de 40 bultos de arroz."
+    }
+  ]
+}

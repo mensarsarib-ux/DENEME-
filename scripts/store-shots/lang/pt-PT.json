@@ -1,0 +1,153 @@
+{
+  "code": "pt-PT",
+  "appLang": "pt",
+  "locale": "pt-PT",
+  "money": {
+    "code": "EUR",
+    "scale": 0.03,
+    "step": 5
+  },
+  "entryDigits": "250",
+  "headlines": [
+    "Livro de fiados:<br><em>quem lhe deve</em>",
+    "Registe venda e pagamento<br><em>na hora</em>",
+    "Lembre a dívida<br><em>pelo WhatsApp</em>",
+    "Envie o extrato de conta<br><em>em PDF</em>",
+    "Quantidade, valor e<br><em>stock baixo</em>",
+    "Veja o<br><em>lucro de cada produto</em>",
+    "Despesas fixas<br><em>lançam-se sozinhas</em>",
+    "Entradas, saídas e<br><em>saldo de caixa</em>",
+    "Dívidas em atraso:<br><em>há quantos dias</em>",
+    "Convide a equipa,<br><em>defina o acesso</em>"
+  ],
+  "business": {
+    "name": "Mercearia Fonseca",
+    "owner": "Rui Fonseca"
+  },
+  "tabs": {
+    "customers": "Clientes",
+    "suppliers": "Fornecedores",
+    "expenses": "Despesas",
+    "stock": "Stock"
+  },
+  "accounts": {
+    "cash": "Caixa",
+    "bank": "Banco"
+  },
+  "names": {
+    "c1": "Café Central",
+    "c2": "Mercearia da Dona Amélia",
+    "c3": "Pastelaria Doce Lar",
+    "c4": "Restaurante O Lavrador",
+    "c5": "Sr. Joaquim Marques",
+    "c6": "D. Fernanda Lopes",
+    "c7": "Oficina Auto Silva",
+    "c8": "Talho do Bairro",
+    "s1": "Distribuidora do Minho, Lda.",
+    "s2": "Frutas do Ribatejo, Lda.",
+    "s3": "Armazéns Costa & Filhos",
+    "s4": "Bebidas do Oeste, Lda."
+  },
+  "expenses": {
+    "e1": "Renda da loja",
+    "e2": "Luz e água",
+    "e3": "Ordenados",
+    "e4": "Gasóleo e transporte",
+    "e5": "Telefone e internet",
+    "e6": "Impostos e seguros"
+  },
+  "expenseDesc": {
+    "e1": "Renda",
+    "e2": "Fatura mensal",
+    "e3": "Pagamento de ordenados",
+    "e4": "Gasóleo",
+    "e5": "Fatura de internet",
+    "e6": "Pagamento de impostos"
+  },
+  "products": {
+    "linen": "Arroz carolino 1 kg",
+    "cotton": "Azeite 0,75 L",
+    "gabardine": "Bacalhau seco (kg)",
+    "lining": "Café moído 250 g",
+    "zipper": "Leite meio-gordo 1 L",
+    "button": "Atum em lata",
+    "thread": "Açúcar 1 kg",
+    "elastic": "Esparguete 500 g"
+  },
+  "units": {
+    "m": "un.",
+    "kg": "un.",
+    "roll": "un.",
+    "pcs": "un.",
+    "box": "un."
+  },
+  "prices": {
+    "linen": [
+      1.1,
+      1.5
+    ],
+    "cotton": [
+      5,
+      6.5
+    ],
+    "gabardine": [
+      11,
+      14
+    ],
+    "lining": [
+      2.5,
+      3.4
+    ],
+    "zipper": [
+      0.8,
+      1.1
+    ],
+    "button": [
+      1,
+      1.5
+    ],
+    "thread": [
+      0.9,
+      1.2
+    ],
+    "elastic": [
+      0.7,
+      1
+    ]
+  },
+  "desc": {
+    "fabricSale": "Compras da semana",
+    "bulkOrder": "Encomenda grande",
+    "productSale": "Entrega semanal",
+    "liningSale": "Encomenda do mês",
+    "partial": "Pagamento parcial",
+    "transfer": "Transferência",
+    "cashPay": "Pagamento em numerário",
+    "cheque": "Cheque depositado",
+    "rawBuy": "Compra de mercadoria",
+    "accessoryBuy": "Arroz e azeite",
+    "packagingBuy": "Embalagens",
+    "dyeBuy": "Bebidas",
+    "opening": "Stock inicial",
+    "damaged": "Mercadoria danificada",
+    "fromWorkshop": "Do armazém"
+  },
+  "team": {
+    "members": [
+      "ines.c@example.com",
+      "tiago.m@example.com",
+      "sofia.p@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Entrega",
+      "text": "Na sexta levar a encomenda da Mercearia da Dona Amélia."
+    },
+    {
+      "title": "Pedir preço",
+      "text": "Perguntar à Frutas do Ribatejo, Lda. o preço de 40 caixas de azeite."
+    }
+  ]
+}

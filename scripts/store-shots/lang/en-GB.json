@@ -1,0 +1,153 @@
+{
+  "code": "en-GB",
+  "appLang": "en",
+  "locale": "en-GB",
+  "money": {
+    "code": "GBP",
+    "scale": 0.03,
+    "step": 5
+  },
+  "entryDigits": "250",
+  "headlines": [
+    "Credit ledger:<br><em>who owes how much</em>",
+    "Record sales &amp; payments<br><em>in seconds</em>",
+    "Send a WhatsApp<br><em>payment reminder</em>",
+    "Share the statement<br><em>as a PDF</em>",
+    "Stock value &amp;<br><em>low-stock list</em>",
+    "Gross profit,<br><em>product by product</em>",
+    "Rent &amp; wages<br><em>entered automatically</em>",
+    "Money in, money out &amp;<br><em>net cash</em>",
+    "Ageing debts:<br><em>who has owed longest</em>",
+    "Add staff,<br><em>decide who gets access</em>"
+  ],
+  "business": {
+    "name": "Fairway Wholesale",
+    "owner": "Tom Walsh"
+  },
+  "tabs": {
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "expenses": "Expenses",
+    "stock": "Stock"
+  },
+  "accounts": {
+    "cash": "Cash",
+    "bank": "Bank"
+  },
+  "names": {
+    "c1": "Hartley's Bakery",
+    "c2": "Green Lane Café",
+    "c3": "Ashworth Family Butchers",
+    "c4": "Khan Mini Market",
+    "c5": "Thornbury Garage",
+    "c6": "Pennine Builders",
+    "c7": "Rosie's Florist",
+    "c8": "O'Neill Plumbing & Heating",
+    "s1": "Northfield Cash & Carry",
+    "s2": "Mersey Wholesale Ltd",
+    "s3": "Dales Dairy Supplies",
+    "s4": "Albion Packaging"
+  },
+  "expenses": {
+    "e1": "Shop rent",
+    "e2": "Gas and electric",
+    "e3": "Wages",
+    "e4": "Fuel and van",
+    "e5": "Phone and broadband",
+    "e6": "Business rates"
+  },
+  "expenseDesc": {
+    "e1": "Rent",
+    "e2": "Monthly bill",
+    "e3": "Wages paid",
+    "e4": "Diesel",
+    "e5": "Broadband bill",
+    "e6": "Rates payment"
+  },
+  "products": {
+    "linen": "Tea bags, box of 240",
+    "cotton": "Basmati rice, 5 kg",
+    "gabardine": "Sunflower oil, 5 L",
+    "lining": "Semi-skimmed milk, 2 L",
+    "zipper": "Eggs, tray of 30",
+    "button": "Kitchen roll, 6-pack",
+    "thread": "Granulated sugar, 1 kg",
+    "elastic": "Plain flour, 1.5 kg"
+  },
+  "units": {
+    "m": "pcs",
+    "kg": "pcs",
+    "roll": "pcs",
+    "pcs": "pcs",
+    "box": "pcs"
+  },
+  "prices": {
+    "linen": [
+      4,
+      5.5
+    ],
+    "cotton": [
+      8,
+      10.5
+    ],
+    "gabardine": [
+      7,
+      9.5
+    ],
+    "lining": [
+      1.3,
+      1.75
+    ],
+    "zipper": [
+      5,
+      7
+    ],
+    "button": [
+      4,
+      5.5
+    ],
+    "thread": [
+      0.8,
+      1.1
+    ],
+    "elastic": [
+      0.9,
+      1.3
+    ]
+  },
+  "desc": {
+    "fabricSale": "Weekly order",
+    "bulkOrder": "Bulk order",
+    "productSale": "Weekly delivery",
+    "liningSale": "Monthly order",
+    "partial": "Part payment",
+    "transfer": "Bank transfer",
+    "cashPay": "Cash payment",
+    "cheque": "Cheque paid in",
+    "rawBuy": "Stock purchase",
+    "accessoryBuy": "Tea and rice",
+    "packagingBuy": "Packaging",
+    "dyeBuy": "Soft drinks",
+    "opening": "Opening stock",
+    "damaged": "Damaged stock",
+    "fromWorkshop": "From the warehouse"
+  },
+  "team": {
+    "members": [
+      "sophie.h@example.com",
+      "liam.p@example.com",
+      "aisha.k@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Delivery",
+      "text": "Drop off the Green Lane Café order on Friday."
+    },
+    {
+      "title": "Price check",
+      "text": "Ask Mersey Wholesale Ltd for a price on 40 sacks of rice."
+    }
+  ]
+}

@@ -82,7 +82,7 @@ const EXPENSES = [
 ];
 
 // Ürünler: [kimlik, ad anahtarı, birim anahtarı, alış, satış, kritik, açılış miktarı]
-const PRODUCTS = [
+const ALL_PRODUCTS = [
   ["p1", "linen", "m", 85, 125, 150, 620],
   ["p2", "cotton", "kg", 210, 290, 60, 240],
   ["p3", "gabardine", "roll", 2400, 3150, 4, 14],
@@ -161,6 +161,9 @@ function build(L) {
   const own = (name) => (L.prices && L.prices[name]) || null;
   const buyOf = (p) => (own(p[1]) ? own(p[1])[0] : price(p[3]));
   const sellOf = (p) => (own(p[1]) ? own(p[1])[1] : price(p[4]));
+  // Satırları uzun yazılarda (CJK) stok listesi ekrana sığsın diye bazı ürünler çıkarılabilir (stockSkip: ["elastic"])
+  const skip = new Set(L.stockSkip || []);
+  const PRODUCTS = ALL_PRODUCTS.filter((p) => !skip.has(p[1]));
   const products = PRODUCTS.map((p) => ({
     id: p[0], tabId: "st1", name: need("products", p[1]), unit: need("units", p[2]), buyPrice: buyOf(p), sellPrice: sellOf(p), critical: p[5],
   }));
@@ -169,6 +172,7 @@ function build(L) {
   }));
   MOVES.forEach(([pid, kind, qty, d, desc, party], i) => {
     const p = PRODUCTS.find((x) => x[0] === pid);
+    if (!p) return;
     const unit = kind === "SATIŞ" ? sellOf(p) : kind === "ALIŞ" ? buyOf(p) : undefined;
     stockMoves.push({
       id: `m${i + 1}`, productId: pid, kind, qty, ...(unit ? { price: unit } : {}), date: ago(d, 9 + (i % 8), (i * 13) % 60),

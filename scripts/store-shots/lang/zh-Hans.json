@@ -1,0 +1,156 @@
+{
+  "code": "zh-Hans",
+  "appLang": "zh",
+  "locale": "zh-SG",
+  "money": {
+    "code": "SGD",
+    "scale": 0.05,
+    "step": 5
+  },
+  "entryDigits": "250",
+  "headlines": [
+    "赊账本：<br><em>谁欠多少一目了然</em>",
+    "销售和收款<br><em>几秒记一笔</em>",
+    "用WhatsApp<br><em>提醒客户还款</em>",
+    "客户对账单<br><em>生成PDF发给客户</em>",
+    "库存数量、金额和<br><em>库存不足标红</em>",
+    "哪种商品<br><em>赚多少一看便知</em>",
+    "房租等固定费用<br><em>自动记账</em>",
+    "收入、支出和<br><em>净现金流</em>",
+    "欠款按账龄分段，<br><em>谁欠得最久</em>",
+    "邀请员工，<br><em>进哪家店您说了算</em>"
+  ],
+  "business": {
+    "name": "利丰批发",
+    "owner": "陈伟明"
+  },
+  "tabs": {
+    "customers": "客户",
+    "suppliers": "供应商",
+    "expenses": "支出",
+    "stock": "库存"
+  },
+  "accounts": {
+    "cash": "现金",
+    "bank": "银行"
+  },
+  "names": {
+    "c1": "新发杂货店",
+    "c2": "阿明咖啡店",
+    "c3": "福记海南鸡饭",
+    "c4": "金龙五金",
+    "c5": "美华花店",
+    "c6": "顺利面包坊",
+    "c7": "友联药材行",
+    "c8": "华兴电器",
+    "s1": "南洋粮油贸易",
+    "s2": "联合食品批发",
+    "s3": "永泰饮料供应",
+    "s4": "东方包装材料"
+  },
+  "expenses": {
+    "e1": "店铺租金",
+    "e2": "水电费",
+    "e3": "员工工资",
+    "e4": "油费和运输",
+    "e5": "电话和网络",
+    "e6": "税费和保险"
+  },
+  "expenseDesc": {
+    "e1": "房租",
+    "e2": "月度账单",
+    "e3": "发放工资",
+    "e4": "加油",
+    "e5": "网费",
+    "e6": "缴税"
+  },
+  "products": {
+    "linen": "香米 5公斤",
+    "cotton": "食用油 2升",
+    "gabardine": "白糖 1公斤",
+    "lining": "酱油 640毫升",
+    "zipper": "咖啡粉 1公斤",
+    "button": "鸡蛋 30粒",
+    "thread": "面粉 1公斤",
+    "elastic": "方便面 5包装"
+  },
+  "units": {
+    "m": "件",
+    "kg": "件",
+    "roll": "件",
+    "pcs": "件",
+    "box": "件"
+  },
+  "prices": {
+    "linen": [
+      11,
+      14
+    ],
+    "cotton": [
+      6,
+      8
+    ],
+    "gabardine": [
+      1.6,
+      2.2
+    ],
+    "lining": [
+      2.2,
+      3
+    ],
+    "zipper": [
+      14,
+      18
+    ],
+    "button": [
+      7,
+      9
+    ],
+    "thread": [
+      1.8,
+      2.4
+    ],
+    "elastic": [
+      3,
+      4
+    ]
+  },
+  "desc": {
+    "fabricSale": "杂货销售",
+    "bulkOrder": "批量订单",
+    "productSale": "每周送货",
+    "liningSale": "月度订单",
+    "partial": "部分付款",
+    "transfer": "银行转账",
+    "cashPay": "现金付款",
+    "cheque": "支票入账",
+    "rawBuy": "进货",
+    "accessoryBuy": "大米和食用油",
+    "packagingBuy": "包装材料",
+    "dyeBuy": "饮料",
+    "opening": "期初库存",
+    "damaged": "损坏商品",
+    "fromWorkshop": "从仓库调入"
+  },
+  "team": {
+    "members": [
+      "wei.l@example.com",
+      "mei.t@example.com",
+      "jun.h@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "送货",
+      "text": "周五给阿明咖啡店送货。"
+    },
+    {
+      "title": "询价",
+      "text": "问联合食品批发40袋大米的价格。"
+    }
+  ],
+  "stockSkip": [
+    "elastic"
+  ]
+}
