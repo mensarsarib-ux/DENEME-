@@ -1,5 +1,6 @@
 // App Store ekran görüntüleri, bütün diller için tek betik (6,9 inç: 1320x2868, PNG, RGB).
 // Dile özgü her şey scripts/store-shots/lang/<kod>.json dosyasındadır (başlıklar, örnek veri metinleri, para birimi).
+// Aynı dilin iki mağazası için (ör. en-US, en-GB) dosya adı mağaza kodudur; uygulama dili ilk iki harften ya da appLang alanından alınır.
 // Örnek veri scripts/store-shots/data.cjs ile üretilir; ekranlar uygulamanın kendisinden o dilde çekilir.
 //
 // Kullanım:
@@ -107,7 +108,7 @@ async function captureLanguage(browser, L) {
     localStorage.setItem("hesabim:auth", JSON.stringify({ userId: "demo" }));
     localStorage.setItem("hesabim:plan", JSON.stringify({ plan: "premium", userId: "demo" }));
     for (const [k, v] of Object.entries(data)) localStorage.setItem("hesabim:v1:" + k, JSON.stringify(v));
-  }, { data, lang: L.code });
+  }, { data, lang: L.appLang || L.code.slice(0, 2) });
   // Face ID satırı yalnızca iPhone'da görünür; görselde de görünsün diye kilit desteği "var" sayılır
   await ctx.route("**/src/lib/appLock.ts*", async (route) => {
     const res = await route.fetch();
@@ -248,7 +249,7 @@ async function main() {
     for (let i = 0; i < SHOTS.length; i++) {
       const name = SHOTS[i], img = shots[name];
       const file = `${String(i + 1).padStart(2, "0")}-${name}.png`;
-      await s.setContent(storePage({ title: L.headlines[i], img, ...(await edgeColors(img)), rtl: !!L.rtl, lang: code, fontStack }), { waitUntil: "load" });
+      await s.setContent(storePage({ title: L.headlines[i], img, ...(await edgeColors(img)), rtl: !!L.rtl, lang: L.appLang || code.slice(0, 2), fontStack }), { waitUntil: "load" });
       await s.waitForFunction(() => document.body.dataset.size);
       const info = await s.evaluate(() => ({ size: +document.body.dataset.size, lines: +document.body.dataset.lines }));
       if (info.lines > 2) throw new Error(`${code} ${file}: başlık iki satıra sığmadı`);
