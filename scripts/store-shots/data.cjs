@@ -128,7 +128,7 @@ function build(L) {
     ...["s1", "s2", "s3", "s4"].map((id) => ({ id, name: need("names", id), kind: "supplier" })),
     ...["e1", "e2", "e3", "e4", "e5", "e6"].map((id) => ({ id, name: need("expenses", id), kind: "gexp" })),
   ];
-  parties[0].phone = L.phone;
+  if (L.phone) parties[0].phone = L.phone;
   // Kira sabit giderdir: her ay kendiliğinden ödenecek olarak yazılır (bu ayınki yazılmış durumda)
   const rentDay = due(-3);
   parties.find((x) => x.id === "e1").recurring = { amount: amt(28000), period: "month", start: rentDay, last: rentDay }; // hatırlatma ekranı için (kurgusal numara)
@@ -154,15 +154,19 @@ function build(L) {
   });
 
   const stockTabs = [{ id: "st1", name: need("tabs", "stock") }];
-  const products = PRODUCTS.map(([id, name, unit, buy, sell, critical]) => ({
-    id, tabId: "st1", name: need("products", name), unit: need("units", unit), buyPrice: price(buy), sellPrice: price(sell), critical,
+  // Dil dosyası ürüne kendi para biriminde fiyat verebilir (prices: { ad: [alış, satış] }); yoksa TRY fiyatı ölçeklenir
+  const own = (name) => (L.prices && L.prices[name]) || null;
+  const buyOf = (p) => (own(p[1]) ? own(p[1])[0] : price(p[3]));
+  const sellOf = (p) => (own(p[1]) ? own(p[1])[1] : price(p[4]));
+  const products = PRODUCTS.map((p) => ({
+    id: p[0], tabId: "st1", name: need("products", p[1]), unit: need("units", p[2]), buyPrice: buyOf(p), sellPrice: sellOf(p), critical: p[5],
   }));
-  const stockMoves = PRODUCTS.map(([id, , , buy, , , qty], i) => ({
-    id: `m0${i}`, productId: id, kind: "DEVİR", qty, price: price(buy), date: ago(45, 9), description: need("desc", "opening"),
+  const stockMoves = PRODUCTS.map((p, i) => ({
+    id: `m0${i}`, productId: p[0], kind: "DEVİR", qty: p[6], price: buyOf(p), date: ago(45, 9), description: need("desc", "opening"),
   }));
   MOVES.forEach(([pid, kind, qty, d, desc, party], i) => {
     const p = PRODUCTS.find((x) => x[0] === pid);
-    const unit = kind === "SATIŞ" ? price(p[4]) : kind === "ALIŞ" ? price(p[3]) : undefined;
+    const unit = kind === "SATIŞ" ? sellOf(p) : kind === "ALIŞ" ? buyOf(p) : undefined;
     stockMoves.push({
       id: `m${i + 1}`, productId: pid, kind, qty, ...(unit ? { price: unit } : {}), date: ago(d, 9 + (i % 8), (i * 13) % 60),
       description: need("desc", desc), ...(party ? { partyId: party } : {}), ...(kind === "ÇIKIŞ" ? { reason: "fire" } : {}), ...(kind === "GİRİŞ" ? { reason: "uretim" } : {}),

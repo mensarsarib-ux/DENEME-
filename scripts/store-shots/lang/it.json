@@ -1,0 +1,141 @@
+{
+  "code": "it",
+  "locale": "it-IT",
+  "money": {
+    "code": "EUR",
+    "scale": 0.03,
+    "step": 5
+  },
+  "headlines": [
+    "Debiti e crediti: <em>chi deve quanto</em>",
+    "Vendite e incassi <em>in pochi secondi</em>",
+    "Sollecita il pagamento <em>su WhatsApp</em>",
+    "Invia l'estratto conto <em>in PDF</em>",
+    "Giacenze, valore e <em>sottoscorta</em>",
+    "Il guadagno<br><em>prodotto per prodotto</em>",
+    "Spese fisse<br><em>segnate in automatico</em>",
+    "Cassa:<br><em>entrate, uscite e netto</em>",
+    "Crediti in ritardo <em>per anzianità</em>",
+    "Invita il team, <em>decidi gli accessi</em>"
+  ],
+  "business": {
+    "name": "Alimentari Fabbri",
+    "owner": "Luca Fabbri"
+  },
+  "tabs": {
+    "customers": "Clienti",
+    "suppliers": "Fornitori",
+    "expenses": "Spese",
+    "stock": "Magazzino"
+  },
+  "accounts": {
+    "cash": "Contanti",
+    "bank": "Banca"
+  },
+  "names": {
+    "c1": "Bar Centrale",
+    "c2": "Trattoria Da Gino",
+    "c3": "Alimentari Rossi",
+    "c4": "Panificio Bianchi",
+    "c5": "Officina Colombo",
+    "c6": "Pizzeria Bella Napoli",
+    "c7": "Ferramenta Esposito",
+    "c8": "Macelleria Russo",
+    "s1": "Ingrosso Bevande Conti",
+    "s2": "Caseificio Greco",
+    "s3": "Ortofrutta Marino",
+    "s4": "Imballaggi Gallo"
+  },
+  "expenses": {
+    "e1": "Affitto",
+    "e2": "Luce, acqua, gas",
+    "e3": "Stipendi",
+    "e4": "Carburante e trasporti",
+    "e5": "Telefono e internet",
+    "e6": "Tasse e assicurazioni"
+  },
+  "expenseDesc": {
+    "e1": "Affitto del negozio",
+    "e2": "Bolletta mensile",
+    "e3": "Pagamento stipendi",
+    "e4": "Carburante",
+    "e5": "Bolletta internet",
+    "e6": "Pagamento tasse"
+  },
+  "products": {
+    "linen": "Pasta di semola 500 g",
+    "cotton": "Passata di pomodoro 700 g",
+    "gabardine": "Olio extravergine 1 L",
+    "lining": "Caffè macinato 250 g",
+    "zipper": "Acqua minerale 6 × 1,5 L",
+    "button": "Farina 00 1 kg"
+  },
+  "units": {
+    "m": "pz",
+    "kg": "pz",
+    "roll": "pz",
+    "pcs": "pz",
+    "box": "pz"
+  },
+  "prices": {
+    "linen": [
+      0.7,
+      1.1
+    ],
+    "cotton": [
+      0.9,
+      1.4
+    ],
+    "gabardine": [
+      6.2,
+      8.9
+    ],
+    "lining": [
+      2.8,
+      4.1
+    ],
+    "zipper": [
+      1.8,
+      2.7
+    ],
+    "button": [
+      0.6,
+      0.95
+    ]
+  },
+  "desc": {
+    "fabricSale": "Vendita merce",
+    "bulkOrder": "Ordine all'ingrosso",
+    "productSale": "Consegna settimanale",
+    "liningSale": "Ordine del mese",
+    "partial": "Acconto ricevuto",
+    "transfer": "Bonifico",
+    "cashPay": "Pagamento in contanti",
+    "cheque": "Incasso assegno",
+    "rawBuy": "Acquisto bevande",
+    "accessoryBuy": "Latticini",
+    "packagingBuy": "Frutta e verdura",
+    "dyeBuy": "Imballaggi",
+    "opening": "Giacenza iniziale",
+    "damaged": "Prodotto danneggiato",
+    "fromWorkshop": "Rientro dal deposito"
+  },
+  "team": {
+    "members": [
+      "giulia.r@example.com",
+      "marco.b@example.com",
+      "sara.c@example.com"
+    ],
+    "pending": []
+  },
+  "notes": [
+    {
+      "title": "Consegna",
+      "text": "Venerdì consegnare l'ordine alla Trattoria Da Gino."
+    },
+    {
+      "title": "Preventivo",
+      "text": "Chiedere un preventivo a Ingrosso Bevande Conti per 50 casse d'acqua."
+    }
+  ]
+}

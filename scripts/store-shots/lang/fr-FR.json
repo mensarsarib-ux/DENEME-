@@ -1,0 +1,144 @@
+{
+  "code": "fr-FR",
+  "locale": "fr-FR",
+  "money": {
+    "code": "EUR",
+    "scale": 0.03,
+    "step": 5
+  },
+  "headlines": [
+    "Carnet de crédit :<br><em>qui doit quoi</em>",
+    "Ventes et paiements <em>en un instant</em>",
+    "Relancez vos clients <em>sur WhatsApp</em>",
+    "Envoyez le relevé de compte <em>en PDF</em>",
+    "Stock, valeur et <em>alerte stock bas</em>",
+    "Le bénéfice <em>produit par produit</em>",
+    "Dépenses fixes <em>en automatique</em>",
+    "Caisse :<br><em>entrées, sorties et net</em>",
+    "Impayés depuis <em>30, 60, 90 jours</em>",
+    "Invitez l'équipe, <em>donnez l'accès</em>"
+  ],
+  "business": {
+    "name": "Comptoir Durand",
+    "owner": "Julien Durand"
+  },
+  "tabs": {
+    "customers": "Clients",
+    "suppliers": "Fournisseurs",
+    "expenses": "Dépenses",
+    "stock": "Stock"
+  },
+  "accounts": {
+    "cash": "Espèces",
+    "bank": "Banque"
+  },
+  "names": {
+    "c1": "Boulangerie Martin",
+    "c2": "Épicerie du Marché",
+    "c3": "Garage Dubois",
+    "c4": "Café de la Gare",
+    "c5": "Restaurant Chez Sophie",
+    "c6": "Menuiserie Lefèvre",
+    "c7": "Boucherie Bernard",
+    "c8": "Salon Coiffure Inès",
+    "s1": "Grossiste Leroy Frères",
+    "s2": "Primeurs du Sud",
+    "s3": "Boissons Moreau",
+    "s4": "Emballages Girard"
+  },
+  "expenses": {
+    "e1": "Loyer",
+    "e2": "Électricité, eau, gaz",
+    "e3": "Salaires",
+    "e4": "Carburant et transport",
+    "e5": "Téléphone et internet",
+    "e6": "Impôts et assurances"
+  },
+  "expenseDesc": {
+    "e1": "Loyer du local",
+    "e2": "Facture mensuelle",
+    "e3": "Paiement des salaires",
+    "e4": "Carburant",
+    "e5": "Facture internet",
+    "e6": "Paiement des impôts"
+  },
+  "products": {
+    "linen": "Riz 5 kg",
+    "cotton": "Huile de tournesol 1 L",
+    "gabardine": "Sucre 1 kg",
+    "lining": "Farine de blé 1 kg",
+    "zipper": "Café moulu 250 g",
+    "button": "Eau minérale 6 × 1,5 L"
+  },
+  "units": {
+    "m": "pcs",
+    "kg": "pcs",
+    "roll": "pcs",
+    "pcs": "pcs",
+    "box": "pcs"
+  },
+  "prices": {
+    "linen": [
+      6.5,
+      8.9
+    ],
+    "cotton": [
+      1.6,
+      2.3
+    ],
+    "gabardine": [
+      1.1,
+      1.6
+    ],
+    "lining": [
+      0.8,
+      1.2
+    ],
+    "zipper": [
+      2.9,
+      4.2
+    ],
+    "button": [
+      1.9,
+      2.9
+    ]
+  },
+  "desc": {
+    "fabricSale": "Vente de marchandises",
+    "bulkOrder": "Commande en gros",
+    "productSale": "Livraison hebdomadaire",
+    "liningSale": "Commande du mois",
+    "partial": "Paiement partiel",
+    "transfer": "Virement",
+    "cashPay": "Paiement en espèces",
+    "cheque": "Encaissement de chèque",
+    "rawBuy": "Achat de marchandises",
+    "accessoryBuy": "Fruits et légumes",
+    "packagingBuy": "Achat de boissons",
+    "dyeBuy": "Emballages",
+    "opening": "Stock initial",
+    "damaged": "Produit abîmé",
+    "fromWorkshop": "Retour du dépôt"
+  },
+  "team": {
+    "members": [
+      "+33 1 99 00 41 52",
+      "+33 1 99 00 63 74",
+      "+33 1 99 00 85 96"
+    ],
+    "pending": [
+      "+33 1 99 00 17 28"
+    ]
+  },
+  "notes": [
+    {
+      "title": "Livraison",
+      "text": "Livrer la commande du Restaurant Chez Sophie vendredi."
+    },
+    {
+      "title": "Devis",
+      "text": "Demander un devis à Grossiste Leroy Frères pour 40 sacs de riz."
+    }
+  ],
+  "phone": "+33 1 99 00 20 30"
+}
