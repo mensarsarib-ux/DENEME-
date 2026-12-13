@@ -94,7 +94,9 @@ class Client:
         import jwt  # PyJWT
 
         self._jwt = jwt
-        self.issuer, self.key_id, self.key = issuer, key_id, key.replace("\\n", "\n")
+        self.issuer, self.key_id = issuer, key_id
+        self.key, form = normalize_key(key)
+        print(f"Anahtar okundu ({form})")
         self._token, self._exp = None, 0
 
     def token(self) -> str:
@@ -140,6 +142,36 @@ class Client:
             items += r.get("data", [])
             nxt = r.get("links", {}).get("next")
         return items
+
+
+def normalize_key(raw: str):
+    """Özel anahtarı PEM'e çevirir. Codemagic anahtarı düz PEM, dosya yolu (@file:), başka değişken (@env:),
+    base64 ya da satır sonları bozulmuş tek satır olarak verebilir. Anahtarın kendisi hiçbir zaman yazdırılmaz."""
+    import base64
+
+    v, form = raw.strip(), "düz metin"
+    if v.startswith("@env:"):
+        v, form = os.environ.get(v[5:], "").strip(), "başka değişken"
+    if v.startswith("@file:"):
+        v, form = Path(os.path.expanduser(v[6:])).read_text().strip(), "dosya"
+    elif not v.startswith("-----") and os.path.isfile(os.path.expanduser(v)):
+        v, form = Path(os.path.expanduser(v)).read_text().strip(), "dosya"
+    v = v.replace("\\n", "\n")
+    if "BEGIN" not in v:
+        try:
+            dec = base64.b64decode(v + "=" * (-len(v) % 4)).decode("utf-8")
+            if "BEGIN" in dec:
+                v, form = dec.strip(), form + ", base64"
+        except Exception:
+            pass
+    # gövdeyi çıkarıp 64 karakterlik satırlarla yeniden kur (tek satıra dönmüş ya da boşluklu anahtarlar için)
+    m = re.search(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", v, re.S)
+    if m:
+        label, body = m.group(1), re.sub(r"\s+", "", m.group(2))
+    else:
+        label, body, form = "PRIVATE KEY", re.sub(r"\s+", "", v), form + ", başlıksız"
+    lines = "\n".join(body[i:i + 64] for i in range(0, len(body), 64))
+    return f"-----BEGIN {label}-----\n{lines}\n-----END {label}-----\n", form
 
 
 class ApiError(Exception):
