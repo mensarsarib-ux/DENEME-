@@ -1,0 +1,41 @@
+{
+  "code": "en",
+  "locale": "en-US",
+  "money": { "code": "USD", "scale": 0.1, "step": 5 },
+  "phone": "+1 (555) 010-2030",
+  "headlines": [
+    "Your credit ledger, <em>in your pocket</em>",
+    "Sales and payments <em>in one tap</em>",
+    "Payment reminders <em>on WhatsApp</em>",
+    "Account statements <em>as PDF</em>",
+    "Stock and profit, <em>up to date</em>",
+    "Every expense, <em>item by item</em>",
+    "Cash flow and <em>reports</em>",
+    "Who owes you <em>the most</em>",
+    "Your team on board, <em>you in control</em>",
+    "Currency, backup and <em>Face ID lock</em>"
+  ],
+  "business": { "name": "Harbor Fabrics", "owner": "Daniel Reed" },
+  "tabs": { "customers": "Customers", "suppliers": "Suppliers", "expenses": "Expenses", "stock": "Stock" },
+  "accounts": { "cash": "Cash", "bank": "Bank" },
+  "names": {
+    "c1": "Maple Street Apparel", "c2": "Stitch & Thread Studio", "c3": "Sunrise Curtains", "c4": "Willow Boutique",
+    "c5": "Northside Clothing Co.", "c6": "Clara's Fashion House", "c7": "Oakwood Upholstery", "c8": "Ivory Bridal",
+    "s1": "Riverside Weaving Mill", "s2": "Summit Trims", "s3": "Pioneer Packaging", "s4": "Bluebell Dye Works"
+  },
+  "expenses": { "e1": "Rent", "e2": "Utilities", "e3": "Payroll", "e4": "Fuel and transport", "e5": "Phone and internet", "e6": "Taxes and insurance" },
+  "expenseDesc": { "e1": "Shop rent", "e2": "Monthly bill", "e3": "Salary payment", "e4": "Fuel", "e5": "Internet bill", "e6": "Tax payment" },
+  "products": { "linen": "Linen fabric", "cotton": "Cotton jersey", "gabardine": "Gabardine", "lining": "Lining", "zipper": "Metal zipper 8 in", "button": "Buttons (box)" },
+  "units": { "m": "yd", "kg": "lb", "roll": "roll", "pcs": "pcs", "box": "box" },
+  "desc": {
+    "fabricSale": "Fabric sale", "bulkOrder": "Bulk order", "productSale": "Product sale", "liningSale": "Lining sale",
+    "partial": "Partial payment", "transfer": "Bank transfer", "cashPay": "Cash payment", "cheque": "Check deposit",
+    "rawBuy": "Fabric purchase", "accessoryBuy": "Trims purchase", "packagingBuy": "Packaging supplies", "dyeBuy": "Dye purchase",
+    "opening": "Opening stock", "damaged": "Stained piece", "fromWorkshop": "From the workshop"
+  },
+  "team": { "members": ["+1 (555) 010-4152", "+1 (555) 010-6374", "+1 (555) 010-8596"], "pending": ["+1 (555) 010-1728"] },
+  "notes": [
+    { "title": "Shipping", "text": "Northside Clothing order ships on Friday." },
+    { "title": "Price quote", "text": "Ask Riverside Weaving for a quote on 30 rolls of cotton." }
+  ]
+}
