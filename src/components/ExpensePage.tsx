@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { noteRecordAdded } from "../lib/review";
 import { monthRange, type Account, type AccountId, type Customer, type Transaction } from "../data/mock";
 import { expenseEntries, expenseTotal, isOpenEntry, unpaidOf, type ExpenseEntry } from "../data/expense";
-import { formatDateTime, money } from "../lib/format";
+import { amountText, currencyDecimals, formatDateTime, money } from "../lib/format";
 import { ACCENT } from "../lib/accents";
 import { haptic } from "../lib/haptics";
 import { locale, t } from "../lib/i18n";
@@ -587,7 +587,7 @@ export default function ExpensePage({
               <Svg d="M6 3h12v18H6zM9 7h6M9 11h1M12 11h1M15 11h1M9 15h1M12 15h1M15 15h1" />
             </button>
             <button className={`amount-field ${amount ? "" : "is-empty"}`} type="button" aria-label={t("Tutar")} onClick={() => setKeypadOpen(true)}>
-              {amount || "0"}
+              {amount ? amountText(amount) : "0"}
             </button>
             <button
               className="save-btn"
@@ -625,7 +625,7 @@ export default function ExpensePage({
 
         <div className={`keypad-wrap ${keypadOpen ? "is-open" : ""}`} aria-hidden={!keypadOpen}>
           <div className="keypad-inner">
-            <Keypad value={amount} onChange={setAmount} />
+            <Keypad value={amount} onChange={setAmount} decimals={currencyDecimals()} />
           </div>
         </div>
       </div>

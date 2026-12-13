@@ -767,6 +767,7 @@ export const extra: Record<string, string> = {
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "Only stock changes; customers and cash are not affected",
   "Eldeki miktar başlangıç olarak yazılır. Stok kritik seviyeye düşünce listede kırmızı görünür.": "The quantity on hand is recorded as the opening amount. When stock falls to the critical level it shows in red.",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "This product has stock movements; its unit cannot be changed.",
+  "Tutar *": "Amount *",
   "Müşterilerinizi ekleyin": "Add your customers",
   "Kimin ne kadar borcu olduğunu tek ekranda görmek için müşterilerinizi ekleyin.": "Add your customers to see who owes how much on a single screen.",
   "Bu sekmede {max} kayıt hakkınızdan {n} tanesini kullandınız.": "You've used {n} of your {max} records in this tab.",

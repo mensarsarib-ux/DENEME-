@@ -20,7 +20,7 @@ import {
   type StockMove,
 } from "../data/stock";
 import { parseAmount } from "../lib/amount";
-import { currencySymbol, formatDateTime, money } from "../lib/format";
+import { amountText, currencyDecimals, currencySymbol, formatDateTime, money } from "../lib/format";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { findMatch } from "../lib/search";
@@ -492,7 +492,7 @@ export default function ProductPage({
               }}
             >
               <small>{t("Miktar ({u})", { u: unit })}</small>
-              <span className={qty ? "" : "is-empty"}>{qty || "0"}</span>
+              <span className={qty ? "" : "is-empty"}>{qty ? amountText(qty) : "0"}</span>
             </button>
             {withPrice && (
               <button
@@ -505,7 +505,7 @@ export default function ProductPage({
                 }}
               >
                 <small>{t("Birim fiyat")} ({currencySymbol()})</small>
-                <span className={price ? "" : "is-empty"}>{price || "0"}</span>
+                <span className={price ? "" : "is-empty"}>{price ? amountText(price) : "0"}</span>
               </button>
             )}
           </div>
@@ -616,6 +616,7 @@ export default function ProductPage({
         <div className={`keypad-wrap ${keypadOpen ? "is-open" : ""}`} aria-hidden={!keypadOpen}>
           <div className="keypad-inner">
             <Keypad
+              decimals={field === "qty" ? 2 : currencyDecimals()}
               value={field === "qty" ? qty : price}
               onChange={(v) => {
                 if (field === "qty") setQty(v);

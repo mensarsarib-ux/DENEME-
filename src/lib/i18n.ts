@@ -126,8 +126,39 @@ export async function setLanguage(code: Language) {
 
 export const getLanguage = (): Language => language;
 
-/** Tarih, sayı ve büyük/küçük harf dönüşümleri için yerel ayar */
-export const locale = () => LANGUAGES.find((l) => l.code === language)?.locale ?? "en-US";
+/**
+ * Telefonun dil listesinde uygulama diliyle aynı dilden, bölgesi belli ilk yerel ayar (ör. es-MX, en-GB, pt-PT).
+ * Aynı dili konuşan ülkelerde tarih ve sayı yazımı farklıdır: Meksika "$1,234.50", İspanya "1.234,50 $".
+ */
+function deviceLocale(code: Language): string | null {
+  const prefs = typeof navigator !== "undefined" ? [...(navigator.languages ?? []), navigator.language] : [];
+  for (const pref of prefs) {
+    if (!pref) continue;
+    const tag = pref.replace(/_/g, "-").replace(/-u-.*$/i, "");
+    const parts = tag.split("-");
+    if (parts[0].toLowerCase() !== code || !parts.slice(1).some((x) => /^([A-Za-z]{2}|\d{3})$/.test(x))) continue;
+    try {
+      if (Intl.NumberFormat.supportedLocalesOf([tag]).length) return tag;
+    } catch {
+      /* geçersiz etiket: sıradakine bakılır */
+    }
+  }
+  return null;
+}
+
+const locales = new Map<Language, string>();
+
+/** Tarih, sayı ve büyük/küçük harf dönüşümleri için yerel ayar; Arapçada rakamlar her zaman Latin (0-9) yazılır */
+export const locale = () => {
+  let value = locales.get(language);
+  if (!value) {
+    const base = LANGUAGES.find((l) => l.code === language)?.locale ?? "en-US";
+    const device = deviceLocale(language);
+    value = !device ? base : language === "ar" ? `${device}-u-nu-latn` : device;
+    locales.set(language, value);
+  }
+  return value;
+};
 
 /**
  * Çeviri: anahtar Türkçe metnin kendisidir. Seçili dilde karşılığı yoksa İngilizcesi, o da yoksa Türkçesi gösterilir.

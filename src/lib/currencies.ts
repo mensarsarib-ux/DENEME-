@@ -17,7 +17,7 @@ export const CURRENCIES: Currency[] = [
   { code: "CAD", name: "Kanada Doları", symbol: "C$", flag: "🇨🇦" },
   { code: "AUD", name: "Avustralya Doları", symbol: "A$", flag: "🇦🇺" },
   { code: "RUB", name: "Rus Rublesi", symbol: "₽", flag: "🇷🇺" },
-  { code: "SAR", name: "Suudi Riyali", symbol: "﷼", flag: "🇸🇦" },
+  { code: "SAR", name: "Suudi Riyali", symbol: "ر.س", flag: "🇸🇦" },
   { code: "AED", name: "BAE Dirhemi", symbol: "د.إ", flag: "🇦🇪" },
   { code: "QAR", name: "Katar Riyali", symbol: "ر.ق", flag: "🇶🇦" },
   { code: "KWD", name: "Kuveyt Dinarı", symbol: "د.ك", flag: "🇰🇼" },

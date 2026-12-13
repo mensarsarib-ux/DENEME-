@@ -1020,6 +1020,7 @@ const dict: Record<string, string> = {
   "BAŞLANGIÇ": "प्रारंभ",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "केवल स्टॉक बदलता है; ग्राहक और नकद प्रभावित नहीं होते",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "इस उत्पाद के स्टॉक लेन-देन हैं; इकाई नहीं बदली जा सकती।",
+  "Tutar *": "राशि *",
   "Müşterilerinizi ekleyin": "अपने ग्राहक जोड़ें",
   "Kimin ne kadar borcu olduğunu tek ekranda görmek için müşterilerinizi ekleyin.": "किस पर कितना बकाया है, यह एक ही स्क्रीन पर देखने के लिए अपने ग्राहक जोड़ें।",
   "Bu sekmede {max} kayıt hakkınızdan {n} tanesini kullandınız.": "इस टैब में आपने {max} में से {n} रिकॉर्ड इस्तेमाल कर लिए हैं।",

@@ -1,6 +1,6 @@
 import type { Account, Customer, Profile, Transaction } from "../data/mock";
 import { signOf, transactionsOf, kindOf } from "../data/mock";
-import { currencyCode, money } from "./format";
+import { currencyCode, currencyDecimals, money } from "./format";
 import { locale, t } from "./i18n";
 import qrcode from "qrcode-generator";
 
@@ -59,17 +59,15 @@ export interface StatementData {
   period: string;
 }
 
-const two = (n: number) => String(n).padStart(2, "0");
+/** İşlem tarihi, dilin kısa biçimiyle: Türkçede "22.10.26 13:15", İngilizcede "10/22/26, 13:15" */
+const dateText = (iso: string) =>
+  new Date(iso).toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-/** "22.10.26 13:15" */
-const dateText = (iso: string) => {
-  const d = new Date(iso);
-  return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${two(d.getFullYear() % 100)} ${two(d.getHours())}:${two(d.getMinutes())}`;
+/** Para simgesiz tutar: "24.525,00"; kuruşsuz para birimlerinde (yen, won) ondalık yazılmaz */
+const plain = (value: number) => {
+  const d = currencyDecimals();
+  return new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(value);
 };
-
-/** Para simgesiz tutar: "24.525,00" */
-const plain = (value: number) =>
-  new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
 /**
  * Dönem sınırının ekrandaki yazısı: "01.12.2026" ya da saat seçildiyse "01.12.2026 09:30".
@@ -77,7 +75,8 @@ const plain = (value: number) =>
  */
 const dayText = (stamp: string, edge: "from" | "to") => {
   const [day, time] = stamp.split("T");
-  const date = day.split("-").reverse().join(".");
+  const [y, m, d] = day.split("-").map(Number);
+  const date = new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "2-digit", month: "2-digit", year: "numeric" });
   const whole = !time || (edge === "from" ? time === "00:00" : time === "23:59");
   return whole ? date : `${date} ${time}`;
 };

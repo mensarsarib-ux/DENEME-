@@ -1020,6 +1020,7 @@ const dict: Record<string, string> = {
   "BAŞLANGIÇ": "기초",
   "Yalnızca stok değişir; müşteri ve kasa etkilenmez": "재고만 바뀌며 고객과 현금에는 영향이 없습니다",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "이 상품에는 재고 이동 기록이 있어 단위를 변경할 수 없습니다.",
+  "Tutar *": "금액 *",
   "Müşterilerinizi ekleyin": "거래처를 추가하세요",
   "Kimin ne kadar borcu olduğunu tek ekranda görmek için müşterilerinizi ekleyin.": "거래처를 추가하면 누가 얼마를 갚아야 하는지 한 화면에서 볼 수 있습니다.",
   "Bu sekmede {max} kayıt hakkınızdan {n} tanesini kullandınız.": "이 탭에서 기록 {max}개 중 {n}개를 사용했습니다.",
