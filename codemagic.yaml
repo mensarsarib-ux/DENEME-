@@ -104,7 +104,7 @@ workflows:
         script: python3 scripts/asc_metadata.py yukle
 
   # Ekran görüntüleri (store/app-store-17/<dil>/*.png): önce "kontrol", çıktı incelenir, sonra "yükle".
-  # Türkçe varsayılan olarak atlanır. Yalnızca bazı diller için başlatırken GORSEL_DILLER="de-DE,ja" verilebilir.
+  # Görseller GORSEL_DALI dalından (varsayılan claude/store-shots-17) alınır; Türkçe varsayılan olarak atlanır. Yalnızca bazı diller için başlatırken GORSEL_DILLER="de-DE,ja" verilebilir.
   magaza-gorsel-kontrol:
     name: Mağaza görselleri - KONTROL (hiçbir şey değiştirmez)
     instance_type: mac_mini_m2
@@ -117,6 +117,11 @@ workflows:
     scripts:
       - name: Python paketleri
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Görselleri al (görsel dalından)
+        script: |
+          git fetch --depth 1 origin "${GORSEL_DALI:-claude/store-shots-17}"
+          git checkout FETCH_HEAD -- store/app-store-17
+          ls store/app-store-17
       - name: Ne değişecek
         script: python3 scripts/asc_metadata.py gorsel-kontrol
 
@@ -132,5 +137,10 @@ workflows:
     scripts:
       - name: Python paketleri
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Görselleri al (görsel dalından)
+        script: |
+          git fetch --depth 1 origin "${GORSEL_DALI:-claude/store-shots-17}"
+          git checkout FETCH_HEAD -- store/app-store-17
+          ls store/app-store-17
       - name: Görselleri yükle
         script: python3 scripts/asc_metadata.py gorsel-yukle
