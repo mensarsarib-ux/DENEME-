@@ -124,6 +124,11 @@ class Client:
                     return json.loads(raw) if raw else {}
             except urllib.error.HTTPError as e:
                 text = e.read().decode("utf-8", "replace")
+                if e.code == 401 and attempt < 3:
+                    # Apple bazen geçerli anahtarı bir kez reddeder: yeni anahtar üretip tekrar dene
+                    self._token = None
+                    time.sleep(3)
+                    continue
                 if e.code in (429, 500, 502, 503, 504) and attempt < 3:
                     time.sleep(3 * (attempt + 1))
                     continue
@@ -133,6 +138,12 @@ class Client:
                 except ValueError:
                     msg = text[:400]
                 raise ApiError(f"{method} {path.split('?')[0]} -> {e.code} {msg}") from None
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                # ağ kopması / zaman aşımı: bekleyip tekrar dene
+                if attempt < 3:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                raise ApiError(f"{method} {path.split('?')[0]} -> ağ hatası: {e}") from None
         raise ApiError(f"{method} {path} yanıt vermedi")
 
     def all(self, path: str) -> list:
@@ -505,7 +516,10 @@ def run_shots(mode: str, api):
         kinds = {s["attributes"]["screenshotDisplayType"]: s for s in sets}
         cur_set = kinds.get(SHOT_TYPE)
         have = api.all(f"/appScreenshotSets/{cur_set['id']}/appScreenshots?limit=50") if cur_set else []
-        have_sums = [(h["attributes"].get("sourceFileChecksum") or "") for h in have]
+        # Apple'ın işlemeyi bitirmediği / başaramadığı görsel "güncel" sayılmaz
+        have_sums = [(h["attributes"].get("sourceFileChecksum") or "")
+                     if ((h["attributes"].get("assetDeliveryState") or {}).get("state") in (None, "COMPLETE")) else "!"
+                     for h in have]
         want_sums = [md5_of(p) for p in files]
         others = ", ".join(k for k in kinds if k != SHOT_TYPE)
         if have_sums == want_sums:
