@@ -304,6 +304,11 @@ def run(mode: str, api: Client):
             if version and diff:
                 body_attrs = {k: v for k, (_, v) in diff.items()}
                 if cur is None:
+                    # Apple, dile ad eklenince sürümde o dilin boş sayfasını kendisi açar; varsa onu güncelle
+                    for x in api.all(f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations?limit=50"):
+                        if x["attributes"]["locale"] == loc:
+                            cur = x
+                if cur is None:
                     api.call("POST", "/appStoreVersionLocalizations", {"data": {
                         "type": "appStoreVersionLocalizations",
                         "attributes": {"locale": loc, **body_attrs},
