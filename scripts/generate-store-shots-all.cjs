@@ -145,7 +145,22 @@ async function captureLanguage(browser, L) {
     await p.waitForTimeout(700);
   };
 
-  const toLatest = () => p.evaluate(() => { const el = document.querySelector(".tx-list"); let n = el; while (n && n.scrollHeight <= n.clientHeight + 1) n = n.parentElement; (n || el).scrollTop = 1e6; });
+  /** İşlem listesini en yeni kayda kaydırır; en üstte yarım satır kalmasın diye satır sınırına hizalar */
+  const toLatest = () => p.evaluate(() => {
+    const el = document.querySelector(".tx-list");
+    let n = el;
+    while (n && n.scrollHeight <= n.clientHeight + 1) n = n.parentElement;
+    if (!n) return;
+    n.scrollTop = 1e6;
+    const top = n.getBoundingClientRect().top;
+    const first = [...el.children].find((li) => li.getBoundingClientRect().top >= top - 8);
+    if (first && n.scrollTop > 0) {
+      const gap = first.getBoundingClientRect().top - top;
+      // En sonda daha fazla kaydırılamadığı için listenin altına o kadar boşluk eklenir
+      el.style.paddingBottom = `${(parseFloat(getComputedStyle(el).paddingBottom) || 0) + gap}px`;
+      n.scrollTop += gap;
+    }
+  });
 
   const shots = {};
   // 1) Ana sayfa: müşteri listesi ve nakit akışı
