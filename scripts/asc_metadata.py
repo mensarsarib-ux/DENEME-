@@ -336,13 +336,237 @@ def run(mode: str, api: Client):
         sys.exit(1)
 
 
+# ---------------------------------------------------------------- ekran görüntüleri
+#
+#   python3 scripts/asc_metadata.py gorsel-kontrol  -> yalnızca okur; her dilde ne yükleneceğini / silineceğini listeler
+#   python3 scripts/asc_metadata.py gorsel-yukle    -> store/app-store-17/<dil>/*.png dosyalarını yükler
+#
+# - Klasör adı App Store dil koduyla aynıdır (en-US, de-DE, ar-SA ...). Klasörü olmayan dile dokunulmaz.
+# - Türkçe (tr) varsayılan olarak atlanır; GORSEL_DILLER="tr,de-DE" gibi bir liste verilirse yalnızca onlar işlenir.
+# - Bir dilde mağazadaki görseller dosyalarla birebir aynıysa (sayı + sıra + MD5) hiçbir şey yapılmaz.
+#   Farklıysa o dilin bu ekran türündeki eski görselleri silinir, yenileri sırayla yüklenir.
+# - Yüklemeden önce her dosya denetlenir: PNG, tam boyut, saydamlık yok. Bir dil hatalıysa o dil atlanır.
+
+SHOTS_DIR = ROOT / "store" / "app-store-17"
+SHOT_SIZE = (1320, 2868)
+# 1320×2868 (6.9") görselleri API'de APP_IPHONE_67 türüne yüklenir (API'de ayrı 6.9" türü yok)
+SHOT_TYPE = os.environ.get("GORSEL_TURU", "APP_IPHONE_67")
+SHOT_SKIP_DEFAULT = {"tr"}
+
+
+def png_info(path: Path):
+    """(genişlik, yükseklik, saydamlık var mı) — PIL gerektirmez."""
+    with open(path, "rb") as f:
+        head = f.read(33)
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        raise ValueError("PNG değil")
+    w, h = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    color_type = head[25]
+    alpha = color_type in (4, 6)
+    if not alpha:
+        # tRNS parçası da saydamlık demektir
+        alpha = b"tRNS" in path.read_bytes()[:200000]
+    return w, h, alpha
+
+
+def md5_of(path: Path) -> str:
+    import hashlib
+
+    return hashlib.md5(path.read_bytes()).hexdigest()
+
+
+def local_shots(want_locales) -> tuple:
+    """{dil: [Path, ...]} ve sorun listesi."""
+    only = [x.strip() for x in os.environ.get("GORSEL_DILLER", "").split(",") if x.strip()]
+    out, problems, skipped = {}, [], []
+    for loc in sorted(want_locales):
+        if only and loc not in only:
+            continue
+        if not only and loc in SHOT_SKIP_DEFAULT:
+            skipped.append(loc)
+            continue
+        d = SHOTS_DIR / loc
+        if not d.is_dir():
+            skipped.append(loc + " (klasör yok)")
+            continue
+        files = sorted(d.glob("*.png"))
+        bad = []
+        if len(files) != 10:
+            bad.append(f"{len(files)} dosya (10 olmalı)")
+        for i, p in enumerate(files, 1):
+            if not p.name.startswith(f"{i:02d}"):
+                bad.append(f"sıra bozuk: {p.name}")
+            try:
+                w, h, alpha = png_info(p)
+                if (w, h) != SHOT_SIZE:
+                    bad.append(f"{p.name} {w}×{h}")
+                if alpha:
+                    bad.append(f"{p.name} saydamlık içeriyor")
+            except ValueError as e:
+                bad.append(f"{p.name} {e}")
+        if bad:
+            problems.append(f"{loc}: " + "; ".join(bad))
+        else:
+            out[loc] = files
+    for loc in only:
+        if loc not in want_locales:
+            problems.append(f"{loc}: store/metadata içinde böyle bir dil yok")
+    return out, problems, skipped
+
+
+def find_version(api, app_id):
+    versions = api.all(f"/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=50")
+    for v in versions[:4]:
+        print(f"  sürüm {v['attributes']['versionString']}: {state_of(v['attributes'])}")
+    editable = [v for v in versions if state_of(v["attributes"]) in EDITABLE]
+    return editable[0] if editable else None
+
+
+def upload_one(api, set_id: str, path: Path) -> str:
+    data = path.read_bytes()
+    r = api.call("POST", "/appScreenshots", {"data": {
+        "type": "appScreenshots",
+        "attributes": {"fileName": path.name, "fileSize": len(data)},
+        "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": set_id}}},
+    }})["data"]
+    sid = r["id"]
+    for op in r["attributes"].get("uploadOperations") or []:
+        part = data[op["offset"]: op["offset"] + op["length"]]
+        req = urllib.request.Request(op["url"], data=part, method=op.get("method", "PUT"))
+        for hdr in op.get("requestHeaders") or []:
+            req.add_header(hdr["name"], hdr["value"])
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    resp.read()
+                break
+            except (urllib.error.URLError, TimeoutError):
+                if attempt == 3:
+                    raise ApiError(f"{path.name}: parça yüklenemedi")
+                time.sleep(3 * (attempt + 1))
+    api.call("PATCH", f"/appScreenshots/{sid}", {"data": {
+        "type": "appScreenshots", "id": sid,
+        "attributes": {"uploaded": True, "sourceFileChecksum": md5_of(path)},
+    }})
+    return sid
+
+
+def wait_processed(api, ids: list, limit_s: int = 300) -> list:
+    """Apple'ın işlemesini bekler; başarısız olanları döndürür."""
+    pending, failed, t0 = set(ids), [], time.time()
+    while pending and time.time() - t0 < limit_s:
+        for sid in list(pending):
+            st = (api.call("GET", f"/appScreenshots/{sid}")["data"]["attributes"].get("assetDeliveryState") or {})
+            state = st.get("state")
+            if state == "COMPLETE":
+                pending.discard(sid)
+            elif state == "FAILED":
+                pending.discard(sid)
+                errs = "; ".join(e.get("description") or e.get("code", "") for e in st.get("errors") or [])
+                failed.append(f"{sid}: {errs or 'FAILED'}")
+        if pending:
+            time.sleep(5)
+    failed += [f"{sid}: işlem {limit_s} sn içinde bitmedi" for sid in pending]
+    return failed
+
+
+def run_shots(mode: str, api):
+    apply = mode == "gorsel-yukle"
+    want = load_locales()
+    shots, problems, skipped = local_shots(want)
+    print(f"Mod: {'GÖRSEL YÜKLE' if apply else 'GÖRSEL KONTROL (yalnızca okur, hiçbir şey değişmez)'}")
+    print(f"Ekran türü: {SHOT_TYPE} · beklenen boyut {SHOT_SIZE[0]}×{SHOT_SIZE[1]}")
+    print(f"Yüklenmeye hazır dil: {len(shots)} · atlanan: {', '.join(skipped) or '-'}")
+    for p in problems:
+        print("  ! dosya sorunu:", p)
+    print()
+
+    apps = api.call("GET", f"/apps?filter[bundleId]={BUNDLE_ID}")["data"]
+    if not apps:
+        raise SystemExit(f"Uygulama bulunamadı: {BUNDLE_ID}")
+    app_id = apps[0]["id"]
+    version = find_version(api, app_id)
+    if not version:
+        raise SystemExit("Düzenlenebilir sürüm yok (Prepare for Submission). Görseller yalnızca açık sürüme yüklenir.")
+    print(f"Hedef sürüm: {version['attributes']['versionString']} ({state_of(version['attributes'])})\n")
+
+    locs = {x["attributes"]["locale"]: x for x in
+            api.all(f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations?limit=50")}
+    errors = list(problems)
+    counts = {"güncel": 0, "yüklenecek": 0, "yüklendi": 0}
+
+    for loc, files in shots.items():
+        vl = locs.get(loc)
+        if not vl:
+            errors.append(f"{loc}: sürümde bu dilin sayfası yok (önce metinleri yükleyin)")
+            print(f"! {loc:8} sürümde dil sayfası yok")
+            continue
+        sets = api.all(f"/appStoreVersionLocalizations/{vl['id']}/appScreenshotSets?limit=50")
+        kinds = {s["attributes"]["screenshotDisplayType"]: s for s in sets}
+        cur_set = kinds.get(SHOT_TYPE)
+        have = api.all(f"/appScreenshotSets/{cur_set['id']}/appScreenshots?limit=50") if cur_set else []
+        have_sums = [(h["attributes"].get("sourceFileChecksum") or "") for h in have]
+        want_sums = [md5_of(p) for p in files]
+        others = ", ".join(k for k in kinds if k != SHOT_TYPE)
+        if have_sums == want_sums:
+            counts["güncel"] += 1
+            print(f"= {loc:8} güncel ({len(have)} görsel)")
+            continue
+        counts["yüklenecek"] += 1
+        print(f"~ {loc:8} mağazada {len(have)} görsel → {len(files)} yeni görsel"
+              + (f" · diğer türler (dokunulmaz): {others}" if others else ""))
+        if not apply:
+            continue
+        try:
+            if not cur_set:
+                cur_set = api.call("POST", "/appScreenshotSets", {"data": {
+                    "type": "appScreenshotSets",
+                    "attributes": {"screenshotDisplayType": SHOT_TYPE},
+                    "relationships": {"appStoreVersionLocalization": {
+                        "data": {"type": "appStoreVersionLocalizations", "id": vl["id"]}}},
+                }})["data"]
+            for h in have:
+                api.call("DELETE", f"/appScreenshots/{h['id']}")
+            new_ids = [upload_one(api, cur_set["id"], p) for p in files]
+            api.call("PATCH", f"/appScreenshotSets/{cur_set['id']}/relationships/appScreenshots", {
+                "data": [{"type": "appScreenshots", "id": i} for i in new_ids]})
+            failed = wait_processed(api, new_ids)
+            if failed:
+                errors.append(f"{loc}: Apple işleyemedi: " + " | ".join(failed))
+                print(f"      ✗ {len(failed)} görsel işlenemedi")
+            else:
+                counts["yüklendi"] += 1
+                print(f"      ✓ {len(new_ids)} görsel yüklendi ve işlendi")
+        except ApiError as e:
+            errors.append(f"{loc}: {e}")
+            print(f"      ✗ {e}")
+
+    print(f"\nÖzet: güncel {counts['güncel']} · değişecek {counts['yüklenecek']}"
+          + (f" · yüklendi {counts['yüklendi']}" if apply else ""))
+    if errors:
+        print("\nHATALAR / SORUNLAR:")
+        for e in errors:
+            print("  -", e)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "kontrol"
-    if mode not in ("kontrol", "yukle"):
-        raise SystemExit("kullanım: asc_metadata.py kontrol|yukle")
-    if mode == "kontrol" and os.environ.get("ASC_OFFLINE"):
+    modes = ("kontrol", "yukle", "gorsel-kontrol", "gorsel-yukle")
+    if mode not in modes:
+        raise SystemExit("kullanım: asc_metadata.py " + "|".join(modes))
+    if os.environ.get("ASC_OFFLINE") and mode in ("kontrol", "gorsel-kontrol"):
         # Yerel deneme: yalnızca dosyaları ve sınırları denetler
         w = load_locales()
         print(f"Dosyalar geçerli: {len(w)} dil · sürüm {marketing_version()}")
+        if mode == "gorsel-kontrol":
+            s, probs, skipped = local_shots(w)
+            print(f"Görseli hazır dil: {len(s)} ({', '.join(s)}) · atlanan: {', '.join(skipped) or '-'}")
+            for p in probs:
+                print("  ! ", p)
+            sys.exit(1 if probs else 0)
         sys.exit(0)
-    run(mode, Client())
+    if mode.startswith("gorsel"):
+        run_shots(mode, Client())
+    else:
+        run(mode, Client())
