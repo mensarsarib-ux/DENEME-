@@ -161,11 +161,24 @@ export const locale = () => {
 };
 
 /**
+ * Tekil ek: Türkçede sayıdan sonra ad değişmez ("1 kayıt", "8 kayıt") ama birçok dilde değişir ("1 record", "8 records").
+ * Sözlükte anahtarın sonuna bu ek konarak tekil karşılık verilir; {n} tam 1 olduğunda o kullanılır.
+ */
+const SINGULAR = " #1";
+
+/**
  * Çeviri: anahtar Türkçe metnin kendisidir. Seçili dilde karşılığı yoksa İngilizcesi, o da yoksa Türkçesi gösterilir.
  * Değişkenler {ad} biçiminde yazılır: t("{n} kişi", { n: 3 }).
  */
 export function t(tr: string, vars?: Record<string, string | number>): string {
-  const text = language === "tr" ? tr : (dicts[language]?.[tr] ?? EN[tr] ?? tr);
+  let text: string | undefined;
+  if (language !== "tr") {
+    const dict = dicts[language];
+    // Sayı 1 ise tekil karşılık aranır; dilin kendi çoğul karşılığı varken İngilizce tekile düşülmez
+    if (vars && vars.n === 1) text = dict?.[tr + SINGULAR] ?? (dict?.[tr] === undefined ? EN[tr + SINGULAR] : undefined);
+    text ??= dict?.[tr] ?? EN[tr];
+  }
+  text ??= tr;
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m));
 }
@@ -179,6 +192,9 @@ export function regionName(iso: string, trName: string): string {
     return trName;
   }
 }
+
+/** Uygulamanın adı: marka olduğu için hiçbir dilde çevrilmez (işletme adı boşken onun yerinde görünür) */
+export const BRAND = "Hesabım";
 
 /** Para birimi adı: Türkçede listedeki ad, diğer dillerde telefonun kendi para birimi adları */
 export function currencyName(code: string, trName: string): string {

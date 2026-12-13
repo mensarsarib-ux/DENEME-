@@ -60,8 +60,30 @@ export interface StatementData {
 }
 
 /** İşlem tarihi, dilin kısa biçimiyle: Türkçede "22.10.26 13:15", İngilizcede "10/22/26, 13:15" */
-const dateText = (iso: string) =>
-  new Date(iso).toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const dateText = (iso: string) => {
+  const date = new Date(iso);
+  // Yılı başa yazan dillerde (Japonca, Korece, Çince) iki haneli yıl gün sanılabilir: "26/07/24". Bu dillerde yıl dört hanelidir.
+  let yearFirst = false;
+  try {
+    const parts = new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", year: "2-digit" }).formatToParts(date);
+    yearFirst = parts.find((x) => x.type !== "literal")?.type === "year";
+  } catch {
+    /* varsayılan: iki haneli yıl */
+  }
+  return date
+    .toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: yearFirst ? "numeric" : "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .replace(BIDI_MARKS, "");
+};
+
+/** Yön işaretleri (LRM, RLM, ALM): Arapça tarihlerde gelir; soldan sağa çizilen tabloda rakamların sırasını bozar */
+const BIDI_MARKS = /[\u200E\u200F\u061C]/g;
+/** Sağdan sola yazılan harfler (İbrani, Arap ve sunum biçimleri) */
+const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+/** Metnin ilk harfi sağdan sola bir yazıdan mı: cümle o yönde okunur ("أعدّ … Hesabım" gibi karışık metinler için) */
+const startsRtl = (s: string) => {
+  const first = s.match(/\p{L}/u)?.[0];
+  return !!first && RTL_CHAR.test(first);
+};
 
 /** Para simgesiz tutar: "24.525,00"; kuruşsuz para birimlerinde (yen, won) ondalık yazılmaz */
 const plain = (value: number) => {
@@ -242,6 +264,8 @@ export async function renderStatement(input: StatementInput, links: PageLink[] =
     ctx.font = `${weight} ${size}px ${FONT}`;
     ctx.fillStyle = color;
     ctx.textAlign = align;
+    // Tablo her dilde soldan sağa dizilir; yalnızca Arapça gibi sağdan sola başlayan metin kendi yönünde çizilir
+    ctx.direction = startsRtl(s) ? "rtl" : "ltr";
     ctx.fillText(s, x, yy);
   };
 
@@ -360,7 +384,9 @@ export async function renderStatement(input: StatementInput, links: PageLink[] =
       c.font = `400 19px ${FONT}`;
       c.fillStyle = MUTED;
       c.textAlign = "center";
-      c.fillText(t("Sayfa {n} / {total}", { n: i + 1, total: pages.length }), W / 2, H - 50);
+      const label = t("Sayfa {n} / {total}", { n: i + 1, total: pages.length });
+      c.direction = startsRtl(label) ? "rtl" : "ltr";
+      c.fillText(label, W / 2, H - 50);
     });
   }
   return pages;

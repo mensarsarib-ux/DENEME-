@@ -1,5 +1,6 @@
-import { DEFAULT_CURRENCY, currencyOf } from "./currencies";
+import { DEFAULT_CURRENCY, currencyOf, hasDecimals, symbolFor } from "./currencies";
 import { LANGUAGES, getLanguage, locale } from "./i18n";
+import { deviceRegion } from "./region";
 
 /** Etkin para birimi; ayarlardan seçilince App tarafından güncellenir (tutarlar çevrilmez, yalnızca biçim değişir) */
 let currency = DEFAULT_CURRENCY;
@@ -26,18 +27,8 @@ function numberFormat(digits: [number, number]): Intl.NumberFormat {
 }
 
 /** Para biriminin kuruş basamağı: 0 (yen, won gibi) ya da 2 */
-const fractionCache = new Map<string, 0 | 2>();
 export function currencyDecimals(code: string = currency): 0 | 2 {
-  let d = fractionCache.get(code);
-  if (d === undefined) {
-    try {
-      d = new Intl.NumberFormat("en", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits === 0 ? 0 : 2;
-    } catch {
-      d = 2;
-    }
-    fractionCache.set(code, d);
-  }
-  return d;
+  return hasDecimals(code) ? 2 : 0;
 }
 
 /** Dilin yazım kuralı: simge sayıdan önce mi, arada boşluk var mı (dil başına bir kez hesaplanır) */
@@ -72,7 +63,7 @@ const RTL_LETTER = /[\u0590-\u08FF]/;
 
 function withSymbol(value: number, digits: [number, number]): string {
   const num = numberFormat(digits).format(value);
-  const raw = currencyOf(currency).symbol;
+  const raw = symbolFor(currencyOf(currency), deviceRegion());
   const rtl = LANGUAGES.find((l) => l.code === getLanguage())?.rtl;
   if (rtl) return `\u200F${raw}\u00A0${num}`;
   const symbol = RTL_LETTER.test(raw) ? `\u2068${raw}\u2069` : raw;
@@ -97,7 +88,7 @@ export function setCurrency(code: string) {
 /** Etkin para biriminin ISO kodu (TRY, USD…) */
 export const currencyCode = () => currency;
 
-export const currencySymbol = () => currencyOf(currency).symbol;
+export const currencySymbol = () => symbolFor(currencyOf(currency), deviceRegion());
 
 export const money = {
   format: (value: number) => {

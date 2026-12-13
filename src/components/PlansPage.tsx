@@ -85,6 +85,16 @@ const price = (value: number) =>
     ? "₺0"
     : `₺${value.toLocaleString(locale(), { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
+/** Ücretsiz paketin fiyatı: App Store'un para birimi biliniyorsa onunla ("$0", "0 €"), bilinmiyorsa eskisi gibi "₺0" */
+const freePrice = (currency?: string) => {
+  if (!currency) return "₺0";
+  try {
+    return new Intl.NumberFormat(locale(), { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(0);
+  } catch {
+    return "0";
+  }
+};
+
 /** Para tutarı, App Store'un para birimiyle (ör. ₺166,67) */
 const money = (value: number, currency: string) => {
   try {
@@ -286,7 +296,7 @@ export default function PlansPage({
                 </div>
                 <p className="paywall-price">
                   {/* Fiyat App Store'dan geldiyse o gösterilir (ülkeye göre para birimi doğru olur) */}
-                  {(cardPriceId && storePrices[cardPriceId]) || price(p.price)}
+                  {(cardPriceId && storePrices[cardPriceId]) || (p.price === 0 ? freePrice(Object.values(storeAmounts)[0]?.currency) : price(p.price))}
                   <small>{p.price === 0 ? t("sonsuza kadar") : t("yıllık")}</small>
                 </p>
               </div>
