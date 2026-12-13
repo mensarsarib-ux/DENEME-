@@ -1,0 +1,92 @@
+{
+ "locale": "en-US",
+ "asc_language_name": "English (U.S.)",
+ "storefronts": [
+  "us"
+ ],
+ "name": "Hesabım: Customer Ledger & IOU",
+ "subtitle": "Who Owes Me: Debt & Cash Book",
+ "keywords": "credit,account,tracker,manager,bookkeeping,inventory,expense,sales,khata,udhar,cashbook,stock,money",
+ "promo": "See who owes you and how much. Record sales and payments in seconds, send WhatsApp reminders and PDF statements, and track inventory, expenses and cash flow.",
+ "description": "Who owes you money, and how much? Hesabım is a customer ledger for shops and small businesses that let customers pay later: every tab, sale and payment in one place instead of a paper notebook.\n\nBuilt for corner stores, wholesalers, repair shops, contractors, market vendors and small manufacturers that sell on credit.\n\nCUSTOMER & SUPPLIER ACCOUNTS\n• A live balance for every customer and supplier\n• Record a sale, a payment received, a purchase or a payment made in a few taps\n• Opening balances, returns, discounts and notes\n• Add customers from your contacts and group accounts into your own tabs\n\nREMINDERS & STATEMENTS\n• Payment reminder on WhatsApp: a ready-made message with the customer's name and balance opens on your phone, and you tap send\n• Account statement for any period as a PDF\n• Overdue receivables by age (0–30, 31–60, 61–90, 90+ days) and a chart of who owes you the most\n\nINVENTORY\n• Quantity on hand, total stock value and a low-stock list\n• Sales, purchases, stock in, stock out and count corrections\n• Sales post to the customer's account, purchases to the supplier's\n• Quick cash sale without picking a customer\n• Gross profit per product, based on average purchase cost\n\nEXPENSES\n• Rent, wages, utilities and any other expense item\n• Mark an expense paid or unpaid with a due date, and see what is due today or overdue\n• Recurring fixed expenses are added automatically\n\nCASH & REPORTS\n• Cash and bank accounts with opening balances\n• Monthly cash flow: money in, money out, net\n• Sales vs. purchases, expenses, top customers and top suppliers\n\nTEAM, SYNC & SECURITY\n• Invite staff by phone number and decide which businesses each person can access\n• Cloud sync across your devices, plus backup and restore to a file\n• Face ID lock, dark mode, 17 languages\n• Sign in with your phone number and a one-time code\n\nFREE PLAN & PREMIUM\nThe free plan has no time limit: one business and a limited number of records. Premium removes the record limits and adds multiple businesses and team sharing.\n\nHesabım is a record-keeping tool, not official accounting or tax software. For tax questions, ask your accountant.\n\nSUBSCRIPTION\nPremium is an auto-renewing subscription, billed monthly or yearly. Payment is charged to your Apple Account at confirmation of purchase. The subscription renews automatically unless it is canceled at least 24 hours before the end of the current period. Manage or cancel it in Settings → Apple Account → Subscriptions.\n\nPrivacy Policy: https://hesabimmuhasebe.com/en/privacy\nTerms of Use: https://hesabimmuhasebe.com/en/terms",
+ "whats_new": "• Improvements and bug fixes",
+ "screenshots": [
+  {
+   "plain": "Customer ledger:",
+   "accent": "who owes you what"
+  },
+  {
+   "plain": "Log sales & payments",
+   "accent": "in seconds"
+  },
+  {
+   "plain": "Send payment reminders",
+   "accent": "on WhatsApp"
+  },
+  {
+   "plain": "Send account statements",
+   "accent": "as PDF"
+  },
+  {
+   "plain": "Inventory value &",
+   "accent": "low-stock alerts"
+  },
+  {
+   "plain": "See your profit",
+   "accent": "on every product"
+  },
+  {
+   "plain": "Fixed expenses",
+   "accent": "added automatically"
+  },
+  {
+   "plain": "Cash in, cash out &",
+   "accent": "net cash flow"
+  },
+  {
+   "plain": "Overdue balances",
+   "accent": "30, 60, 90+ days"
+  },
+  {
+   "plain": "Add your team,",
+   "accent": "you control access"
+  }
+ ],
+ "iap_group_name": "Hesabım Premium",
+ "iap_monthly_name": "Premium Monthly",
+ "iap_monthly_desc": "Unlimited records, multiple businesses, team",
+ "iap_yearly_name": "Premium Yearly",
+ "iap_yearly_desc": "All Premium features, billed once a year",
+ "demo": {
+  "currency_code": "USD",
+  "currency_symbol": "$",
+  "customers": [
+   "Rivera Auto Repair",
+   "Maple Street Deli",
+   "Johnson Hardware",
+   "Sunny Side Diner",
+   "Bell & Sons Plumbing",
+   "Lakeview Bakery",
+   "Carter Landscaping",
+   "Ortiz Family Market"
+  ],
+  "suppliers": [
+   "Midwest Wholesale Foods",
+   "Summit Packaging Co.",
+   "Harbor Beverage Supply",
+   "Great Plains Produce"
+  ],
+  "products": [
+   "Coffee beans, 5 lb bag",
+   "Paper towels, case of 12",
+   "Bottled water, 24-pack",
+   "Cooking oil, 1 gal",
+   "All-purpose flour, 25 lb",
+   "Trash bags, box of 100"
+  ],
+  "notes": [
+   "Weekly order",
+   "Partial payment"
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+{
+  "locale": "pl",
+  "asc_language_name": "Polish",
+  "storefronts": [
+    "pl"
+  ],
+  "name": "Hesabım: Zeszyt długów i kasa",
+  "subtitle": "Długi klientów, magazyn, zysk",
+  "keywords": "dłużników,dłużnicy,dłużnik,należności,rozrachunki,stany,magazynowe,wydatki,koszty,księgowość,sklep",
+  "promo": "Od razu widzisz, kto ile jest winien. Zapisuj sprzedaż na zeszyt i wpłaty, przypominaj o długu przez WhatsApp, wysyłaj wyciąg w PDF, prowadź magazyn, kasę i wydatki.",
+  "whats_new": "• Ulepszenia i poprawki błędów",
+  "screenshots": [
+    {
+      "plain": "Zeszyt długów:",
+      "accent": "kto ile jest winien"
+    },
+    {
+      "plain": "Sprzedaż i wpłaty",
+      "accent": "w kilka sekund"
+    },
+    {
+      "plain": "Przypomnij o długu",
+      "accent": "przez WhatsApp"
+    },
+    {
+      "plain": "Wyślij klientowi",
+      "accent": "wyciąg w PDF"
+    },
+    {
+      "plain": "Stany magazynowe i",
+      "accent": "niskie zapasy"
+    },
+    {
+      "plain": "Zobacz zysk",
+      "accent": "na każdym towarze"
+    },
+    {
+      "plain": "Stałe wydatki",
+      "accent": "zapisują się same"
+    },
+    {
+      "plain": "Wpływy, wydatki i",
+      "accent": "wynik miesiąca"
+    },
+    {
+      "plain": "Zaległe należności",
+      "accent": "według wieku"
+    },
+    {
+      "plain": "Dodaj zespół i",
+      "accent": "zdecyduj o dostępie"
+    }
+  ],
+  "iap_group_name": "Hesabım Premium",
+  "iap_monthly_name": "Premium miesięczny",
+  "iap_monthly_desc": "Bez limitu wpisów, wiele firm i zespół",
+  "iap_yearly_name": "Premium roczny",
+  "iap_yearly_desc": "Bez limitu wpisów, wiele firm i zespół",
+  "demo": {
+    "currency_code": "PLN",
+    "currency_symbol": "zł",
+    "customers": [
+      "Sklep Spożywczy „U Basi”",
+      "Piekarnia Kowalski",
+      "Warzywniak „Zielony Koszyk”",
+      "Bar Mleczny „Smakosz”",
+      "Delikatesy „Pod Lipą”",
+      "Cukiernia „Słodki Kącik”",
+      "Kawiarnia „Filiżanka”",
+      "Kiosk „Na Rogu”"
+    ],
+    "suppliers": [
+      "Hurtownia Spożywcza „Mazowsze”",
+      "Mleczarnia „Zielona Łąka”",
+      "Hurtownia Napojów „Źródło”",
+      "Młyn Wiśniewski"
+    ],
+    "products": [
+      "Mąka pszenna 25 kg",
+      "Cukier 25 kg",
+      "Olej rzepakowy 5 l",
+      "Ryż 5 kg",
+      "Herbata czarna 100 torebek",
+      "Woda 1,5 l (zgrzewka)"
+    ],
+    "notes": [
+      "Sprzedaż: mąka, cukier",
+      "Wpłata częściowa"
+    ]
+  },
+  "description": "Kto i ile jest Ci winien? Hesabım to zeszyt długów bez papieru: długi klientów, wpłaty, magazyn, kasa i wydatki w jednej aplikacji na iPhone’a.\nDla sklepów, hurtowni, warsztatów, stoisk na targu i małych firm produkcyjnych, które sprzedają „na zeszyt”, z odroczoną zapłatą.\n\nKLIENCI I DOSTAWCY\n• Zamiast zeszytu dłużników: konto każdego klienta i dostawcy z aktualnym saldem\n• Sprzedaż, wpłata od klienta, zakup, zapłata dostawcy — wpis w kilka sekund\n• Saldo początkowe, zwroty i rabaty\n• Notatki i własne zakładki: pracownicy, wynajmujący i inne\n• Klienci z kontaktów w telefonie\n\nPRZYPOMNIENIE O DŁUGU I WYCIĄG\n• Przypomnij o długu przez WhatsApp: otworzy się czat z gotową wiadomością — imię klienta, Twoja firma i kwota długu. Wysyłasz ją samodzielnie\n• Wyciąg z konta klienta za dowolny okres w PDF\n\nMAGAZYN I ZYSK NA TOWARACH\n• Stany magazynowe i łączna wartość magazynu\n• Sprzedaż, zakup, przyjęcie, wydanie, korekta po inwentaryzacji\n• Sprzedaż od razu trafia na konto klienta, zakup — na konto dostawcy\n• Szybka sprzedaż za gotówkę bez wybierania klienta\n• Lista towarów, które się kończą\n• Zysk brutto na każdym towarze — według średniej ceny zakupu\n\nWYDATKI I KOSZTY STAŁE\n• Pozycje wydatków: czynsz, prąd, wynagrodzenia i inne\n• Stałe wydatki zapisują się same — codziennie, co tydzień, co miesiąc lub co rok\n• Niezapłacone wydatki: widać, co trzeba zapłacić dziś, a co jest po terminie\n\nKASA I RAPORTY\n• Kasa i konta bankowe z bieżącym saldem\n• Przepływ pieniędzy miesiąc po miesiącu: wpływy, wydatki i wynik\n• Sprzedaż i zakupy na wykresie, najwięksi klienci i dostawcy\n• Zaległe należności według wieku: 0–30, 31–60, 61–90 i ponad 90 dni\n• Wykres dłużników: kto jest winien najwięcej\n\nZESPÓŁ I BEZPIECZEŃSTWO\n• Zaproś pracowników po numerze telefonu i zdecyduj, kto ma dostęp do której firmy\n• Kilka firm, synchronizacja między urządzeniami\n• Kopia zapasowa do pliku, blokada Face ID\n• Logowanie numerem telefonu i jednorazowym kodem\n\nPlan bezpłatny nie ma limitu czasu: jedna firma i ograniczona liczba wpisów. Premium znosi limit wpisów oraz dodaje wiele firm i pracę zespołową.\n\nHesabım nie jest oficjalnym programem księgowym. W sprawach podatków i sprawozdań skonsultuj się ze swoim księgowym.\n\nSUBSKRYPCJA\nPremium to subskrypcja miesięczna lub roczna z automatycznym odnawianiem. Opłata jest pobierana z Twojego Konta Apple po potwierdzeniu zakupu. Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem bieżącego okresu. Subskrypcją zarządzasz w: Ustawienia → Konto Apple → Subskrypcje.\n\nPolityka prywatności: https://hesabimmuhasebe.com/en/privacy\nWarunki korzystania: https://hesabimmuhasebe.com/en/terms"
+}
