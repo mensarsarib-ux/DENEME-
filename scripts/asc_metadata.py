@@ -564,9 +564,61 @@ def run_shots(mode: str, api):
         sys.exit(1)
 
 
+def run_old_delete(api):
+    """Belirtilen dillerde eski ekran türündeki görsel setini siler (yeni 6.9" set küçültülerek kullanılsın diye).
+    ESKI_SIL_DILLER zorunludur (ör. "de-DE,en-US"); Türkçe listede olsa bile atlanır. ESKI_TUR varsayılan APP_IPHONE_61."""
+    kind = os.environ.get("ESKI_TUR", "APP_IPHONE_61")
+    targets = [x.strip() for x in os.environ.get("ESKI_SIL_DILLER", "").split(",") if x.strip()]
+    if not targets:
+        raise SystemExit("ESKI_SIL_DILLER verilmedi; hiçbir şey silinmedi.")
+    if kind == SHOT_TYPE:
+        raise SystemExit(f"{kind} yeni görsellerin türü; silinmez.")
+    apps = api.call("GET", f"/apps?filter[bundleId]={BUNDLE_ID}")["data"]
+    version = find_version(api, apps[0]["id"])
+    if not version:
+        raise SystemExit("Düzenlenebilir sürüm yok.")
+    print(f"Hedef sürüm: {version['attributes']['versionString']} · silinecek tür: {kind}\n")
+    locs = {x["attributes"]["locale"]: x for x in
+            api.all(f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations?limit=50")}
+    errors = []
+    for loc in targets:
+        if loc in SHOT_SKIP_DEFAULT:
+            print(f"- {loc:8} atlandı (Türkçeye dokunulmaz)")
+            continue
+        vl = locs.get(loc)
+        if not vl:
+            errors.append(f"{loc}: sürümde dil sayfası yok")
+            continue
+        sets = {s["attributes"]["screenshotDisplayType"]: s for s in
+                api.all(f"/appStoreVersionLocalizations/{vl['id']}/appScreenshotSets?limit=50")}
+        big = sets.get(SHOT_TYPE)
+        big_n = len(api.all(f"/appScreenshotSets/{big['id']}/appScreenshots?limit=50")) if big else 0
+        if big_n < 1:
+            errors.append(f"{loc}: {SHOT_TYPE} seti boş; eski set silinmedi")
+            continue
+        old = sets.get(kind)
+        if not old:
+            print(f"= {loc:8} {kind} seti zaten yok")
+            continue
+        n = len(api.all(f"/appScreenshotSets/{old['id']}/appScreenshots?limit=50"))
+        try:
+            api.call("DELETE", f"/appScreenshotSets/{old['id']}")
+            print(f"✓ {loc:8} {kind} seti silindi ({n} görsel) · yerine {big_n} yeni görsel küçültülerek kullanılacak")
+        except ApiError as e:
+            errors.append(f"{loc}: {e}")
+    if errors:
+        print("\nHATALAR:")
+        for e in errors:
+            print("  -", e)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "kontrol"
-    modes = ("kontrol", "yukle", "gorsel-kontrol", "gorsel-yukle")
+    if mode == "gorsel-eski-sil":
+        run_old_delete(Client())
+        sys.exit(0)
+    modes = ("kontrol", "yukle", "gorsel-kontrol", "gorsel-yukle", "gorsel-eski-sil")
     if mode not in modes:
         raise SystemExit("kullanım: asc_metadata.py " + "|".join(modes))
     if os.environ.get("ASC_OFFLINE") and mode in ("kontrol", "gorsel-kontrol"):
