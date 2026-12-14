@@ -2,6 +2,7 @@
 """1.16'yı App Store incelemesine gönderme.
 
   python3 scripts/asc_inceleme.py kontrol  -> yalnızca okur: derleme bağlı mı, sürüm durumu, açık inceleme gönderimi
+  python3 scripts/asc_inceleme.py geri-cek -> incelemedeki gönderimi geri çeker
   python3 scripts/asc_inceleme.py gonder   -> derleme bağlı değilse uygun TestFlight derlemesini bağlar, incelemeye gönderir
 
 Kurallar: yalnızca düzenlenebilir sürüm (Prepare for Submission) gönderilir; derleme sürümün numarasıyla eşleşmeli
@@ -42,6 +43,15 @@ def main(mode):
               f"demo kullanıcı {'var' if d.get('demoAccountName') else 'yok'} · not {'var' if d.get('notes') else 'yok'}")
     else:
         print("İnceleme bilgisi: YOK")
+    if mode == "geri-cek":
+        waiting = [s for s in open_subs if s["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW", "READY_FOR_REVIEW", "UNRESOLVED_ISSUES")]
+        if not waiting:
+            print("Geri çekilecek açık inceleme gönderimi yok.")
+            return
+        for s in waiting:
+            r = api.call("PATCH", f"/reviewSubmissions/{s['id']}", {"data": {"type": "reviewSubmissions", "id": s["id"], "attributes": {"canceled": True}}})
+            print(f"✓ Geri çekildi: {s['id']} · durum {r['data']['attributes'].get('state')}")
+        return
     if mode != "gonder":
         return
     if any(s["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for s in open_subs):
@@ -70,6 +80,6 @@ def main(mode):
 
 if __name__ == "__main__":
     m = sys.argv[1] if len(sys.argv) > 1 else "kontrol"
-    if m not in ("kontrol", "gonder"):
-        raise SystemExit("kullanım: asc_inceleme.py kontrol|gonder")
+    if m not in ("kontrol", "gonder", "geri-cek"):
+        raise SystemExit("kullanım: asc_inceleme.py kontrol|gonder|geri-cek")
     main(m)

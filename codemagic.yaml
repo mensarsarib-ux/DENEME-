@@ -278,3 +278,18 @@ workflows:
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
       - name: Gönder
         script: python3 scripts/asc_inceleme.py gonder
+
+  magaza-inceleme-geri-cek:
+    name: İnceleme - GERİ ÇEK
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Geri çek
+        script: python3 scripts/asc_inceleme.py geri-cek
