@@ -7,6 +7,7 @@
 Kurallar: planda olmayan ülkeye dokunulmaz (Türkiye ve A bölgesi planda yok). Yalnızca indirim yapılır; yeni fiyat
 Apple'ın o ülkedeki geçerli fiyat noktalarından hedefe en yakın olanıdır. Yıllık/aylık oranı 4,5–10 dışındaysa o ülke atlanır."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,9 @@ import asc_metadata as asc  # noqa: E402
 
 PLAN = json.loads((asc.ROOT / "store" / "fiyat" / "plan.json").read_text(encoding="utf-8"))
 SKIP = {"TUR"}
+# Onaylı abonelikte fiyat değişikliği bir başlangıç tarihi ister (tarihsiz istek "ilk fiyat" sayılır ve reddedilir)
+import datetime as _dt  # noqa: E402
+START = os.environ.get("FIYAT_BASLANGIC") or (_dt.datetime.now(_dt.timezone.utc).date() + _dt.timedelta(days=1)).isoformat()
 
 
 def targets():
@@ -71,7 +75,7 @@ def nearest_point(api, sub_id, terr, target, exact):
 def main(mode):
     apply = mode == "uygula"
     api = asc.Client()
-    print(f"Mod: {'FİYAT UYGULA' if apply else 'FİYAT KONTROL (yalnızca okur)'}")
+    print(f"Mod: {'FİYAT UYGULA' if apply else 'FİYAT KONTROL (yalnızca okur)'} · yeni fiyatların başlangıcı: {START}")
     app = api.call("GET", f"/apps?filter[bundleId]={asc.BUNDLE_ID}")["data"][0]
     subs = {}
     for g in api.all(f"/apps/{app['id']}/subscriptionGroups?limit=50"):
@@ -125,7 +129,7 @@ def main(mode):
             try:
                 api.call("POST", "/subscriptionPrices", {"data": {
                     "type": "subscriptionPrices",
-                    "attributes": {"preserveCurrentPrice": False},
+                    "attributes": {"preserveCurrentPrice": False, "startDate": START},
                     "relationships": {
                         "subscription": {"data": {"type": "subscriptions", "id": sub_id}},
                         "territory": {"data": {"type": "territories", "id": terr}},
