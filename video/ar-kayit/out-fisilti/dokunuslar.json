@@ -1,0 +1,181 @@
+{
+  "ekran": {
+    "w": 402,
+    "h": 874,
+    "olcek": 3
+  },
+  "not": "zaman: o parçanın videosunun başından saniye; x,y: 402x874 noktası; x3,y3: 1206x2622 piksel",
+  "dokunuslar": [
+    {
+      "parca": "satis-tahsilat",
+      "adim": "musteri",
+      "x": 201,
+      "y": 421,
+      "x3": 603,
+      "y3": 1262,
+      "zaman": 1.73
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "sekme-satis",
+      "x": 351,
+      "y": 589,
+      "x3": 1053,
+      "y3": 1767,
+      "zaman": 3.11
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "satis-tus-1",
+      "x": 69,
+      "y": 653,
+      "x3": 207,
+      "y3": 1959,
+      "zaman": 3.74
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "satis-tus-8",
+      "x": 201,
+      "y": 773,
+      "x3": 603,
+      "y3": 2319,
+      "zaman": 4.22
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "satis-tus-4",
+      "x": 69,
+      "y": 713,
+      "x3": 207,
+      "y3": 2139,
+      "zaman": 4.72
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "satis-tus-0",
+      "x": 201,
+      "y": 833,
+      "x3": 603,
+      "y3": 2499,
+      "zaman": 5.19
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "ekle-satis",
+      "x": 56,
+      "y": 535,
+      "x3": 167,
+      "y3": 1605,
+      "zaman": 6.16
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "sekme-tahsilat",
+      "x": 265,
+      "y": 589,
+      "x3": 794,
+      "y3": 1767,
+      "zaman": 7.82
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "tahsilat-tus-1",
+      "x": 69,
+      "y": 653,
+      "x3": 207,
+      "y3": 1959,
+      "zaman": 8.56
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "tahsilat-tus-0",
+      "x": 201,
+      "y": 833,
+      "x3": 603,
+      "y3": 2499,
+      "zaman": 9.03
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "tahsilat-tus-0",
+      "x": 201,
+      "y": 833,
+      "x3": 603,
+      "y3": 2499,
+      "zaman": 9.52
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "tahsilat-tus-0",
+      "x": 201,
+      "y": 833,
+      "x3": 603,
+      "y3": 2499,
+      "zaman": 10
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "ekle-tahsilat",
+      "x": 56,
+      "y": 535,
+      "x3": 167,
+      "y3": 1605,
+      "zaman": 10.94
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "kasa",
+      "x": 298,
+      "y": 758,
+      "x3": 893,
+      "y3": 2274,
+      "zaman": 11.95
+    },
+    {
+      "parca": "satis-tahsilat",
+      "adim": "geri",
+      "x": 366,
+      "y": 34,
+      "x3": 1098,
+      "y3": 102,
+      "zaman": 13.7
+    },
+    {
+      "parca": "ekip",
+      "adim": "telefon-kutusu",
+      "x": 137,
+      "y": 214,
+      "x3": 412,
+      "y3": 642,
+      "zaman": 1.5
+    },
+    {
+      "parca": "ekip",
+      "adim": "davet-et",
+      "x": 201,
+      "y": 273,
+      "x3": 603,
+      "y3": 819,
+      "zaman": 3.76
+    },
+    {
+      "parca": "ekip",
+      "adim": "uye",
+      "x": 201,
+      "y": 634,
+      "x3": 603,
+      "y3": 1901,
+      "zaman": 5.57
+    },
+    {
+      "parca": "ekip",
+      "adim": "isletme-2-ac",
+      "x": 201,
+      "y": 166,
+      "x3": 603,
+      "y3": 498,
+      "zaman": 7.12
+    }
+  ]
+}
