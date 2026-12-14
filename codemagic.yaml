@@ -216,3 +216,34 @@ workflows:
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
       - name: Fiyatları oku
         script: python3 scripts/asc_fiyat.py
+
+  # Bölgesel abonelik fiyatları (store/fiyat/plan.json): önce "kontrol", çıktı incelenir, sonra "uygula". Yalnızca indirim yapar.
+  magaza-fiyat-kontrol:
+    name: Abonelik fiyatları - KONTROL (hiçbir şey değiştirmez)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Ne değişecek
+        script: python3 scripts/asc_fiyat_uygula.py kontrol
+
+  magaza-fiyat-uygula:
+    name: Abonelik fiyatları - UYGULA
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Fiyatları uygula
+        script: python3 scripts/asc_fiyat_uygula.py uygula
