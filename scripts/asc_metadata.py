@@ -566,7 +566,7 @@ def run_shots(mode: str, api):
 
 def run_old_delete(api):
     """Belirtilen dillerde eski ekran türündeki görsel setini siler (yeni 6.9" set küçültülerek kullanılsın diye).
-    ESKI_SIL_DILLER zorunludur (ör. "de-DE,en-US"); Türkçe listede olsa bile atlanır. ESKI_TUR varsayılan APP_IPHONE_61."""
+    ESKI_SIL_DILLER zorunludur (ör. "de-DE,en-US"); yalnızca açıkça yazılan diller işlenir. ESKI_TUR varsayılan APP_IPHONE_61."""
     kind = os.environ.get("ESKI_TUR", "APP_IPHONE_61")
     targets = [x.strip() for x in os.environ.get("ESKI_SIL_DILLER", "").split(",") if x.strip()]
     if not targets:
@@ -582,9 +582,6 @@ def run_old_delete(api):
             api.all(f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations?limit=50")}
     errors = []
     for loc in targets:
-        if loc in SHOT_SKIP_DEFAULT:
-            print(f"- {loc:8} atlandı (Türkçeye dokunulmaz)")
-            continue
         vl = locs.get(loc)
         if not vl:
             errors.append(f"{loc}: sürümde dil sayfası yok")

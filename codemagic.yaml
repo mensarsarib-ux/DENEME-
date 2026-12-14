@@ -146,7 +146,7 @@ workflows:
         script: python3 scripts/asc_metadata.py gorsel-yukle
 
   # Eski boy ekran görüntüsü setini siler. Yalnızca başlatırken verilen dillerde: ESKI_SIL_DILLER="de-DE,en-US".
-  # O dilde yeni 6.9" set boşsa silmez; Türkçeye dokunmaz.
+  # O dilde yeni 6.9" set boşsa silmez.
   magaza-gorsel-eski-sil:
     name: Mağaza görselleri - ESKİ BOYU SİL
     instance_type: mac_mini_m2
