@@ -161,3 +161,42 @@ workflows:
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
       - name: Eski seti sil
         script: python3 scripts/asc_metadata.py gorsel-eski-sil
+
+  # Ürün sayfası üst kapak videosu (store/kapak-video, KAPAK_DALI dalından alınır). Önce "kontrol", sonra "yükle".
+  magaza-kapak-kontrol:
+    name: Mağaza kapak videosu - KONTROL (hiçbir şey değiştirmez)
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Videoyu al
+        script: |
+          git fetch --depth 1 origin "${KAPAK_DALI:-claude/kapak-video-akis}"
+          git checkout FETCH_HEAD -- store/kapak-video
+      - name: Kapak durumu
+        script: python3 scripts/asc_kapak.py kontrol
+
+  magaza-kapak-yukle:
+    name: Mağaza kapak videosu - YÜKLE
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Videoyu al
+        script: |
+          git fetch --depth 1 origin "${KAPAK_DALI:-claude/kapak-video-akis}"
+          git checkout FETCH_HEAD -- store/kapak-video
+      - name: Kapağı yükle
+        script: python3 scripts/asc_kapak.py yukle
