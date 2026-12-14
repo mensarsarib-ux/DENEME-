@@ -96,7 +96,9 @@ function storePage({ title, img, bar, foot, rtl, lang, fontStack }) {
       if (emSplit() && em && !h.querySelector("br") && em.previousSibling && em.previousSibling.textContent.trim()) {
         em.before(document.createElement("br")); size = 40; h.style.fontSize = size + "px"; fit();
       }
-      while (size > 22 && emSplit()) { size -= 1; h.style.fontSize = size + "px"; }
+      // Vurgu başlığın başındaysa iki satıra doğal olarak bölünebilir; küçültme yalnızca vurgu ortada/sondayken
+      const emFirst = em && !(em.previousSibling && em.previousSibling.textContent.trim());
+      while (!emFirst && size > 22 && emSplit()) { size -= 1; h.style.fontSize = size + "px"; }
       document.body.dataset.size = size; document.body.dataset.lines = lines();
     })();
   </script>
