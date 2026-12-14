@@ -38,6 +38,7 @@ import PlansPage from "./components/PlansPage";
 import TermsPage from "./components/TermsPage";
 import ArchivePage from "./components/ArchivePage";
 import NewBusinessPage from "./components/NewBusinessPage";
+import { trackEvent } from "./lib/tapTrack";
 import JoinBusinessPage from "./components/JoinBusinessPage";
 import TeamPage from "./components/TeamPage";
 import TeamMemberPage from "./components/TeamMemberPage";
@@ -1087,6 +1088,8 @@ export default function App() {
     }
     // Reklam ölçümü: paket sınırına ulaşan kullanıcı (ekip kurma isteği sınır sayılmaz)
     if (kind !== "team") metaLimitReached();
+    // Ürün ölçümü: uyarının kaç kez ve hangi sınırda gösterildiği (dokunma kaydı yalnızca basılan düğmeyi tutar)
+    trackEvent("paket_siniri", `goster:${kind}`);
     setLimitNotice(kind);
   }
 
@@ -1536,6 +1539,7 @@ export default function App() {
           <button
             type="button"
             className="limit-cta action-btn"
+            data-track={`limit-cta-${limitNotice}`}
             onClick={() => {
               setPlanReason(limitNotice);
               setLimitNotice(null);
@@ -1544,7 +1548,7 @@ export default function App() {
           >
             {t("Premium'u incele")}
           </button>
-          <button type="button" className="help-link" onClick={() => setLimitNotice(null)}>
+          <button type="button" className="help-link" data-track={`limit-vazgec-${limitNotice}`} onClick={() => setLimitNotice(null)}>
             {t("Vazgeç")}
           </button>
         </div>
