@@ -1,0 +1,74 @@
+{
+  "ekran": {
+    "w": 402,
+    "h": 874,
+    "olcek": 3
+  },
+  "not": "zaman: kayıt başlangıcından saniye; x,y: 402x874 noktası; x3,y3: 1206x2622 piksel",
+  "dokunuslar": [
+    {
+      "adim": "musteri",
+      "x": 201,
+      "y": 421,
+      "x3": 603,
+      "y3": 1262,
+      "zaman": 1.46
+    },
+    {
+      "adim": "paylas",
+      "x": 84,
+      "y": 34,
+      "x3": 252,
+      "y3": 102,
+      "zaman": 2.88
+    },
+    {
+      "adim": "pdf-olustur",
+      "x": 201,
+      "y": 750,
+      "x3": 603,
+      "y3": 2250,
+      "zaman": 4.14
+    },
+    {
+      "adim": "donem-secenegi",
+      "x": 201,
+      "y": 717,
+      "x3": 603,
+      "y3": 2151,
+      "zaman": 5.29
+    },
+    {
+      "adim": "gun-tekerlegi-surukle-basla",
+      "x": 354,
+      "y": 614,
+      "x3": 1061,
+      "y3": 1842,
+      "zaman": 6.25
+    },
+    {
+      "adim": "gun-tekerlegi-surukle-bitis",
+      "x": 354,
+      "y": 694,
+      "x3": 1061,
+      "y3": 2082,
+      "zaman": 7.85
+    },
+    {
+      "adim": "pdf-i-olustur",
+      "x": 201,
+      "y": 778,
+      "x3": 603,
+      "y3": 2334,
+      "zaman": 9.19
+    },
+    {
+      "adim": "paylas-kaydet",
+      "x": 201,
+      "y": 662,
+      "x3": 603,
+      "y3": 1986,
+      "zaman": 11.77
+    }
+  ]
+}
