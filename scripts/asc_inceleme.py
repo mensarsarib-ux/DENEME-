@@ -17,6 +17,18 @@ import asc_metadata as asc  # noqa: E402
 def main(mode):
     api = asc.Client()
     app = api.call("GET", f"/apps?filter[bundleId]={asc.BUNDLE_ID}")["data"][0]
+    if mode == "geri-cek":
+        # İncelemedeki sürüm "düzenlenebilir" sayılmaz; doğrudan açık gönderimlere bakılır
+        subs = api.all(f"/reviewSubmissions?filter[app]={app['id']}&filter[platform]=IOS&limit=20")
+        waiting = [s for s in subs if s["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW", "READY_FOR_REVIEW", "UNRESOLVED_ISSUES")]
+        if not waiting:
+            print("Geri çekilecek açık inceleme gönderimi yok.")
+            return
+        for s in waiting:
+            print(f"Açık gönderim: {s['id']} · {s['attributes'].get('state')}")
+            r = api.call("PATCH", f"/reviewSubmissions/{s['id']}", {"data": {"type": "reviewSubmissions", "id": s["id"], "attributes": {"canceled": True}}})
+            print(f"✓ Geri çekme istendi: {s['id']} · durum {r['data']['attributes'].get('state')}")
+        return
     version = asc.find_version(api, app["id"])
     if not version:
         raise SystemExit("Düzenlenebilir sürüm yok.")
