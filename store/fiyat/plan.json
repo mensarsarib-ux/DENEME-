@@ -1,13 +1,118 @@
 {
- "urunler": {"yillik": "com.mensar.hesabim.premium.yearly.a", "aylik": "com.mensar.hesabim.premium.monthly.a"},
+ "urunler": {
+  "yillik": "com.mensar.hesabim.premium.yearly.a",
+  "aylik": "com.mensar.hesabim.premium.monthly.a"
+ },
  "bolgeler": {
-  "B": {"carpan": 0.67, "ulkeler": "ESP ITA PRT GRC CYP MLT POL ROU HRV BGR HUN CZE SVK SVN EST LVA LTU"},
-  "C": {"carpan": 0.50, "ulkeler": "MEX BRA ARG COL CHL PER ECU CRI DOM GTM PAN URY PRY BOL SLV HND NIC VEN JAM TTO UKR KAZ MDA GEO ARM AZE BLR SRB BIH MKD MNE ALB XKS ZAF MYS THA MAR DZA TUN JOR IRQ LBN LBY"},
-  "D": {"carpan": 0.25, "ulkeler": "IND PAK LKA NPL BTN MMR KHM LAO EGY YEM IDN VNM PHL NGA KEN GHA TZA UGA RWA ZMB ZWE MOZ MWI CMR CIV SEN BEN BFA MLI NER TCD COD COG AGO GAB GMB GNB LBR SLE MDG MRT NAM BWA SWZ STP CPV UZB KGZ TJK AFG MNG"}
+  "B": {
+   "carpan": 0.67,
+   "ulkeler": "ESP ITA PRT GRC CYP MLT POL ROU HRV BGR HUN CZE SVK SVN EST LVA LTU"
+  },
+  "C": {
+   "carpan": 0.5,
+   "ulkeler": "MEX BRA ARG COL CHL PER ECU CRI DOM GTM PAN URY PRY BOL SLV HND NIC VEN JAM TTO UKR KAZ MDA GEO ARM AZE BLR SRB BIH MKD MNE ALB XKS ZAF MYS THA MAR DZA TUN JOR IRQ LBN LBY"
+  },
+  "D": {
+   "carpan": 0.25,
+   "ulkeler": "IND PAK LKA NPL BTN MMR KHM LAO EGY YEM IDN VNM PHL NGA KEN GHA TZA UGA RWA ZMB ZWE MOZ MWI CMR CIV SEN BEN BFA MLI NER TCD COD COG AGO GAB GMB GNB LBR SLE MDG MRT NAM BWA SWZ STP CPV UZB KGZ TJK AFG MNG"
+  }
  },
  "ozel": {
-  "ESP": [29.99, 4.99], "ITA": [29.99, 4.99], "PRT": [29.99, 4.99], "GRC": [29.99, 4.99],
-  "POL": [149.99, 24.99], "MEX": [499, 79], "BRA": [149.90, 19.90], "UKR": [19.99, 2.99],
-  "IND": [999, 149], "PAK": [3900, 590], "EGY": [799.99, 119.99], "IDN": [249000, 39000], "NGA": [14900, 2500]
+  "ESP": [
+   29.99,
+   4.99
+  ],
+  "ITA": [
+   29.99,
+   4.99
+  ],
+  "PRT": [
+   29.99,
+   4.99
+  ],
+  "GRC": [
+   29.99,
+   4.99
+  ],
+  "POL": [
+   149.99,
+   24.99
+  ],
+  "MEX": [
+   499,
+   79
+  ],
+  "BRA": [
+   149.9,
+   19.9
+  ],
+  "UKR": [
+   19.99,
+   2.99
+  ],
+  "IND": [
+   999,
+   149
+  ],
+  "PAK": [
+   3900,
+   590
+  ],
+  "EGY": [
+   799.99,
+   119.99
+  ],
+  "IDN": [
+   249000,
+   39000
+  ],
+  "NGA": [
+   14900,
+   2500
+  ],
+  "BGR": [
+   29.99,
+   4.99
+  ],
+  "CYP": [
+   29.99,
+   4.99
+  ],
+  "EST": [
+   29.99,
+   4.99
+  ],
+  "HRV": [
+   29.99,
+   4.99
+  ],
+  "LTU": [
+   29.99,
+   4.99
+  ],
+  "LVA": [
+   29.99,
+   4.99
+  ],
+  "MLT": [
+   29.99,
+   4.99
+  ],
+  "SVK": [
+   29.99,
+   4.99
+  ],
+  "SVN": [
+   29.99,
+   4.99
+  ],
+  "PHL": [
+   599,
+   99
+  ],
+  "VNM": [
+   299000,
+   49000
+  ]
  }
 }

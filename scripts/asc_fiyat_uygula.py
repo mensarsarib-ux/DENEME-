@@ -45,18 +45,27 @@ def current_prices(api, sub_id):
     return out
 
 
-def nearest_point(api, sub_id, terr, target):
-    best, nxt = None, f"/subscriptions/{sub_id}/pricePoints?filter[territory]={terr}&limit=200"
+def nice(p: float) -> bool:
+    """Vitrin fiyatı mı: 29.99, 4.99, 149.9, 599, 3900, 249000 gibi (sıfırlar atılınca son rakam 9)."""
+    digits = f"{p:.2f}".replace(".", "").rstrip("0")
+    return digits.endswith("9")
+
+
+def nearest_point(api, sub_id, terr, target, exact):
+    """Hedefe en yakın fiyat noktası. Hedef çarpanla hesaplandıysa ±%15 içindeki '9'lu vitrin fiyatı tercih edilir."""
+    pts, nxt = [], f"/subscriptions/{sub_id}/pricePoints?filter[territory]={terr}&limit=200"
     while nxt:
         r = api.call("GET", nxt)
-        for x in r.get("data", []):
-            p = float(x["attributes"]["customerPrice"])
-            if p <= 0:
-                continue
-            if best is None or abs(p - target) < abs(best[1] - target):
-                best = (x["id"], p)
+        pts += [(x["id"], float(x["attributes"]["customerPrice"])) for x in r.get("data", [])]
         nxt = r.get("links", {}).get("next")
-    return best
+    pts = [x for x in pts if x[1] > 0]
+    if not pts:
+        return None
+    if not exact:
+        good = [x for x in pts if nice(x[1]) and abs(x[1] - target) <= 0.15 * target]
+        if good:
+            return min(good, key=lambda x: abs(x[1] - target))
+    return min(pts, key=lambda x: abs(x[1] - target))
 
 
 def main(mode):
@@ -82,7 +91,8 @@ def main(mode):
             continue
         (cur, oy), (_, om) = cur_y[terr], cur_m[terr]
         ty, tm = PLAN["ozel"].get(terr) or (oy * k, om * k)
-        py, pm = nearest_point(api, y_id, terr, ty), nearest_point(api, m_id, terr, tm)
+        ex = terr in PLAN["ozel"]
+        py, pm = nearest_point(api, y_id, terr, ty, ex), nearest_point(api, m_id, terr, tm, ex)
         if not py or not pm:
             counts["atlandı"] += 1
             print(f"{name}|{terr}|{cur}|atlandı (fiyat noktası bulunamadı)")
