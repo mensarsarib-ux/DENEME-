@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""1.16'yı App Store incelemesine gönderme.
+
+  python3 scripts/asc_inceleme.py kontrol  -> yalnızca okur: derleme bağlı mı, sürüm durumu, açık inceleme gönderimi
+  python3 scripts/asc_inceleme.py gonder   -> derleme bağlı değilse uygun TestFlight derlemesini bağlar, incelemeye gönderir
+
+Kurallar: yalnızca düzenlenebilir sürüm (Prepare for Submission) gönderilir; derleme sürümün numarasıyla eşleşmeli
+ve işlenmiş (VALID) olmalı. Açık bir inceleme gönderimi varsa yenisi açılmaz."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import asc_metadata as asc  # noqa: E402
+
+
+def main(mode):
+    api = asc.Client()
+    app = api.call("GET", f"/apps?filter[bundleId]={asc.BUNDLE_ID}")["data"][0]
+    version = asc.find_version(api, app["id"])
+    if not version:
+        raise SystemExit("Düzenlenebilir sürüm yok.")
+    vs = version["attributes"]["versionString"]
+    print(f"Sürüm: {vs} ({asc.state_of(version['attributes'])}) · sürüm notu: ", end="")
+    build = api.call("GET", f"/appStoreVersions/{version['id']}/build")["data"]
+    if build:
+        b = build["attributes"]
+        print(f"\nBağlı derleme: {b.get('version')} · {b.get('processingState')} · süresi dolmuş={b.get('expired')}")
+    else:
+        print("\nBağlı derleme yok")
+    builds = api.all(f"/builds?filter[app]={app['id']}&filter[preReleaseVersion.version]={vs}&filter[preReleaseVersion.platform]=IOS&sort=-uploadedDate&limit=10")
+    for x in builds:
+        a = x["attributes"]
+        print(f"  TestFlight derlemesi {vs} ({a.get('version')}): {a.get('processingState')} · {a.get('uploadedDate')} · süresi dolmuş={a.get('expired')}")
+    subs = api.all(f"/reviewSubmissions?filter[app]={app['id']}&filter[platform]=IOS&limit=20")
+    open_subs = [s for s in subs if s["attributes"].get("state") in ("READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES")]
+    for s in subs[:5]:
+        print(f"  inceleme gönderimi {s['id']}: {s['attributes'].get('state')} · {s['attributes'].get('submittedDate')}")
+    detail = api.call("GET", f"/appStoreVersions/{version['id']}/appStoreReviewDetail").get("data")
+    if detail:
+        d = detail["attributes"]
+        print(f"İnceleme bilgisi: iletişim {'var' if d.get('contactEmail') else 'YOK'} · demo hesap gerekli={d.get('demoAccountRequired')} · "
+              f"demo kullanıcı {'var' if d.get('demoAccountName') else 'yok'} · not {'var' if d.get('notes') else 'yok'}")
+    else:
+        print("İnceleme bilgisi: YOK")
+    if mode != "gonder":
+        return
+    if any(s["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for s in open_subs):
+        raise SystemExit("Zaten incelemede; yeni gönderim yapılmadı.")
+    if not build:
+        ok = [x for x in builds if x["attributes"].get("processingState") == "VALID" and not x["attributes"].get("expired")]
+        if not ok:
+            raise SystemExit("Bağlanacak işlenmiş derleme yok; gönderilmedi.")
+        build = ok[0]
+        api.call("PATCH", f"/appStoreVersions/{version['id']}/relationships/build", {"data": {"type": "builds", "id": build["id"]}})
+        print(f"✓ Derleme bağlandı: {build['attributes'].get('version')}")
+    sub = next((s for s in open_subs if s["attributes"].get("state") in ("READY_FOR_REVIEW", "UNRESOLVED_ISSUES")), None)
+    if not sub:
+        sub = api.call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                       "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})["data"]
+        print(f"✓ İnceleme gönderimi açıldı: {sub['id']}")
+    items = api.all(f"/reviewSubmissions/{sub['id']}/items?limit=20")
+    if not any(((i.get("relationships", {}).get("appStoreVersion") or {}).get("data") or {}).get("id") == version["id"] for i in items):
+        api.call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version["id"]}}}}})
+        print(f"✓ {vs} gönderime eklendi")
+    r = api.call("PATCH", f"/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+    print(f"✓ İncelemeye gönderildi: durum {r['data']['attributes'].get('state')}")
+
+
+if __name__ == "__main__":
+    m = sys.argv[1] if len(sys.argv) > 1 else "kontrol"
+    if m not in ("kontrol", "gonder"):
+        raise SystemExit("kullanım: asc_inceleme.py kontrol|gonder")
+    main(m)

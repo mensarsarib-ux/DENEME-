@@ -247,3 +247,34 @@ workflows:
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
       - name: Fiyatları uygula
         script: python3 scripts/asc_fiyat_uygula.py uygula
+
+  # 1.16'yı incelemeye gönderme: önce "kontrol" (yalnızca okur), sonra "gönder".
+  magaza-inceleme-kontrol:
+    name: İnceleme - KONTROL (hiçbir şey değiştirmez)
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Durum
+        script: python3 scripts/asc_inceleme.py kontrol
+
+  magaza-inceleme-gonder:
+    name: İnceleme - GÖNDER
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Gönder
+        script: python3 scripts/asc_inceleme.py gonder
