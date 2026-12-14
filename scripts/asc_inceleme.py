@@ -68,13 +68,21 @@ def main(mode):
         return
     if any(s["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for s in open_subs):
         raise SystemExit("Zaten incelemede; yeni gönderim yapılmadı.")
-    if not build:
-        ok = [x for x in builds if x["attributes"].get("processingState") == "VALID" and not x["attributes"].get("expired")]
-        if not ok:
-            raise SystemExit("Bağlanacak işlenmiş derleme yok; gönderilmedi.")
-        build = ok[0]
-        api.call("PATCH", f"/appStoreVersions/{version['id']}/relationships/build", {"data": {"type": "builds", "id": build["id"]}})
-        print(f"✓ Derleme bağlandı: {build['attributes'].get('version')}")
+    # En yeni derleme kullanılır; Apple henüz işliyorsa (PROCESSING) en fazla 40 dk beklenir
+    import time
+    t0 = time.time()
+    while builds and builds[0]["attributes"].get("processingState") == "PROCESSING" and time.time() - t0 < 2400:
+        print(f"  {builds[0]['attributes'].get('version')} işleniyor, bekleniyor…")
+        time.sleep(60)
+        builds = api.all(f"/builds?filter[app]={app['id']}&filter[preReleaseVersion.version]={vs}&filter[preReleaseVersion.platform]=IOS&sort=-uploadedDate&limit=10")
+    if not builds or builds[0]["attributes"].get("processingState") != "VALID" or builds[0]["attributes"].get("expired"):
+        raise SystemExit("En yeni derleme kullanılabilir değil (" + (builds[0]["attributes"].get("processingState") if builds else "yok") + "); gönderilmedi.")
+    newest = builds[0]
+    if not build or build["id"] != newest["id"]:
+        api.call("PATCH", f"/appStoreVersions/{version['id']}/relationships/build", {"data": {"type": "builds", "id": newest["id"]}})
+        print(f"✓ Derleme bağlandı: {newest['attributes'].get('version')}" + (f" (önceki {build['attributes'].get('version')})" if build else ""))
+    else:
+        print(f"= Bağlı derleme zaten en yenisi: {newest['attributes'].get('version')}")
     sub = next((s for s in open_subs if s["attributes"].get("state") in ("READY_FOR_REVIEW", "UNRESOLVED_ISSUES")), None)
     if not sub:
         sub = api.call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
