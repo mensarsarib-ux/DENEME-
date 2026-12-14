@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { getLanguage, t } from "../lib/i18n";
+import { getLanguage, LANGUAGES, t } from "../lib/i18n";
 
 /** Tanıtım tamamlandı işareti (cihaz başına; ilk açılışta bir kez gösterilir) */
 const INTRO_KEY = "hesabim:tanitim";
@@ -38,38 +38,38 @@ function markIntroDone() {
 
 /**
  * Tanıtım görselleri uygulamanın ekran görüntüleridir ve içlerinde yazı vardır; bu yüzden dile özeldir.
- * Görseli hazır olan dillerde public/tanitim/<dil>/kart-N.png gösterilir (Türkçe: public/tanitim/kart-N.png).
- * Görseli olmayan dilde başka dilde ekran göstermek yerine kartın simgesi gösterilir.
+ * Her dil için public/tanitim/<dil>/kart-N.webp (17 dilin hepsi). Görseli olmayan bir dil eklenirse
+ * başka dilde ekran göstermek yerine kartın simgesi gösterilir.
  */
-const SHOT_LANGUAGES: readonly string[] = ["tr"];
+const SHOT_LANGUAGES: readonly string[] = LANGUAGES.map((l) => l.code);
 function localizedShot(shot: string | undefined): string | undefined {
   const lang = getLanguage();
   if (!shot || !SHOT_LANGUAGES.includes(lang)) return undefined;
-  return lang === "tr" ? shot : shot.replace("/tanitim/", `/tanitim/${lang}/`);
+  return `/tanitim/${lang}/${shot}`;
 }
 
 const SLIDES: { title: string; text: string; icon: string; shot?: string }[] = [
   {
     icon: "👥",
-    shot: "/tanitim/kart-1.png",
+    shot: "kart-1.webp",
     title: "Müşterilerinizi tek yerden takip edin",
     text: "Müşteri ve tedarikçilerinizin alacak ve borç bakiyelerini anında görün.",
   },
   {
     icon: "🧾",
-    shot: "/tanitim/kart-2.png",
+    shot: "kart-2.webp",
     title: "Satış, alış ve tahsilatı hızlıca kaydedin",
     text: "Her işlem tarih ve açıklamasıyla kayıt altında kalır. Tek dokunuşla ekleyin.",
   },
   {
     icon: "🏦",
-    shot: "/tanitim/kart-3.png",
+    shot: "kart-3.webp",
     title: "Kasanızı ve dönemlerinizi görün",
     text: "Nakit ve banka bakiyelerinizi, aylık gelir ve giderlerinizi tek ekranda izleyin.",
   },
   {
     icon: "🤝",
-    shot: "/tanitim/kart-4.png",
+    shot: "kart-4.webp",
     title: "Ekibinizle birlikte çalışın",
     text: "İşletmenizi ekip üyelerinizle paylaşın. Verileriniz cihazlarınız arasında eşitlenir.",
   },
