@@ -12,12 +12,14 @@ export async function migrateLocalWorkspaces(session: Session, knownServerIds: s
     if (w.serverId || knownServerIds.includes(w.id)) continue;
     const serverId = await createBusiness(session, w.name);
     if (serverId === "expired") return changed;
+    // Sunucu kimliği hemen kaydedilir: veri yüklemesi yarıda kalırsa bir sonraki açılışta ikinci (boş) işletme açılmaz;
+    // veri, işletme açıldığında normal eşitlemeyle yüklenir
+    setWorkspaceServerId(w.id, serverId);
     const snapshot = readWorkspaceSnapshot(w.id);
     if (Object.keys(snapshot).length > 0) {
       const at = await push(session, snapshot, serverId);
       if (at === "expired") return changed;
     }
-    setWorkspaceServerId(w.id, serverId);
     changed = true;
   }
   return changed;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Share } from "@capacitor/share";
-import { cancelInvite, CloudError, inviteMember, normalizePhone, sentInvites, teamPeople, type SentInvite, type Session, type TeamPerson, displayIdentity } from "../lib/cloud";
+import { cancelInvite, CloudError, inviteMember, normalizePhone, sentInvites, teamPeople, type SentInvite, type Session, type TeamPerson, displayIdentity, ltrText } from "../lib/cloud";
 import PhoneField from "./PhoneField";
 import { t } from "../lib/i18n";
 import { haptic } from "../lib/haptics";
@@ -81,7 +81,7 @@ export default function TeamPage({
       haptic("success");
       setInvited(phone);
       setPhoneInput("");
-      setMessage({ ok: true, text: t("{p} davet edildi. Bu numarayla uygulamaya girince ekibinize katılır.", { p: phone }) });
+      setMessage({ ok: true, text: t("{p} davet edildi. Bu numarayla uygulamaya girince ekibinize katılır.", { p: ltrText(phone) }) });
       loadInvites();
     } catch {
       haptic("warning");
@@ -169,7 +169,7 @@ export default function TeamPage({
               <h2 className="card-title">{t("Bekleyen davetler")}</h2>
               {invites.map((inv) => (
                 <div key={inv.id} className="team-row">
-                  <span className="team-row-email">{inv.phone}</span>
+                  <span className="team-row-email">{ltrText(inv.phone)}</span>
                   <button type="button" className="help-link" onClick={() => void cancel(inv.id)}>{t("İptal")}</button>
                 </div>
               ))}

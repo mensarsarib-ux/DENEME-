@@ -6,6 +6,11 @@
 //   action "attach": numarayı giriş yapmış kullanıcının hesabına doğrulanmış olarak yazar (Authorization: Bearer <oturum>)
 //   action "session": kodla giriş; hesap yoksa create ile numarayla yeni hesap açılır (e-posta ve şifre istenmez)
 //   action "reset":  şifremi unuttum; numarayı doğrulamış hesabın şifresini yeniler (yalnızca doğrulanmış numara)
+//
+// Kod güvenliği: kod rastgele üretilir ve yalnızca özeti phone_otp tablosunda saklanır. Yalnızca gerçekten gönderilmiş
+// kod, gönderimden sonra 20 dakika geçerlidir. Uygulama aynı kodu birkaç adımda kullanır (ör. önce hesap kontrolü, sonra
+// hesap açma), bu yüzden doğru kod süresi içinde tekrar kullanılabilir. Yanlış denemeler sayılır: bir kodda 5 yanlışta kod
+// geçersiz olur, bir numarada 24 saatte 20 yanlışta numara kilitlenir.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
@@ -29,6 +34,8 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 }
 
+type Admin = ReturnType<typeof createClient>;
+
 /** Firebase belirtecini doğrular ve içindeki telefon numarasını (+905…) döndürür */
 async function verifiedPhone(idToken: string): Promise<string | null> {
   try {
@@ -47,9 +54,15 @@ async function verifiedPhone(idToken: string): Promise<string | null> {
   }
 }
 
-/** Numara başına WhatsApp kodu: 10 dakikalık pencerede sabit (HMAC), tabloda tutulmaz */
 const WA_NUMBER_ID = "1481441048382966";
-const WA_WINDOW_MS = 10 * 60 * 1000;
+/** Gönderilen kod bu kadar süre geçerli */
+const CODE_TTL_MS = 20 * 60 * 1000;
+/** Bir kodda en fazla bu kadar yanlış deneme; sonra kod geçersiz olur (yeni kod istenir) */
+const MAX_CODE_FAILS = 5;
+/** Bir numarada 24 saatte en fazla bu kadar yanlış deneme; sonra numara 24 saat kilitlenir */
+const MAX_DAILY_FAILS = 20;
+/** Aynı IP adresinden saatte en fazla bu kadar kod gönderimi (operatör ortak IP'si düşünülerek geniş tutuldu) */
+const IP_HOURLY_LIMIT = 30;
 /** Tüm numaralar toplamı: günde en fazla bu kadar WhatsApp kodu (kötüye kullanımda maliyeti sınırlar; normal kullanım birkaç yüz) */
 const WA_DAILY_LIMIT = 400;
 /**
@@ -59,34 +72,88 @@ const WA_DAILY_LIMIT = 400;
  */
 const WA_SMS_SWITCH = 248;
 
-async function waCodeFor(phone: string, win: number): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode((Deno.env.get("WA_APP_SECRET") ?? "").trim()),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`wa-otp|${phone}|${win}`)));
-  const n = ((mac[0] << 24) | (mac[1] << 16) | (mac[2] << 8) | mac[3]) >>> 0;
-  return String(n % 1000000).padStart(6, "0");
+/** İsteğin geldiği IP (Cloudflare/ara sunucu başlığından); bulunamazsa boş */
+function clientIp(req: Request): string {
+  return (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "").trim().slice(0, 64);
 }
 
-/** "wa:+90…:123456" belirtecini doğrular: kod bu pencerede (ya da bir önceki pencerede) üretilmiş olmalı */
-async function waVerifiedPhone(token: string): Promise<string | null> {
-  const m = /^wa:(\+\d{8,15}):(\d{6})$/.exec(token);
-  if (!m) return null;
-  const [, phone, code] = m;
+/** Rastgele 6 haneli kod */
+function newCode(): string {
+  const n = new Uint32Array(1);
+  crypto.getRandomValues(n);
+  return String(n[0] % 1000000).padStart(6, "0");
+}
+
+/** Kodun özeti (tabloda kodun kendisi tutulmaz) */
+async function codeHash(phone: string, code: string): Promise<string> {
+  const pepper = (Deno.env.get("OTP_PEPPER") ?? Deno.env.get("WA_APP_SECRET") ?? "").trim();
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`otp|${pepper}|${phone}|${code}`));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Uzunluğu aynı iki metni zamanlamadan bağımsız karşılaştırır */
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+/** Numaranın son 24 saatteki yanlış deneme sayısı */
+async function dailyFails(admin: Admin, phone: string): Promise<number> {
+  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count } = await admin
+    .from("phone_login_attempts")
+    .select("at", { count: "exact", head: true })
+    .eq("phone", `otpfail:${phone}`)
+    .gte("at", dayAgo);
+  return count ?? 0;
+}
+
+async function noteFail(admin: Admin, phone: string): Promise<void> {
+  await admin.from("phone_login_attempts").insert({ phone: `otpfail:${phone}`, ip: null, at: new Date().toISOString() });
+}
+
+/**
+ * Girilen kodu kontrol eder: yalnızca bu numaraya gönderilmiş, süresi geçmemiş ve yanlış deneme sınırına
+ * ulaşmamış kod geçerlidir. Yanlış denemeler sayılır.
+ */
+async function checkCode(admin: Admin, phone: string, code: string): Promise<boolean> {
+  if (!/^\d{6}$/.test(code)) return false;
+  if ((await dailyFails(admin, phone)) >= MAX_DAILY_FAILS) return false;
   // Apple/Google inceleme numarası (gizli değerler): kod WhatsApp'a gitmez, sabit kodla girilir. Yalnızca iki değer de tanımlıysa.
   const testPhone = (Deno.env.get("WA_TEST_PHONE") ?? "").trim();
   const testCode = (Deno.env.get("WA_TEST_CODE") ?? "").trim();
-  if (testPhone && testCode && phone === testPhone && code === testCode) return phone;
-  const now = Math.floor(Date.now() / WA_WINDOW_MS);
-  for (const win of [now, now - 1]) {
-    if ((await waCodeFor(phone, win)) === code) return phone;
+  if (testPhone && testCode && phone === testPhone) {
+    if (sameText(code, testCode)) return true;
+    await noteFail(admin, phone);
+    return false;
   }
-  return null;
+  const { data: row } = await admin.from("phone_otp").select("code_hash, created_at, fails").eq("phone", phone).maybeSingle();
+  if (!row) {
+    await noteFail(admin, phone);
+    return false;
+  }
+  const r = row as { code_hash: string; created_at: string; fails: number };
+  if (Date.now() - new Date(r.created_at).getTime() > CODE_TTL_MS || r.fails >= MAX_CODE_FAILS) {
+    await admin.from("phone_otp").delete().eq("phone", phone);
+    await noteFail(admin, phone);
+    return false;
+  }
+  if (sameText(await codeHash(phone, code), r.code_hash)) return true;
+  const fails = r.fails + 1;
+  if (fails >= MAX_CODE_FAILS) await admin.from("phone_otp").delete().eq("phone", phone);
+  else await admin.from("phone_otp").update({ fails }).eq("phone", phone);
+  await noteFail(admin, phone);
+  return false;
+}
+
+/** "wa:+90…:123456" belirtecini doğrular */
+async function waVerifiedPhone(admin: Admin, token: string): Promise<string | null> {
+  const m = /^wa:(\+\d{8,15}):(\d{6})$/.exec(token);
+  if (!m) return null;
+  const [, phone, code] = m;
+  return (await checkCode(admin, phone, code)) ? phone : null;
 }
 
 /** Uygulama dili → WhatsApp şablon dili (şablonun bu dillerde onaylı çevirisi var) */
@@ -102,12 +169,26 @@ function waLangs(lang?: string): string[] {
   return [...new Set([WA_LANG[base] ?? "en", "en", "tr"])];
 }
 
-/** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya dakikada 1, saatte en fazla 5 kod */
-async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: Request, lang?: string, smsOk = false): Promise<Response> {
+/** Kodu WhatsApp'tan gönderir. Sınır: aynı numaraya dakikada 1, saatte en fazla 5 kod; aynı IP'den saatte 30 */
+async function waSend(admin: Admin, raw: string, req: Request, lang?: string, smsOk = false): Promise<Response> {
   const phone = raw.replace(/[^\d+]/g, "");
   if (!/^\+\d{8,15}$/.test(phone)) return json({ error: "invalid_phone" }, 400);
   // İnceleme numarasına mesaj gönderilmez (kod sabittir)
   if (phone === (Deno.env.get("WA_TEST_PHONE") ?? "").trim()) return json({ ok: true });
+  // Kilitli numaraya kod gönderilmez (çok fazla yanlış deneme)
+  if ((await dailyFails(admin, phone)) >= MAX_DAILY_FAILS) return json({ error: "hourly" }, 429);
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  // Aynı IP'den çok sayıda farklı numaraya kod istenmesini sınırlar (giriş sisteminin toplu olarak kapatılmasını önler)
+  const ip = clientIp(req);
+  if (ip) {
+    const { count: ipCount } = await admin
+      .from("phone_login_attempts")
+      .select("at", { count: "exact", head: true })
+      .eq("phone", "wa-ip")
+      .eq("ip", ip)
+      .gte("at", hourAgo);
+    if ((ipCount ?? 0) >= IP_HOURLY_LIMIT) return json({ error: "hourly" }, 429);
+  }
   // Günlük toplam üst sınır: farklı numaralara toplu kod gönderilip WhatsApp maliyetinin artmasını engeller
   const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { count: dailyCount, error: dailyError } = await admin
@@ -119,7 +200,6 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
   if ((dailyCount ?? 0) >= WA_DAILY_LIMIT) return json({ error: smsOk ? "use_sms" : "daily" }, 429);
   // phone-login ile aynı tablo: WhatsApp kayıtları "wa:" önekiyle ve IP'siz tutulur, böylece şifreli girişin sayaçlarını etkilemez
   const key = `wa:${phone}`;
-  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { data: rows, error } = await admin
     .from("phone_login_attempts")
     .select("at")
@@ -149,13 +229,18 @@ async function waSend(admin: ReturnType<typeof createClient>, raw: string, req: 
       }
     }
   }
-  await admin.from("phone_login_attempts").insert({
-    phone: key,
-    ip: null,
-    at: new Date().toISOString(),
-  });
-  await admin.from("phone_login_attempts").insert({ phone: "wa:global", ip: null, at: new Date().toISOString() });
-  const code = await waCodeFor(phone, Math.floor(Date.now() / WA_WINDOW_MS));
+  const nowIso = new Date().toISOString();
+  await admin.from("phone_login_attempts").insert([
+    { phone: key, ip: null, at: nowIso },
+    { phone: "wa:global", ip: null, at: nowIso },
+    ...(ip ? [{ phone: "wa-ip", ip, at: nowIso }] : []),
+  ]);
+  // Yeni kod: önceki kodu geçersiz kılar, yanlış deneme sayacı sıfırlanır
+  const code = newCode();
+  const { error: storeError } = await admin
+    .from("phone_otp")
+    .upsert({ phone, code_hash: await codeHash(phone, code), created_at: nowIso, fails: 0 });
+  if (storeError) return json({ error: "server" }, 500);
   // Şablonun o dildeki çevirisi yoksa ya da henüz onaylanmadıysa sıradaki dil denenir
   let status = 0;
   for (const code_ of waLangs(lang)) {
@@ -219,13 +304,10 @@ Deno.serve(async (req) => {
     }
     if (!hasPhone) return json({ error: "no_phone" }, 404);
     if (input.action === "owner-send") return waSend(admin, ownPhone, req, input.lang);
-    // owner-check: girilen kod, hesabın kendi numarasına göre üretilmiş olmalı
+    // owner-check: girilen kod, hesabın kendi numarasına gönderilmiş kod olmalı
     const code = String(input.code ?? "").trim();
     if (!/^\d{6}$/.test(code)) return json({ error: "invalid_code" }, 400);
-    const now = Math.floor(Date.now() / WA_WINDOW_MS);
-    for (const win of [now, now - 1]) {
-      if ((await waCodeFor(ownPhone, win)) === code) return json({ ok: true });
-    }
+    if (await checkCode(admin, ownPhone, code)) return json({ ok: true });
     return json({ error: "invalid_code" }, 403);
   }
 
@@ -234,7 +316,7 @@ Deno.serve(async (req) => {
 
   // Kimlik kanıtı: WhatsApp kodu ("wa:+90…:123456") ya da Firebase SMS belirteci (eski sürümler için)
   const idToken = String(input.idToken ?? "");
-  const phone = idToken.startsWith("wa:") ? await waVerifiedPhone(idToken) : await verifiedPhone(idToken);
+  const phone = idToken.startsWith("wa:") ? await waVerifiedPhone(admin, idToken) : await verifiedPhone(idToken);
   if (!phone) return json({ error: "invalid_token" }, 401);
 
   if (input.action === "check") {

@@ -1,5 +1,5 @@
 import type { Account, Customer, Profile, Transaction } from "../data/mock";
-import { signOf, transactionsOf, kindOf } from "../data/mock";
+import { cleanMoney, signOf, transactionsOf, kindOf } from "../data/mock";
 import { currencyCode, currencyDecimals, money } from "./format";
 import { locale, t } from "./i18n";
 import qrcode from "qrcode-generator";
@@ -106,8 +106,10 @@ const dayText = (stamp: string, edge: "from" | "to") => {
 /** Dönem sınırı (ms): yalnızca gün verildiyse başlangıçta gün başı, bitişte ertesi gün başı; saatte o dakikanın sonu */
 const edgeTime = (stamp: string, edge: "from" | "to") => {
   if (!stamp.includes("T")) {
-    const start = new Date(`${stamp}T00:00`).getTime();
-    return edge === "from" ? start : start + 86_400_000;
+    const start = new Date(`${stamp}T00:00`);
+    if (edge === "from") return start.getTime();
+    start.setDate(start.getDate() + 1);
+    return start.getTime();
   }
   const at = new Date(stamp).getTime();
   return edge === "from" ? at : at + 60_000;
@@ -130,6 +132,7 @@ export function buildStatement({ party, accounts, transactions, range }: Stateme
     return (from === null || d >= from) && (to === null || d < to);
   });
 
+  carried = cleanMoney(carried);
   let balance = carried;
   let totalDebit = 0;
   let totalCredit = 0;
@@ -139,7 +142,7 @@ export function buildStatement({ party, accounts, transactions, range }: Stateme
   }
   for (const tx of inRange) {
     const sign = signOf(tx.type);
-    balance += sign * tx.amount;
+    balance = cleanMoney(balance + sign * tx.amount);
     if (sign > 0) totalDebit += tx.amount;
     else totalCredit += tx.amount;
     rows.push({

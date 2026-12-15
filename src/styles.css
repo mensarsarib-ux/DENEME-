@@ -4038,7 +4038,12 @@ a.paywall-link {
 .month-nav button,
 .cust-tools button,
 .drawer-biz-add,
-.drawer-close {
+.drawer-close,
+.entry-icon,
+.topbar-menu,
+.plan-card-btn,
+.drawer-biz-toggle,
+.header-add {
   position: relative;
 }
 
@@ -4048,7 +4053,12 @@ a.paywall-link {
 .month-nav button::before,
 .cust-tools button::before,
 .drawer-biz-add::before,
-.drawer-close::before {
+.drawer-close::before,
+.entry-icon::before,
+.topbar-menu::before,
+.plan-card-btn::before,
+.drawer-biz-toggle::before,
+.header-add::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -5507,4 +5517,28 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .sheet-title,
 .card-head h2 {
   text-wrap: balance;
+}
+
+/* Beklenmedik hata ekranı (ErrorBoundary) */
+.error-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
+  background: var(--bg-bottom, #14304a);
+  color: var(--text, #f3f8f8);
+  text-align: center;
+}
+.error-screen h1 { margin: 0; font-size: 22px; }
+.error-screen p { margin: 0 0 8px; opacity: .8; line-height: 1.5; }
+
+/* Dar ekranda (320 nokta) uzun başlık ve büyük tutar yan yana sığmazsa tutar alt satıra geçer, ekrandan taşmaz */
+.card-head { flex-wrap: wrap; }
+.card-head h2 { min-width: 0; }
+.card-amount { min-width: 0; max-width: 100%; white-space: nowrap; }
+@media (max-width: 360px) {
+  .card-amount { font-size: 1.35rem; }
 }

@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, currencyOf, hasDecimals, symbolFor } from "./currencies";
+import { DEFAULT_CURRENCY, currencyOf, decimalsOf, symbolFor } from "./currencies";
 import { LANGUAGES, getLanguage, locale } from "./i18n";
 import { deviceRegion } from "./region";
 
@@ -26,9 +26,9 @@ function numberFormat(digits: [number, number]): Intl.NumberFormat {
   return f;
 }
 
-/** Para biriminin kuruş basamağı: 0 (yen, won gibi) ya da 2 */
-export function currencyDecimals(code: string = currency): 0 | 2 {
-  return hasDecimals(code) ? 2 : 0;
+/** Para biriminin kuruş basamağı: 0 (yen, won gibi), 3 (Kuveyt dinarı gibi) ya da 2 */
+export function currencyDecimals(code: string = currency): 0 | 2 | 3 {
+  return decimalsOf(code);
 }
 
 /** Dilin yazım kuralı: simge sayıdan önce mi, arada boşluk var mı (dil başına bir kez hesaplanır) */

@@ -106,6 +106,10 @@ export const CURRENCIES: Currency[] = [
  */
 const NO_DECIMALS = new Set(["JPY", "KRW", "VND", "IDR", "CLP", "PYG", "UGX", "XOF", "XAF", "ISK", "COP", "IQD", "LBP", "HUF"]);
 export const hasDecimals = (code: string): boolean => !NO_DECIMALS.has(code);
+/** Üç haneli kuruş kullanan para birimleri (1 dinar = 1000 fils) */
+const THREE_DECIMALS = new Set(["KWD", "BHD", "OMR", "JOD", "TND", "LYD"]);
+/** Para biriminin kuruş basamağı: 0 (yen, won), 3 (Kuveyt/Bahreyn dinarı, Umman riyali…) ya da 2 */
+export const decimalsOf = (code: string): 0 | 2 | 3 => (NO_DECIMALS.has(code) ? 0 : THREE_DECIMALS.has(code) ? 3 : 2);
 
 /** Euro kullanan ülkeler */
 const EURO = ["AT", "BE", "HR", "CY", "EE", "FI", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES", "BG"];

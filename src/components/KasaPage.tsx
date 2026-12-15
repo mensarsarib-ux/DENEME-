@@ -48,7 +48,11 @@ export default function KasaPage({
     if (span === "all") return true;
     if (span === "custom") {
       if (from && d < new Date(from + "T00:00").getTime()) return false;
-      if (to && d >= new Date(to + "T00:00").getTime() + 86_400_000) return false;
+      if (to) {
+        const end = new Date(to + "T00:00");
+        end.setDate(end.getDate() + 1);
+        if (d >= end.getTime()) return false;
+      }
       return true;
     }
     const [start, end] =

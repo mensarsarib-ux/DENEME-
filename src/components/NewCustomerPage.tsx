@@ -158,7 +158,7 @@ export default function NewCustomerPage({
     event.preventDefault();
     if (!canSave) return;
     onSave({
-      id: initial?.id ?? `${text.idPrefix}${Date.now()}`,
+      id: initial?.id ?? `${text.idPrefix}${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
       kind,
       name: trimmed,
       phone: phone.trim() || undefined,

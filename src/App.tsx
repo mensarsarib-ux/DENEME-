@@ -20,7 +20,7 @@ import {
   type StockTab,
   stockValue,
 } from "./data/stock";
-import { money } from "./lib/format";
+import { currencyDecimals, money } from "./lib/format";
 import MenuDrawer from "./components/MenuDrawer";
 import ProfilePage from "./components/ProfilePage";
 import AccountsPage from "./components/AccountsPage";
@@ -57,6 +57,7 @@ import {
   DEFAULT_PROFILE,
   DEFAULT_SETTINGS,
   balanceOf,
+  validTransactions,
   monthRange,
   initialAccounts,
   initialCustomers,
@@ -160,6 +161,7 @@ export default function App() {
   const [transactions, setTransactions] = usePersistedState<Transaction[]>(
     "transactions",
     SAMPLE_DATA ? initialTransactions : [],
+    validTransactions,
   );
   const [accounts, setAccounts] = usePersistedState(
     "accounts",
@@ -385,15 +387,28 @@ export default function App() {
     if (!session || !memberBusinessId) return;
     let alive = true;
     const isPlan = (p: string | null): p is Plan => p === "free" || p === "pro" || p === "proplus" || p === "premium";
+    // Son bilinen sahip paketi: sunucuya ulaşılamazsa üyeye yanlışlıkla ücretsiz paket sınırı uygulanmaz
+    const cacheKey = `hesabim:sahip-paket:${memberBusinessId}`;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (isPlan(cached)) setOwnerPlan(cached);
+    } catch {
+      /* depolama yoksa önbellek kullanılmaz */
+    }
     void businessPlan(session, memberBusinessId).then(async (plan) => {
       if (!alive || !isPlan(plan)) return;
       setOwnerPlan(plan);
+      try {
+        localStorage.setItem(cacheKey, plan);
+      } catch {
+        /* önbellek yazılamazsa sorun değil */
+      }
       // Sahibin paketi bitmiş görünüyorsa yenilenmiş olabilir; sunucu Apple'a tekrar sorar
       if (plan === "free") {
         const again = await refreshOwnerPlan(session, memberBusinessId).catch(() => null);
         if (alive && isPlan(again) && again !== "free") setOwnerPlan(again);
       }
-    });
+    }).catch(() => undefined);
     return () => {
       alive = false;
     };
@@ -436,8 +451,9 @@ export default function App() {
     apply: (d) => {
       const nextGroups = Array.isArray(d.groups) ? (d.groups as Group[]) : BUILTIN_GROUPS;
       const nextParties = Array.isArray(d.parties) ? (d.parties as Customer[]) : [];
-      const nextTx = Array.isArray(d.transactions) ? (d.transactions as Transaction[]) : [];
-      const nextAccounts = Array.isArray(d.accounts) ? (d.accounts as typeof accounts) : initialAccounts;
+      const nextTx = validTransactions(d.transactions);
+      // Sunucudaki veride hesaplar yoksa açılış bakiyesi sıfır (örnek verideki tutarlar gerçek veriye karışmaz)
+      const nextAccounts = Array.isArray(d.accounts) ? (d.accounts as typeof accounts) : initialAccounts.map((a) => ({ ...a, opening: 0 }));
       const nextProfile = { ...DEFAULT_PROFILE, name: "", owner: "", ...(d.profile as object) };
       const nextNotes = Array.isArray(d.notes) ? (d.notes as typeof notes) : [];
       const nextRead = Array.isArray(d.readIds) ? (d.readIds as string[]) : [];
@@ -548,7 +564,27 @@ export default function App() {
     }
   }
 
-  function logout() {
+  /** Bu telefonda sunucuya henüz gönderilmemiş değişiklik var mı (eşitleme işareti) */
+  function hasUnsyncedChanges(): boolean {
+    try {
+      return Object.keys(localStorage).some((k) => k.startsWith("hesabim:dirty:") && localStorage.getItem(k) === "1");
+    } catch {
+      return false;
+    }
+  }
+
+  async function logout() {
+    // Gönderilmemiş kayıtlar çıkışta silinmesin: önce göndermeyi dene (en fazla ~8 sn), olmazsa kullanıcıya sor
+    if (hasUnsyncedChanges() && session && !syncPaused) {
+      await sync.syncNow().catch(() => undefined);
+      for (let i = 0; i < 16 && hasUnsyncedChanges(); i++) await new Promise((r) => setTimeout(r, 500));
+    }
+    if (
+      hasUnsyncedChanges() &&
+      !window.confirm(t("Bu telefonda henüz gönderilmemiş kayıtlar var. Çıkış yaparsanız bu kayıtlar silinir. Yine de çıkılsın mı?"))
+    ) {
+      return;
+    }
     setSyncPaused(false);
     signOut();
     clearAccountData();
@@ -636,21 +672,37 @@ export default function App() {
   useEffect(() => {
     if (!session || !isMainWorkspace) return;
     let alive = true;
+    let retryTimer = 0;
     (async () => {
-      let m = await myMembership(session).catch(() => null);
+      // Sorgu bağlantı hatasıyla başarısız olursa üyelik "yok" sayılmaz: cihazdaki son üyelik korunur
+      // (veri yanlışlıkla kişisel alana yazılmaz, ekip üyesine gereksiz işletme açılmaz) ve 20 sn sonra yeniden denenir
+      let failed = false;
+      const fail = () => {
+        failed = true;
+        return null;
+      };
+      let m = await myMembership(session).catch(fail);
       if (m === "expired") {
         setSession(null);
         return;
       }
-      let st = m ? null : await myRequestStatus(session).catch(() => null);
+      let st = m || failed ? null : await myRequestStatus(session).catch(fail);
       if (st === "expired") st = null;
+      if (failed) {
+        if (alive) retryTimer = window.setTimeout(() => setRecheck((n) => n + 1), 20_000);
+        return;
+      }
       // Ekibe katılmak için istek göndermiş kişiye kendi işletmesi açılmaz; onay bekleme ekranını görür.
       // İsteği olmayan (ya da onaylanmış) kişinin işletmesi yoksa oluşturulur.
       if (!m && st !== "pending" && st !== "rejected") {
         await ensureOwnerBusiness(session, profile.name).catch(() => undefined);
-        m = await myMembership(session).catch(() => null);
+        m = await myMembership(session).catch(fail);
         if (m === "expired") {
           setSession(null);
+          return;
+        }
+        if (failed) {
+          if (alive) retryTimer = window.setTimeout(() => setRecheck((n) => n + 1), 20_000);
           return;
         }
         st = null;
@@ -662,6 +714,7 @@ export default function App() {
     })();
     return () => {
       alive = false;
+      window.clearTimeout(retryTimer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recheck]);
@@ -901,7 +954,9 @@ export default function App() {
     const product = products.find((p) => p.id === move.productId);
     const back = isCustomerReturn(move.kind, move.reason);
     if (!product || !move.partyId || !move.price || (move.kind !== "SATIŞ" && move.kind !== "ALIŞ" && !back)) return [];
-    const amount = Math.round(move.qty * move.price * 100) / 100;
+    // Tutar para biriminin kuruş basamağına yuvarlanır (yen: tam sayı, dinar: 3 hane)
+    const scale = 10 ** currencyDecimals();
+    const amount = Math.round(move.qty * move.price * scale) / scale;
     const description = moveTxDescription(product, move.qty, money.format(move.price), move.description);
     // Müşteri iadesi: müşterinin bakiyesi düşer (cari İADE, "Sattığım mal geri geldi")
     const sale: Transaction = {
@@ -984,11 +1039,15 @@ export default function App() {
     setTransactions((prev) => prev.filter((t) => t.id !== id));
   }
 
-  const backupText = JSON.stringify(
-    { version: 1, groups, parties, transactions, accounts, profile, notes, readIds, settings, stockTabs, products, stockMoves },
-    null,
-    2,
-  );
+  // Yedek metni yalnızca Ayarlar açıkken üretilir (bütün veriyi her çizimde metne çevirmek uzun listelerde yavaşlatır)
+  const backupText =
+    view.name === "menu" && view.page === "settings"
+      ? JSON.stringify(
+          { version: 1, groups, parties, transactions, accounts, profile, notes, readIds, settings, stockTabs, products, stockMoves },
+          null,
+          2,
+        )
+      : "";
 
   /** Yedek metnini doğrular ve yükler; hata varsa mesajını döndürür */
   function restore(text: string): string | null {
@@ -1008,6 +1067,18 @@ export default function App() {
     ) {
       return t("Bu bir Hesabım yedeği gibi görünmüyor.");
     }
+    // Bozuk satırlar (kimliği, tarihi ya da tutarı olmayan) alınmaz: uygulamanın açılırken hata vermesini önler
+    const isRow = (x: unknown): x is { id: string } => !!x && typeof x === "object" && typeof (x as { id?: unknown }).id === "string";
+    const validTx = (x: unknown) =>
+      isRow(x) &&
+      typeof (x as { date?: unknown }).date === "string" &&
+      typeof (x as { type?: unknown }).type === "string" &&
+      typeof (x as { amount?: unknown }).amount === "number" &&
+      Number.isFinite((x as unknown as { amount: number }).amount);
+    data.groups = (data.groups as unknown[]).filter(isRow);
+    data.parties = (data.parties as unknown[]).filter(isRow);
+    data.transactions = (data.transactions as unknown[]).filter(validTx);
+    data.accounts = (data.accounts as unknown[]).filter(isRow);
     setGroups(data.groups as Group[]);
     setParties(data.parties as Customer[]);
     setTransactions(data.transactions as Transaction[]);
@@ -1095,7 +1166,7 @@ export default function App() {
 
   /** Hangi sınıra ulaşıldığını anlatan metin (uyarı penceresi ve paketler sayfasının üstünde aynı metin) */
   function limitText(kind: LimitKind): string {
-    const p = LIMITS[limitPlan ?? "free"];
+    const p = LIMITS[limitPlan ?? CURRENT_PLAN];
     const n = (v: number) => (v === Infinity ? "∞" : String(v));
     switch (kind) {
       case "businesses":
@@ -1116,12 +1187,12 @@ export default function App() {
       return;
     }
     if (type === "stock") {
-      const tab: StockTab = { id: `st${Date.now()}`, name };
+      const tab: StockTab = { id: `st${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name };
       setStockTabs((prev) => [...prev, tab]);
       openTab(tab.id);
       return;
     }
-    const group: Group = type === "expense" ? { id: `g${Date.now()}`, name, type: "expense" } : { id: `g${Date.now()}`, name };
+    const group: Group = type === "expense" ? { id: `g${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name, type: "expense" } : { id: `g${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name };
     setGroups((prev) => [...prev, group]);
     openTab(group.id);
   }
@@ -1183,7 +1254,7 @@ export default function App() {
             setStockMoves((prev) => [
               ...prev,
               {
-                id: `sm${Date.now()}`,
+                id: `sm${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
                 productId: product.id,
                 kind: "DEVİR",
                 qty: opening,
@@ -1221,7 +1292,7 @@ export default function App() {
               limitReached();
               return null;
             }
-            const party: Customer = { id: `${kind === "customer" ? "c" : "s"}${Date.now()}`, kind, name };
+            const party: Customer = { id: `${kind === "customer" ? "c" : "s"}${Date.now()}${Math.random().toString(36).slice(2, 6)}`, kind, name };
             setParties((prev) => [...prev, party]);
             return party;
           }}

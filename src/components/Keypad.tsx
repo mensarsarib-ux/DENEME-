@@ -22,7 +22,7 @@ export default function Keypad({
 }: {
   value: string;
   onChange: (next: string) => void;
-  decimals?: 0 | 2;
+  decimals?: 0 | 2 | 3;
 }) {
   // Basılı görünen tuş: iOS'ta olduğu gibi basınca anında, bırakınca yavaşça söner
   const [down, setDown] = useState<string | null>(null);
@@ -61,7 +61,7 @@ export default function Keypad({
     }
     if (value.length >= MAX_LENGTH) return;
     const fraction = value.split(",")[1];
-    if (fraction !== undefined && fraction.length >= 2) return;
+    if (fraction !== undefined && fraction.length >= decimals) return;
     // Baştaki gereksiz sıfırı kaldır: "0" + "5" → "5"
     onChange(value === "0" ? key : value + key);
   }

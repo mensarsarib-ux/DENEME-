@@ -1,5 +1,16 @@
+# Bütün sayfalar: tarayıcı yalnızca HTTPS kullanır, başka siteler sayfayı çerçeve içinde açamaz,
+# kamera/mikrofon/konum izinleri istenmez
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
 # Web uygulaması arama sonuçlarında görünmesin
 /app
+  X-Robots-Tag: noindex
+/app/*
   X-Robots-Tag: noindex
 
 # Derlenen dosyaların adında içerik özeti var; uzun süre önbellekte kalabilir

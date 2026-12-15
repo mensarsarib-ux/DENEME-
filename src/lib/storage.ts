@@ -130,8 +130,14 @@ export function clearStored() {
 export function usePersistedState<T>(
   key: string,
   initial: T,
+  /** Kayıtlı değeri kullanmadan önce bozuk satırları ayıklar (isteğe bağlı) */
+  clean?: (stored: T) => T,
 ): [T, Dispatch<SetStateAction<T>>] {
-  const [value, setValue] = useState<T>(() => read<T>(key) ?? initial);
+  const [value, setValue] = useState<T>(() => {
+    const stored = read<T>(key);
+    if (stored == null) return initial;
+    return clean ? clean(stored) : stored;
+  });
   useEffect(() => {
     write(key, value);
   }, [key, value]);

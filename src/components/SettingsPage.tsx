@@ -305,7 +305,29 @@ export default function SettingsPage({
 
   /** Seçilen yedek dosyasını okur ve doğrudan geri yükler */
   async function loadFile(file: File) {
-    const text = await file.text();
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      haptic("warning");
+      setRestoreMsg({ ok: false, text: t("Metin geçerli bir yedek değil.") });
+      return;
+    }
+    // Yükleme bu telefondaki kayıtların yerini alır (eşitlemeyle hesaba da yansır): önce sayılarıyla onay istenir
+    try {
+      const parsed = JSON.parse(text) as { parties?: unknown[]; transactions?: unknown[] };
+      if (Array.isArray(parsed.parties) && Array.isArray(parsed.transactions)) {
+        const ok = window.confirm(
+          t("{n} kişi ve {m} işlem yedekten yüklenecek; bu telefondaki mevcut kayıtların yerini alacak. Devam edilsin mi?", {
+            n: parsed.parties.length,
+            m: parsed.transactions.length,
+          }),
+        );
+        if (!ok) return;
+      }
+    } catch {
+      /* geçersiz metin: hatası aşağıda gösterilir */
+    }
     const error = onRestore(text);
     if (error) {
       haptic("warning");

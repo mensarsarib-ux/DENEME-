@@ -44,6 +44,18 @@ export function useCloudSync({
   const syncedJson = useRef<string | null>(null);
   const syncedAt = useRef<string | null>(null);
   const busy = useRef(false);
+  /** Eşitleme sürerken istenen yazma: bitince yeniden denenir (değişiklik kaybolmaz) */
+  const pushWanted = useRef(false);
+  const pushRef = useRef<() => Promise<void>>(async () => undefined);
+  /** Süren eşitleme bitince, beklerken istenen yazma varsa kısa beklemeyle başlatılır */
+  const afterRun = () => {
+    if (!pushWanted.current) return;
+    pushWanted.current = false;
+    window.setTimeout(() => {
+      const now = latest.current;
+      if (now.session && now.json !== syncedJson.current) void pushRef.current();
+    }, PUSH_DELAY_MS);
+  };
 
   /**
    * Cihazda sunucuya henüz gitmemiş değişiklik olduğunu gösteren işaret ve sunucuyla en son ortak veri
@@ -137,12 +149,15 @@ export function useCloudSync({
         const remoteJson = JSON.stringify(remote.data);
         // Beklerken yapılan değişiklikler de hesaba katılsın diye güncel veri kullanılır
         const now = latest.current;
-        // Gönderilmemiş değişiklik: açılışta kalıcı işaretten, açıkken ortak veriden farkından anlaşılır
-        const pending = first
-          ? isDirty(now) || differsFromBase(now)
-          : syncedJson.current !== null && now.json !== syncedJson.current;
+        // Gönderilmemiş değişiklik: açılışta kalıcı işaretten, açıkken ortak veriden farkından anlaşılır.
+        // Açılıştaki ilk eşitleme başarısız olduysa (ör. bağlantı yoktu) henüz ortak veri yoktur: bu durumda da
+        // açılıştaki gibi kalıcı işarete ve saklanan ortak veriye bakılır; sunucudaki veri cihazdakinin üzerine yazılmaz.
+        const neverSynced = first || syncedJson.current === null;
+        const pending = neverSynced
+          ? isDirty(now) || differsFromBase(now) || now.json !== cur.json
+          : now.json !== syncedJson.current;
         if (pending) {
-          const base = first ? loadBase(now) : parse(syncedJson.current);
+          const base = neverSynced ? loadBase(now) : parse(syncedJson.current);
           now.apply(mergeSnapshots(base, now.snapshot, remote.data));
           // Ortak veri artık sunucudaki; birleşik veri ondan farklı olduğu için yazma kendiliğinden başlar
           markSynced(remote.updatedAt, remoteJson);
@@ -159,6 +174,7 @@ export function useCloudSync({
       if (first) setReady(true);
     } finally {
       busy.current = false;
+      afterRun();
     }
   }, []);
 
@@ -193,7 +209,12 @@ export function useCloudSync({
    */
   const pushNow = useCallback(async () => {
     const cur = latest.current;
-    if (!cur.session || busy.current) return;
+    if (!cur.session) return;
+    if (busy.current) {
+      // Başka bir eşitleme sürüyor: bittiğinde yazma yeniden denenir
+      pushWanted.current = true;
+      return;
+    }
     busy.current = true;
     setStatus("syncing");
     try {
@@ -215,6 +236,10 @@ export function useCloudSync({
           applyMerged(mergeSnapshots(loadBase(cur), localNow(), remote.data));
           base = remote.data;
           at = remote.updatedAt;
+        } else if (cur.businessId && !cur.canSeed) {
+          // Ortak işletmede veri yok: üye boş verisini yazmaz, yalnızca sahip ilk veriyi oluşturur
+          setStatus("idle");
+          return;
         }
       }
       let written: string | null = null;
@@ -234,6 +259,7 @@ export function useCloudSync({
         const remote = await pull(cur.session, cur.businessId);
         if (remote === "expired") return cur.onExpired();
         if (remote === null) {
+          if (cur.businessId && !cur.canSeed) throw new Error("no shared data");
           at = null;
           continue;
         }
@@ -255,13 +281,17 @@ export function useCloudSync({
       // Gönderim sırasında yeni bir değişiklik olmadıysa işaret kaldırılır
       const writtenJson = JSON.stringify(data);
       if (latest.current.json === cur.json || latest.current.json === writtenJson) setDirty(cur, false);
+      // Yazma sürerken yeni değişiklik yapıldıysa o da gönderilir
+      else pushWanted.current = true;
       markSynced(written, writtenJson);
     } catch {
       setStatus("error");
     } finally {
       busy.current = false;
+      afterRun();
     }
   }, []);
+  pushRef.current = pushNow;
 
   // Yerel değişiklikleri kısa beklemeyle sunucuya yaz
   useEffect(() => {
@@ -276,6 +306,8 @@ export function useCloudSync({
     if (!session || !ready) return;
     const check = () => {
       if (document.visibilityState === "visible") void pullRemote(false);
+      // Uygulama arka plana alınırken bekleyen değişiklik beklemeden gönderilir
+      else if (latest.current.json !== syncedJson.current) void pushNow();
     };
     const timer = window.setInterval(check, POLL_MS);
     document.addEventListener("visibilitychange", check);
@@ -285,7 +317,7 @@ export function useCloudSync({
       document.removeEventListener("visibilitychange", check);
       window.removeEventListener("online", check);
     };
-  }, [session, ready, pullRemote]);
+  }, [session, ready, pullRemote, pushNow]);
 
   // "Şimdi eşitle": önce sunucudan çeker, sonra bekleyen yerel değişiklikleri hemen yazar
   const [pushTick, setPushTick] = useState(0);

@@ -294,8 +294,16 @@ export default function ProductPage({
       // Cariye işlenmiş hareketin kişisi değişmez; işlenmemiş satış/alışa düzenlerken kişi seçilebilir.
       // Tür satış/alış değilse kişi bağlantısı kalkar (App bağlı cari işlemi de siler).
       const linked = hasParty(move.kind, move.reason) && old?.partyId;
+      // Sayım kaydı "sayılan miktar" olarak saklanır: düzenlenince de sayım olarak kalır. Miktar ya da yön
+      // değiştiyse sayılan miktar aynı fark kadar güncellenir (önceki kayıtlar değişse de sayım sabit kalır)
+      let count: number | undefined;
+      if (move.kind === "SAYIM" && old?.kind === "SAYIM" && typeof old.count === "number") {
+        const delta = (m: StockMove) => (m.dir ?? 1) * m.qty;
+        count = Math.round((old.count - delta(old) + delta(move)) * 1000) / 1000;
+      }
       onUpdateMove({
         ...move,
+        ...(count !== undefined ? { count } : {}),
         partyId: hasParty(move.kind, move.reason) ? (linked ? old.partyId : move.partyId) : undefined,
         account: linked ? old.account : move.account,
         txId: old?.txId,

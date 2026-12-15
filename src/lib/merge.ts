@@ -7,7 +7,9 @@
  *   silinen kayıt (öteki taraf onu değiştirmediyse) silinir.
  * - Aynı kaydı iki taraf da değiştirdiyse bu telefondaki (son yapılan) değişiklik geçerli olur.
  * - Ayarlar ve profil alan alan birleştirilir.
- * - Ortak veri bilinmiyorsa (base yok) hiçbir şey silinmez; iki tarafın kayıtları birleştirilir.
+ * - Ortak veri bilinmiyorsa (base yok) hiçbir şey silinmez; iki tarafın kayıtları birleştirilir. Aynı kayıt ya da alan
+ *   iki tarafta farklıysa sunucudaki geçerli olur (bu telefon henüz hiç eşitlenmemiştir; varsayılan değerleri, ör. boş
+ *   işletme adı ya da sıfır açılış bakiyesi, sunucudaki gerçek verinin üzerine yazılmasın).
  */
 type Obj = Record<string, unknown>;
 type Row = Obj & { id: string };
@@ -30,7 +32,7 @@ function mergeValue(base: unknown, local: unknown, remote: unknown, hasBase: boo
   if (isObj(local) && isObj(remote) && (!hasBase || base === undefined || isObj(base))) {
     return mergeFields(hasBase ? ((base as Obj | undefined) ?? {}) : null, local, remote);
   }
-  if (!hasBase) return local;
+  if (!hasBase) return remote;
   if (same(local, base)) return remote;
   return local;
 }
@@ -65,8 +67,9 @@ function mergeRows(base: Row[] | null, local: Row[], remote: Row[]): Row[] {
     const ll = l.get(id);
     const rr = r.get(id);
     if (base === null || !lb) {
-      // Ortak geçmişte yok: iki taraftan da eklenmiş olabilir; ikisinde de varsa bu telefonunki
-      return ll ?? rr ?? null;
+      // Ortak geçmişte yok: iki taraftan da eklenmiş olabilir. İkisinde de varsa: ortak geçmiş hiç bilinmiyorsa
+      // sunucudaki (bu telefon hiç eşitlenmemiş), biliniyorsa bu telefonunki
+      return base === null ? (rr ?? ll ?? null) : (ll ?? rr ?? null);
     }
     if (!ll && !rr) return null;
     // Bu telefonda silindi: öteki taraf değiştirmediyse silinir, değiştirdiyse onun hali kalır

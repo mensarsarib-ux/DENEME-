@@ -88,7 +88,13 @@ export const isPhoneAccountEmail = (email: string | null | undefined) => !!email
  * döndürür; iç adres yine de gelirse (numarası doğrulanmamış) gösterilmez.
  */
 export const displayIdentity = (email: string | null | undefined): string =>
-  isPhoneAccountEmail(email) ? "—" : email ?? "";
+  isPhoneAccountEmail(email) ? "—" : ltrText(email ?? "");
+
+/**
+ * Telefon numarası ve e-posta sağdan sola dillerde (Arapça) de soldan sağa yazılır: "+966552104471" Arapça metin
+ * içinde "966552104471+" görünmesin. Metin, yönü ayrı tutulan bir parça olarak işaretlenir (görünmez karakterler).
+ */
+export const ltrText = (s: string): string => (s ? `\u2066${s}\u2069` : s);
 
 function toSession(body: AuthBody, fallbackEmail: string): Session | null {
   if (!body.access_token || !body.refresh_token || !body.user) return null;
@@ -276,8 +282,10 @@ async function refreshSession(session: Session): Promise<Session | null> {
       const latest = loadSession();
       if (latest && latest.userId === session.userId && latest.refreshToken !== session.refreshToken) return latest;
       saveSession(null);
+      return null;
     }
-    return null;
+    // Sunucu geçici olarak yanıt veremedi (5xx, 429): oturum geçerli; işlem hata olarak döner, giriş ekranına atılmaz
+    throw new CloudError("network", `refresh ${res.status}`);
   }
   const next = toSession((await res.json()) as AuthBody, session.email);
   if (next) saveSession(next);

@@ -208,6 +208,25 @@ export function signOf(type: TxType): number {
   return SIGN[type];
 }
 
+/**
+ * Kimliği, türü, tarihi ya da tutarı eksik/bozuk işlem satırlarını ayıklar. Bozuk tek bir satırın (ör. elle
+ * düzenlenmiş yedek ya da yarım kalmış yazma) uygulamayı açılışta çökertmesini önler.
+ */
+export function validTransactions(list: unknown): Transaction[] {
+  if (!Array.isArray(list)) return [];
+  return list.filter(
+    (x): x is Transaction =>
+      !!x &&
+      typeof x === "object" &&
+      typeof (x as Transaction).id === "string" &&
+      typeof (x as Transaction).customerId === "string" &&
+      typeof (x as Transaction).type === "string" &&
+      typeof (x as Transaction).date === "string" &&
+      typeof (x as Transaction).amount === "number" &&
+      Number.isFinite((x as Transaction).amount),
+  );
+}
+
 /** Müşterinin işlemleri tarih sırasıyla: en eski üstte, en yeni altta */
 export function transactionsOf(
   list: Transaction[],
@@ -218,12 +237,31 @@ export function transactionsOf(
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/**
+ * Kayan nokta toplamlarındaki çok küçük artıkları temizler (ör. 0,10 + 0,20 − 0,30 = 5,5e-17 yerine 0).
+ * Kuruş hanesini değiştirmez; yalnızca milyonda birden küçük artıkları siler. -0 da 0 olur.
+ */
+export const cleanMoney = (value: number): number => Math.round(value * 1e6) / 1e6 || 0;
+
+/**
+ * Bütün kişilerin bakiyeleri, işlem listesi başına bir kez hesaplanır. İşlem listesi değişmez (her değişiklikte yeni
+ * liste oluşur), bu yüzden aynı liste için sonuç saklanır: uzun listelerde ana sayfa her çizimde baştan hesaplamaz.
+ */
+const balanceCache = new WeakMap<Transaction[], Map<string, number>>();
+function balancesOf(list: Transaction[]): Map<string, number> {
+  let map = balanceCache.get(list);
+  if (!map) {
+    const sums = new Map<string, number>();
+    for (const t of list) sums.set(t.customerId, (sums.get(t.customerId) ?? 0) + SIGN[t.type] * t.amount);
+    map = new Map([...sums].map(([id, v]) => [id, cleanMoney(v)]));
+    balanceCache.set(list, map);
+  }
+  return map;
+}
+
 /** Pozitif: alacak, negatif: borç */
 export function balanceOf(list: Transaction[], customerId: string): number {
-  return transactionsOf(list, customerId).reduce(
-    (sum, t) => sum + SIGN[t.type] * t.amount,
-    0,
-  );
+  return balancesOf(list).get(customerId) ?? 0;
 }
 
 /** Dönemin başlangıcı (dahil) ve bitişi (hariç). Hafta pazartesi başlar. */
@@ -306,9 +344,11 @@ export function accountBalance(
   accountId: AccountId,
 ): number {
   const opening = accountList.find((a) => a.id === accountId)?.opening ?? 0;
-  return movementsOf(list, accountId).reduce(
-    (sum, t) => sum + (t.type === "TAHSİLAT" ? t.amount : -t.amount),
-    opening,
+  return cleanMoney(
+    movementsOf(list, accountId).reduce(
+      (sum, t) => sum + (t.type === "TAHSİLAT" ? t.amount : -t.amount),
+      opening,
+    ),
   );
 }
 
