@@ -110,7 +110,7 @@ def main():
             continue
         try:
             api.call("PATCH", f"/territoryAvailabilities/{x['id']}", {
-                "data": {"type": "territoryAvailabilities", "id": x["id"], "attributes": {"available": True, "releaseDate": None}}})
+                "data": {"type": "territoryAvailabilities", "id": x["id"], "attributes": {"available": True}}})
             print(f"  {t}: uygulama açıldı ✓")
         except asc.ApiError as e:
             print(f"  {t}: AÇILAMADI: {e}")
