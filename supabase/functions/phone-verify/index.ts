@@ -71,6 +71,77 @@ const WA_DAILY_LIMIT = 400;
  * uygulama aynı ekranda kodu Google SMS ile gönderir. Eski sürümlerde davranış aynı kalır.
  */
 const WA_SMS_SWITCH = 248;
+/** Twilio Verify SMS yedeği: günde en fazla bu kadar SMS (maliyet üst sınırı) */
+const SMS_DAILY_LIMIT = 300;
+/** phone_otp satırında "kod Twilio'da" işareti (kodun kendisi Twilio'da tutulur, ilk doğru girişte özeti yazılır) */
+const TWILIO_MARK = "twilio";
+
+/** Twilio Verify ayarları; üç gizli değer de tanımlı değilse yedek kapalıdır (eski davranış) */
+function twilioConfig(): { sid: string; token: string; service: string } | null {
+  const sid = (Deno.env.get("TWILIO_ACCOUNT_SID") ?? "").trim();
+  const token = (Deno.env.get("TWILIO_AUTH_TOKEN") ?? "").trim();
+  const service = (Deno.env.get("TWILIO_VERIFY_SID") ?? "").trim();
+  return sid && token && service ? { sid, token, service } : null;
+}
+
+async function twilioCall(path: string, form: Record<string, string>): Promise<Response | null> {
+  const cfg = twilioConfig();
+  if (!cfg) return null;
+  return await fetch(`https://verify.twilio.com/v2/Services/${cfg.service}/${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${btoa(`${cfg.sid}:${cfg.token}`)}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams(form),
+  }).catch(() => null);
+}
+
+/**
+ * WhatsApp kullanılamadığında (Meta günlük sınırı, gönderim hatası) kodu Twilio Verify ile SMS olarak gönderir.
+ * Twilio Verify ülkelerin gönderici kaydı kurallarını kendisi karşılar. Sınırlar: aynı numaraya dakikada 1, saatte 5;
+ * günde toplam SMS_DAILY_LIMIT. Başarılıysa uygulamaya { ok: true, via: "sms" } döner; giriş akışı WhatsApp koduyla aynıdır.
+ * Twilio ayarlı değilse ya da gönderemezse null döner ve eski davranış sürer.
+ */
+async function smsSend(admin: Admin, phone: string, lang?: string): Promise<Response | null> {
+  if (!twilioConfig()) return null;
+  const now = Date.now();
+  const hourAgo = new Date(now - 60 * 60 * 1000).toISOString();
+  const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+  const { count: daily } = await admin
+    .from("phone_login_attempts")
+    .select("at", { count: "exact", head: true })
+    .eq("phone", "sms:global")
+    .gte("at", dayAgo);
+  if ((daily ?? 0) >= SMS_DAILY_LIMIT) return null;
+  const { data: rows } = await admin
+    .from("phone_login_attempts")
+    .select("at")
+    .eq("phone", `sms:${phone}`)
+    .gte("at", hourAgo)
+    .order("at", { ascending: false });
+  const list = rows ?? [];
+  if (list.length >= 5) return json({ error: "hourly" }, 429);
+  if (list.length) {
+    const wait = 60 * 1000 - (now - new Date(list[0].at as string).getTime());
+    if (wait > 0) return json({ error: "wait", seconds: Math.ceil(wait / 1000) }, 429);
+  }
+  const locale = (lang ?? "").toLowerCase().split(/[-_]/)[0] || "tr";
+  const r = await twilioCall("Verifications", { To: phone, Channel: "sms", Locale: locale });
+  if (!r || !r.ok) {
+    console.log(`sms-send hata ${r?.status ?? "ag"}`);
+    return null;
+  }
+  const nowIso = new Date().toISOString();
+  await admin.from("phone_login_attempts").insert([
+    { phone: `sms:${phone}`, ip: null, at: nowIso },
+    { phone: "sms:global", ip: null, at: nowIso },
+  ]);
+  const { error } = await admin.from("phone_otp").upsert({ phone, code_hash: TWILIO_MARK, created_at: nowIso, fails: 0 });
+  if (error) return json({ error: "server" }, 500);
+  console.log("sms-send twilio ok");
+  return json({ ok: true, via: "sms" });
+}
 
 /** İsteğin geldiği IP (Cloudflare/ara sunucu başlığından); bulunamazsa boş */
 function clientIp(req: Request): string {
@@ -140,7 +211,15 @@ async function checkCode(admin: Admin, phone: string, code: string): Promise<boo
     await noteFail(admin, phone);
     return false;
   }
-  if (sameText(await codeHash(phone, code), r.code_hash)) return true;
+  if (r.code_hash === TWILIO_MARK) {
+    // Kod Twilio'da: ilk doğru girişte Twilio onaylar, sonra özeti yazılır (uygulama aynı kodu birkaç adımda kullanır)
+    const res = await twilioCall("VerificationCheck", { To: phone, Code: code });
+    const body = res && res.ok ? ((await res.json().catch(() => ({}))) as { status?: string }) : {};
+    if (body.status === "approved") {
+      await admin.from("phone_otp").update({ code_hash: await codeHash(phone, code) }).eq("phone", phone);
+      return true;
+    }
+  } else if (sameText(await codeHash(phone, code), r.code_hash)) return true;
   const fails = r.fails + 1;
   if (fails >= MAX_CODE_FAILS) await admin.from("phone_otp").delete().eq("phone", phone);
   else await admin.from("phone_otp").update({ fails }).eq("phone", phone);
@@ -197,7 +276,11 @@ async function waSend(admin: Admin, raw: string, req: Request, lang?: string, sm
     .eq("phone", "wa:global")
     .gte("at", dayAgo);
   if (dailyError) return json({ error: "server" }, 500);
-  if ((dailyCount ?? 0) >= WA_DAILY_LIMIT) return json({ error: smsOk ? "use_sms" : "daily" }, 429);
+  if ((dailyCount ?? 0) >= WA_DAILY_LIMIT) {
+    const viaSms = await smsSend(admin, phone, lang);
+    if (viaSms) return viaSms;
+    return json({ error: smsOk ? "use_sms" : "daily" }, 429);
+  }
   // phone-login ile aynı tablo: WhatsApp kayıtları "wa:" önekiyle ve IP'siz tutulur, böylece şifreli girişin sayaçlarını etkilemez
   const key = `wa:${phone}`;
   const { data: rows, error } = await admin
@@ -213,7 +296,7 @@ async function waSend(admin: Admin, raw: string, req: Request, lang?: string, sm
     const wait = 60 * 1000 - (Date.now() - new Date(list[0].at as string).getTime());
     if (wait > 0) return json({ error: "wait", seconds: Math.ceil(wait / 1000) }, 429);
   }
-  if (smsOk) {
+  if (smsOk || twilioConfig()) {
     // Son 24 saatte WhatsApp kodu gönderilen farklı numaralar (bu numaraya zaten gittiyse sınırı artırmaz)
     const { data: recent, error: recentError } = await admin
       .from("phone_login_attempts")
@@ -225,7 +308,10 @@ async function waSend(admin: Admin, raw: string, req: Request, lang?: string, sm
       const unique = new Set((recent ?? []).map((r) => r.phone as string));
       if (!unique.has(key) && unique.size >= WA_SMS_SWITCH) {
         console.log(`wa-send sms'e yonlendirildi (${unique.size} farkli numara)`);
-        return json({ error: "use_sms" }, 429);
+        const viaSms = await smsSend(admin, phone, lang);
+        if (viaSms) return viaSms;
+        // Twilio olmadı: yeni sürüm Google SMS'e geçer, eski sürümde eskisi gibi WhatsApp denenir
+        if (smsOk) return json({ error: "use_sms" }, 429);
       }
     }
   }
@@ -270,7 +356,9 @@ async function waSend(admin: Admin, raw: string, req: Request, lang?: string, sm
     console.log(`wa-send hata ${r.status} ${c} ${code_}`);
     if (![132000, 132001, 132015, 132016].includes(c)) break;
   }
-  // Yedeği destekleyen sürüm aynı ekranda Google SMS'e geçer ("wa_failed" ile)
+  // Önce Twilio SMS denenir; o da yoksa yedeği destekleyen sürüm aynı ekranda Google SMS'e geçer ("wa_failed" ile)
+  const viaSms = await smsSend(admin, phone, lang);
+  if (viaSms) return viaSms;
   return json({ error: "wa_failed", status }, 502);
 }
 
