@@ -126,7 +126,9 @@ async function smsSend(admin: Admin, phone: string, lang?: string): Promise<Resp
     const wait = 60 * 1000 - (now - new Date(list[0].at as string).getTime());
     if (wait > 0) return json({ error: "wait", seconds: Math.ceil(wait / 1000) }, 429);
   }
-  const locale = (lang ?? "").toLowerCase().split(/[-_]/)[0] || "tr";
+  // Twilio Verify'ın desteklediği diller; diğerleri İngilizce
+  const base = (lang ?? "").toLowerCase().split(/[-_]/)[0] || "tr";
+  const locale = ["tr", "en", "de", "fr", "es", "it", "pt", "ru", "nl", "pl", "ar", "id", "hi", "ja", "ko", "zh"].includes(base) ? base : "en";
   const r = await twilioCall("Verifications", { To: phone, Channel: "sms", Locale: locale });
   if (!r || !r.ok) {
     console.log(`sms-send hata ${r?.status ?? "ag"}`);

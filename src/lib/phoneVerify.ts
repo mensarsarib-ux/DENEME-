@@ -133,6 +133,12 @@ export function codeChannel(): Channel {
   return channel;
 }
 
+/** WhatsApp ulaşamadığında sunucu kodu SMS ile gönderdi (doğrulama WhatsApp koduyla aynı yoldan yapılır) */
+let waViaSms = false;
+export function codeBySms(): boolean {
+  return channel === "firebase" || waViaSms;
+}
+
 /** Son kod istenen numara (WhatsApp): kod girilince kanıt bu numaradan kurulur (kod sunucuda doğrulanır) */
 let waPhone: string | null = null;
 
@@ -293,6 +299,7 @@ export async function sendSmsCode(phone: string, onAutoVerified?: (idToken: stri
     throw err;
   }
   channel = "wa";
+  waViaSms = ((await res.json().catch(() => ({}))) as { via?: string }).via === "sms";
   waPhone = phone;
   clearPending();
   const log = await readLog();

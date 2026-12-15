@@ -25,7 +25,7 @@ import {
 import { haptic } from "../lib/haptics";
 import { getLanguage, t } from "../lib/i18n";
 import { legalBase } from "../lib/platform";
-import { codeChannel, confirmSmsCode, hasPendingCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
+import { codeBySms, confirmSmsCode, hasPendingCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
 import { Svg } from "./Icon";
 import PhoneField from "./PhoneField";
 import { DEVICE_LIMIT_NOTICE_KEY } from "../lib/cloud";
@@ -298,7 +298,7 @@ export default function AuthScreen({
     setResendIn(await resendWait(to));
     if (screen !== codeScreen) go(codeScreen);
     setInfo(
-      codeChannel() === "firebase"
+      codeBySms()
         ? t("{p} numarasına SMS ile 6 haneli bir kod gönderdik.", { p: to })
         : t("{p} numarasına WhatsApp ile 6 haneli bir kod gönderdik.", { p: to }),
     );
