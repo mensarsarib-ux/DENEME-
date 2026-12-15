@@ -1,5 +1,5 @@
 import { DEFAULT_CURRENCY, currencyOf, decimalsOf, symbolFor } from "./currencies";
-import { LANGUAGES, getLanguage, locale } from "./i18n";
+import { LANGUAGES, getLanguage, locale, t } from "./i18n";
 import { deviceRegion } from "./region";
 
 /** Etkin para birimi; ayarlardan seçilince App tarafından güncellenir (tutarlar çevrilmez, yalnızca biçim değişir) */
@@ -61,8 +61,17 @@ const LETTER = /\p{L}/u;
 /** Arap harfli simge (ر.س, د.إ) soldan sağa dillerde sayının yönünü bozmasın diye yön yalıtımı içine alınır */
 const RTL_LETTER = /[\u0590-\u08FF]/;
 
+/** Gram altın seçiliyse simge: dile göre gram kısaltması */
+export const GOLD = "XAU";
+const goldSymbol = () => t("gr");
+
 function withSymbol(value: number, digits: [number, number]): string {
   const num = numberFormat(digits).format(value);
+  // Gram altın: birim her dilde sayıdan sonra yazılır ("12,50 gr"), sağdan sola dilde de sayı + birim birlikte kalır
+  if (currency === GOLD) {
+    const rtl = LANGUAGES.find((l) => l.code === getLanguage())?.rtl;
+    return rtl ? `\u200F\u2066${num}\u00A0${goldSymbol()}\u2069` : `${num}\u00A0${goldSymbol()}`;
+  }
   const raw = symbolFor(currencyOf(currency), deviceRegion());
   const rtl = LANGUAGES.find((l) => l.code === getLanguage())?.rtl;
   if (rtl) return `\u200F${raw}\u00A0${num}`;
@@ -88,7 +97,10 @@ export function setCurrency(code: string) {
 /** Etkin para biriminin ISO kodu (TRY, USD…) */
 export const currencyCode = () => currency;
 
-export const currencySymbol = () => symbolFor(currencyOf(currency), deviceRegion());
+/** Ekstre ve raporlarda para biriminin yazılışı: kodu (TRY, USD…); gram altında "gr" */
+export const currencyLabel = () => (currency === GOLD ? goldSymbol() : currency);
+
+export const currencySymbol = () => (currency === GOLD ? goldSymbol() : symbolFor(currencyOf(currency), deviceRegion()));
 
 export const money = {
   format: (value: number) => {

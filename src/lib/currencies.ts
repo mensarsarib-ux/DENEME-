@@ -10,6 +10,9 @@ export interface Currency {
 
 export const CURRENCIES: Currency[] = [
   { code: "TRY", name: "Türk Lirası", symbol: "₺", flag: "🇹🇷" },
+  // Gram altın: tutarlar gram olarak tutulur (kuyumcu, altınla veresiye). Kod olarak altının uluslararası kodu (XAU)
+  // kullanılır ki tarayıcının biçimlendirmesi hata vermesin; ekranda simge "gr" (dile göre "g", "г"…) olarak yazılır.
+  { code: "XAU", name: "Gram Altın", symbol: "gr", flag: "🪙" },
   { code: "USD", name: "ABD Doları", symbol: "$", flag: "🇺🇸" },
   { code: "EUR", name: "Euro", symbol: "€", flag: "🇪🇺" },
   { code: "GBP", name: "İngiliz Sterlini", symbol: "£", flag: "🇬🇧" },

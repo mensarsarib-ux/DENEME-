@@ -1025,6 +1025,8 @@ const dict: Record<string, string> = {
   "Verilerimi indir": "Завантажити мої дані",
   "Yeniden dene": "Спробувати ще раз",
   "{n} kişi ve {m} işlem yedekten yüklenecek; bu telefondaki mevcut kayıtların yerini alacak. Devam edilsin mi?": "З резервної копії буде завантажено контакти ({n}) і операції ({m}); вони замінять поточні записи на цьому телефоні. Продовжити?",
+  "Gram altın": "Золото (грами)",
+  "gr": "г",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Цей товар має рух по складу; одиницю змінити не можна.",
   "Para birimi ara": "Пошук валюти",
   "İşletmede bir değişiklik yapıldı.": "У компанії зроблено зміну.",

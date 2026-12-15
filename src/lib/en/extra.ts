@@ -772,6 +772,8 @@ export const extra: Record<string, string> = {
   "Verilerimi indir": "Download my data",
   "Yeniden dene": "Try again",
   "{n} kişi ve {m} işlem yedekten yüklenecek; bu telefondaki mevcut kayıtların yerini alacak. Devam edilsin mi?": "{n} contacts and {m} transactions will be loaded from the backup and will replace the current records on this phone. Continue?",
+  "Gram altın": "Gold (grams)",
+  "gr": "g",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "This product has stock movements; its unit cannot be changed.",
   "{n} kayıt #1": "{n} record",
   "{n} müşteri #1": "{n} customer",

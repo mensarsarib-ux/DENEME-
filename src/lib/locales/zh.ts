@@ -1025,6 +1025,8 @@ const dict: Record<string, string> = {
   "Verilerimi indir": "下载我的数据",
   "Yeniden dene": "重试",
   "{n} kişi ve {m} işlem yedekten yüklenecek; bu telefondaki mevcut kayıtların yerini alacak. Devam edilsin mi?": "将从备份中加载 {n} 个联系人和 {m} 笔交易，并替换此手机上的当前记录。是否继续？",
+  "Gram altın": "黄金（克）",
+  "gr": "克",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "该商品已有库存变动，无法更改单位。",
   "Para birimi ara": "搜索货币",
   "İşletmede bir değişiklik yapıldı.": "商户有一项更改。",

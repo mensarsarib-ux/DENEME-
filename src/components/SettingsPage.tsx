@@ -279,7 +279,7 @@ export default function SettingsPage({
   // Sıra: seçili olan, telefonun ülkesinin parası, en yaygın üçü; kalanlar dilin alfabesine göre
   const currencyRows = (() => {
     const named = CURRENCIES.map((c) => ({ c, name: currencyName(c.code, c.name) }));
-    const first = [settings.currency, regionCurrency(region), "USD", "EUR", "GBP"];
+    const first = [settings.currency, regionCurrency(region), "USD", "EUR", "GBP", "XAU"];
     const rank = (code: string) => {
       const i = first.indexOf(code);
       return i < 0 ? first.length : i;
@@ -387,7 +387,7 @@ export default function SettingsPage({
                 icon={ICONS.coin}
                 tone="green"
                 title={t("Para birimi")}
-                value={`${symbolFor(current, region)} ${current.code}`}
+                value={current.code === "XAU" ? `${t("gr")} · ${currencyName(current.code, current.name)}` : `${symbolFor(current, region)} ${current.code}`}
                 onClick={() => {
                   setCurrencyQuery("");
                   setPickingCurrency(true);
@@ -733,7 +733,7 @@ export default function SettingsPage({
                       setPickingCurrency(false);
                     }}
                   >
-                    <span className="currency-badge" aria-hidden="true">{symbolFor(c, region)}</span>
+                    <span className="currency-badge" aria-hidden="true">{c.code === "XAU" ? t("gr") : symbolFor(c, region)}</span>
                     <span className="setting-text">
                       <strong>{c.flag} {name}</strong>
                       <small>{c.code}</small>

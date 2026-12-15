@@ -7,6 +7,7 @@
 
 Kurallar: yalnızca düzenlenebilir sürüm (Prepare for Submission) gönderilir; derleme sürümün numarasıyla eşleşmeli
 ve işlenmiş (VALID) olmalı. Açık bir inceleme gönderimi varsa yenisi açılmaz."""
+import os
 import sys
 from pathlib import Path
 
@@ -30,8 +31,23 @@ def main(mode):
             print(f"✓ Geri çekme istendi: {s['id']} · durum {r['data']['attributes'].get('state')}")
         return
     version = asc.find_version(api, app["id"])
+    new_vs = os.environ.get("YENI_SURUM", "").strip()
+    if not version and new_vs and mode in ("gonder", "surum-ac"):
+        # Yayındaki sürümden sonra yeni sürüm sayfası açılır (Apple açıklamaları ve görselleri önceki sürümden kopyalar)
+        print(f"Düzenlenebilir sürüm yok: {new_vs} açılıyor")
+        api.call("POST", "/appStoreVersions", {"data": {
+            "type": "appStoreVersions",
+            "attributes": {"platform": "IOS", "versionString": new_vs},
+            "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}},
+        }})
+        version = asc.find_version(api, app["id"])
     if not version:
         raise SystemExit("Düzenlenebilir sürüm yok.")
+    if new_vs and version["attributes"]["versionString"] != new_vs:
+        raise SystemExit(f"Açık sürüm {version['attributes']['versionString']}, istenen {new_vs}: elle kontrol edin.")
+    if mode == "surum-ac":
+        print(f"✓ Düzenlenebilir sürüm hazır: {version['attributes']['versionString']}")
+        return
     vs = version["attributes"]["versionString"]
     print(f"Sürüm: {vs} ({asc.state_of(version['attributes'])}) · sürüm notu: ", end="")
     build = api.call("GET", f"/appStoreVersions/{version['id']}/build")["data"]
@@ -100,6 +116,6 @@ def main(mode):
 
 if __name__ == "__main__":
     m = sys.argv[1] if len(sys.argv) > 1 else "kontrol"
-    if m not in ("kontrol", "gonder", "geri-cek"):
-        raise SystemExit("kullanım: asc_inceleme.py kontrol|gonder|geri-cek")
+    if m not in ("kontrol", "gonder", "geri-cek", "surum-ac"):
+        raise SystemExit("kullanım: asc_inceleme.py kontrol|surum-ac|gonder|geri-cek")
     main(m)

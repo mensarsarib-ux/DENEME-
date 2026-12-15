@@ -199,6 +199,8 @@ export const BRAND = "Hesabım";
 /** Para birimi adı: Türkçede listedeki ad, diğer dillerde telefonun kendi para birimi adları */
 export function currencyName(code: string, trName: string): string {
   if (language === "tr") return trName;
+  // Gram altın: tarayıcının adı ("Gold", ons) yerine kendi çevirimiz
+  if (code === "XAU") return t("Gram altın");
   try {
     return new Intl.DisplayNames([locale()], { type: "currency" }).of(code) ?? trName;
   } catch {

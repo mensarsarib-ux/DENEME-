@@ -276,6 +276,10 @@ workflows:
     scripts:
       - name: Python paketleri
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Sürüm sayfası (YENI_SURUM verildiyse yoksa açılır)
+        script: python3 scripts/asc_inceleme.py surum-ac
+      - name: Mağaza metinleri ve yenilikler
+        script: python3 scripts/asc_metadata.py yukle
       - name: Gönder
         script: python3 scripts/asc_inceleme.py gonder
 

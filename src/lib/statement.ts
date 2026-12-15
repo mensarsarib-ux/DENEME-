@@ -1,6 +1,6 @@
 import type { Account, Customer, Profile, Transaction } from "../data/mock";
 import { cleanMoney, signOf, transactionsOf, kindOf } from "../data/mock";
-import { currencyCode, currencyDecimals, money } from "./format";
+import { currencyDecimals, currencyLabel, money } from "./format";
 import { locale, t } from "./i18n";
 import qrcode from "qrcode-generator";
 
@@ -344,7 +344,7 @@ export async function renderStatement(input: StatementInput, links: PageLink[] =
   rule(y + 2, 3, RULE);
   y += 5;
   const baseT = y + 44;
-  text(`${t("TOPLAM")} ${currencyCode()}`, col.date, baseT, 19, INK, "600");
+  text(`${t("TOPLAM")} ${currencyLabel()}`, col.date, baseT, 19, INK, "600");
   text(`${plain(data.totalDebit)}${data.totalCredit ? `  -${plain(data.totalCredit)}` : ""}`, miktarR, baseT, 19, INK, "600", "right");
   text(plain(data.balance), toplamR, baseT + 1, 25, data.balance < 0 ? "#c0392b" : INK, "600", "right");
   y += 60;
