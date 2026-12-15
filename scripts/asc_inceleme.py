@@ -87,7 +87,17 @@ def main(mode):
     # En yeni derleme kullanılır; Apple henüz işliyorsa (PROCESSING) en fazla 40 dk beklenir
     import time
     t0 = time.time()
-    while builds and builds[0]["attributes"].get("processingState") == "PROCESSING" and time.time() - t0 < 2400:
+    want = os.environ.get("DERLEME", "").strip()
+    # DERLEME verildiyse o numaralı derleme Apple'da görünüp işlenene kadar beklenir (en fazla 60 dk)
+    while want and not any(x["attributes"].get("version") == want for x in builds) and time.time() - t0 < 3600:
+        print(f"  {want} henüz görünmüyor, bekleniyor…")
+        time.sleep(60)
+        builds = api.all(f"/builds?filter[app]={app['id']}&filter[preReleaseVersion.version]={vs}&filter[preReleaseVersion.platform]=IOS&sort=-uploadedDate&limit=10")
+    if want:
+        builds = [x for x in builds if x["attributes"].get("version") == want]
+        if not builds:
+            raise SystemExit(f"{want} numaralı derleme bulunamadı; gönderilmedi.")
+    while builds and builds[0]["attributes"].get("processingState") == "PROCESSING" and time.time() - t0 < 4800:
         print(f"  {builds[0]['attributes'].get('version')} işleniyor, bekleniyor…")
         time.sleep(60)
         builds = api.all(f"/builds?filter[app]={app['id']}&filter[preReleaseVersion.version]={vs}&filter[preReleaseVersion.platform]=IOS&sort=-uploadedDate&limit=10")
