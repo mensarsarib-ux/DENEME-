@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import AdServices
 import Capacitor
 import FBSDKCoreKit
 import FirebaseCore
@@ -63,7 +64,27 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         guard let controller = window?.rootViewController as? CAPBridgeViewController,
               let webView = controller.webView else { return }
         webView.configuration.userContentController.add(self, name: "metaEvents")
+        webView.configuration.userContentController.add(self, name: "adAttribution")
         metaBridgeReady = true
+    }
+
+    /// Apple Ads kaynak jetonu (AdServices): web tarafı (src/lib/adAttribution.ts) ister, jeton geri iletilir.
+    /// İzleme izni gerekmez; jeton yalnızca hangi Apple Ads reklamından gelindiğini sunucunun Apple'a sorması içindir.
+    private func sendAdAttributionToken(to webView: WKWebView) {
+        DispatchQueue.global(qos: .utility).async {
+            let token = try? AAAttribution.attributionToken()
+            let arg: String
+            if let token = token,
+               let data = try? JSONSerialization.data(withJSONObject: [token]),
+               let text = String(data: data, encoding: .utf8) {
+                arg = String(text.dropFirst().dropLast())
+            } else {
+                arg = "null"
+            }
+            DispatchQueue.main.async {
+                webView.evaluateJavaScript("window.__hesabimAdToken && window.__hesabimAdToken(\(arg))", completionHandler: nil)
+            }
+        }
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
@@ -93,6 +114,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 /// Yalnızca aşağıdaki dört ad kabul edilir; başka hiçbir veri (ad, tutar, telefon) alınmaz ve gönderilmez.
 extension AppDelegate: WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "adAttribution" {
+            if let webView = message.webView { sendAdAttributionToken(to: webView) }
+            return
+        }
         guard message.name == "metaEvents",
               let body = message.body as? [String: Any],
               let name = body["name"] as? String else { return }

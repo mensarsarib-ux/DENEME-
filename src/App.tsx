@@ -80,6 +80,9 @@ import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
 import IntroSlides, { introDone } from "./components/IntroSlides";
 import { GUIDE_KEY, startGuide } from "./components/Guide";
 import { metaActive, metaLimitReached, metaRegistered } from "./lib/metaEvents";
+import { AD_ATTRIBUTION_KEY, adAttributionSupported, appleAdToken } from "./lib/adAttribution";
+import { sendAdAttribution } from "./lib/cloud";
+import { appVersion } from "./lib/version";
 import InviteCard from "./components/InviteCard";
 import { cloudEnabled, DEVICE_LIMIT_NOTICE_KEY, heartbeat, loadSession, readRecoveryToken, signOut, syncAccountLanguage, type Session } from "./lib/cloud";
 import { useCloudSync } from "./lib/useCloudSync";
@@ -225,6 +228,23 @@ export default function App() {
     // Oturum nesnesi her yenilemede değişir; yalnızca kişi veya dil değişince gönderilir
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionUser, language]);
+  // Apple Ads kaynak ölçümü: iPhone'da oturum açıldığında bir kez, yüklemenin hangi Apple Ads kampanyasından
+  // geldiği sunucuya bildirilir. Jeton alınamazsa ya da sunucuya ulaşılamazsa bir sonraki açılışta yeniden denenir.
+  useEffect(() => {
+    if (!session || readFlag(AD_ATTRIBUTION_KEY) || !adAttributionSupported()) return;
+    let alive = true;
+    void (async () => {
+      const token = await appleAdToken();
+      if (!token || !alive) return;
+      const result = await sendAdAttribution(session, token, appVersion()).catch(() => "retry" as const);
+      if (result === "done") writeFlag(AD_ATTRIBUTION_KEY, "1");
+    })();
+    return () => {
+      alive = false;
+    };
+    // Oturum nesnesi her yenilemede değişir; yalnızca kişi değişince denenir
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionUser]);
   // E-postadaki şifre sıfırlama bağlantısından gelindiyse yeni şifre ekranı açılır
   const [recoveryToken, setRecoveryToken] = useState<string | null>(() => (cloudEnabled ? readRecoveryToken() : null));
   // Titreşim cihaza özgüdür; diğer ayarlar hesapla birlikte eşitlenir

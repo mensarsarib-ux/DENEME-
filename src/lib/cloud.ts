@@ -322,6 +322,21 @@ export async function verifyPurchase(
 }
 
 /**
+ * Apple Ads kaynak jetonunu sunucuya iletir (ad-attribution). "done": sunucu Apple'dan cevabı aldı ve kaydetti
+ * (reklamdan gelmemiş olsa da); "retry": oturum, ağ ya da Apple geçici olarak yanıt vermedi, sonra yeniden denenir.
+ */
+export async function sendAdAttribution(session: Session, token: string, version: string): Promise<"done" | "retry"> {
+  const s = await fresh(session);
+  if (!s) return "retry";
+  const res = await call("/functions/v1/ad-attribution", {
+    method: "POST",
+    token: s.accessToken,
+    body: JSON.stringify({ token, appVersion: version }),
+  });
+  return res.ok ? "done" : "retry";
+}
+
+/**
  * Ekip üyesi için: işletme sahibinin paketi süresi dolmuş görünüyorsa sunucu sahibin aboneliğini Apple'a
  * yeniden sorar (sahip uygulamayı açmadan yenilenen abonelik üyelere de yansısın). Plan ya da null döner.
  */
