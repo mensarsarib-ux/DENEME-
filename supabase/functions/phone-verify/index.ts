@@ -64,13 +64,13 @@ const MAX_DAILY_FAILS = 20;
 /** Aynı IP adresinden saatte en fazla bu kadar kod gönderimi (operatör ortak IP'si düşünülerek geniş tutuldu) */
 const IP_HOURLY_LIMIT = 30;
 /** Tüm numaralar toplamı: günde en fazla bu kadar WhatsApp kodu (kötüye kullanımda maliyeti sınırlar; normal kullanım birkaç yüz) */
-const WA_DAILY_LIMIT = 400;
+const WA_DAILY_LIMIT = 3000;
 /**
- * Meta'nın günlük sınırı: son 24 saatte en fazla 250 farklı numaraya mesaj. Google SMS yedeğini destekleyen sürümler
- * (istekte sms: true) için 24 saatte kod gönderilen farklı numara bu sayıya ulaşınca WhatsApp denenmez, "use_sms" döner;
- * uygulama aynı ekranda kodu Google SMS ile gönderir. Eski sürümlerde davranış aynı kalır.
+ * Meta'nın günlük sınırı: son 24 saatte en fazla 10.000 farklı numaraya mesaj (görünen ad onayından sonra; önceden 250).
+ * 24 saatte kod gönderilen farklı numara bu sayıya ulaşınca WhatsApp denenmez: kod Twilio SMS ile gider, o da yoksa
+ * Google SMS yedeğini destekleyen sürümlere (istekte sms: true) "use_sms" döner. Eski sürümlerde davranış aynı kalır.
  */
-const WA_SMS_SWITCH = 248;
+const WA_SMS_SWITCH = 9500;
 /** Twilio Verify SMS yedeği: günde en fazla bu kadar SMS (maliyet üst sınırı) */
 const SMS_DAILY_LIMIT = 300;
 /** phone_otp satırında "kod Twilio'da" işareti (kodun kendisi Twilio'da tutulur, ilk doğru girişte özeti yazılır) */
