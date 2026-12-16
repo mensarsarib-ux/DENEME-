@@ -6,6 +6,7 @@ import { haptic } from "../lib/haptics";
 import { locale, t, getLanguage } from "../lib/i18n";
 import { SUPPORT_ICON } from "../lib/menu";
 import PageHeader from "./PageHeader";
+import { trackEvent } from "../lib/tapTrack";
 
 /** Paket kartları (en üst paket önce): fiyat yıllık TL, özellikler kısa ve açık cümlelerle */
 const PLANS: {
@@ -132,6 +133,22 @@ function Hero() {
   );
 }
 
+/** Satın alma sonucu kaydı için hata metni: kısa, tek satır, rakam dizileri (işlem numarası vb.) çıkarılmış */
+function errText(e: unknown): string {
+  const raw = e instanceof Error ? e.message : String(e);
+  return raw.replace(/\s+/g, " ").replace(/\d{4,}/g, "#").trim().slice(0, 40);
+}
+
+/** Satın alma hatasının türü (kayıt için): vazgeçme, onay bekleme, giriş yok, Apple/Google aktif abonelik göstermedi ya da hata */
+function purchaseOutcome(reason: string): string {
+  if (/cancel/i.test(reason)) return "vazgecti";
+  if (reason === PENDING_MESSAGE()) return "beklemede";
+  if (reason === t("Paket almak için önce hesabınıza giriş yapın")) return "giris_yok";
+  if (reason === t("Apple bu hesap için aktif abonelik göstermedi") || reason === t("Google Play bu hesap için aktif abonelik göstermedi"))
+    return "sunucu_aktif_yok";
+  return "hata";
+}
+
 /** Paketler sayfası: üstte görsel, altta paket kartları, abonelik bilgisi ve geri yükleme */
 export default function PlansPage({
   onBack,
@@ -173,6 +190,7 @@ export default function PlansPage({
     loadProducts()
       .then((products) => {
         if (products.length === 0) throw new Error("bos");
+        trackEvent("satin_alma", `fiyat_geldi:${products.length}`);
         const map: Record<string, string> = {};
         const amounts: Record<string, { price: number; currency: string }> = {};
         for (const p of products) {
@@ -184,7 +202,8 @@ export default function PlansPage({
         setStoreAmounts(amounts);
         setMessage(null);
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        trackEvent("satin_alma", `fiyat_yok:${errText(e)}`);
         setPricesFailed(true);
         setMessage(t("Fiyatlar alınamadı; bağlantınızı kontrol edin."));
       });
@@ -195,11 +214,15 @@ export default function PlansPage({
     haptic("medium");
     setBusy(true);
     setMessage(null);
+    const which = productId === PREMIUM_OPTIONS.monthly ? "aylik" : productId === PREMIUM_OPTIONS.yearly ? "yillik" : plan;
+    trackEvent("satin_alma", `basla:${which}`);
     try {
       await buyPlan(plan, productId);
+      trackEvent("satin_alma", `basarili:${which}`);
       showPlan(CURRENT_PLAN);
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
+      trackEvent("satin_alma", `${purchaseOutcome(reason)}:${which}:${errText(e)}`);
       if (/cancel/i.test(reason)) {
         // Vazgeçme ya da Apple'ın "Bu öğeye abonesiniz" penceresi: paket sunucuda tekrar kontrol edilir.
         // "Başka hesapta" uyarısı yalnızca bu paket telefonda zaten etkinse gösterilir (düz vazgeçmede değil).
@@ -226,12 +249,14 @@ export default function PlansPage({
     setMessage(null);
     try {
       const plan = await restorePlan();
+      trackEvent("satin_alma", `geri_yukle:${plan}`);
       if (plan === "free") setMessage(t("Geri yüklenecek aktif abonelik bulunamadı."));
       else {
         showPlan(plan);
         setMessage(t("{p} paketiniz geri yüklendi.", { p: t(planName(plan)) }));
       }
     } catch (e) {
+      trackEvent("satin_alma", `geri_yukle_hata:${errText(e)}`);
       setMessage(`${t("Geri yükleme yapılamadı.")} ${String(e instanceof Error ? e.message : e)}`);
     } finally {
       setBusy(false);
