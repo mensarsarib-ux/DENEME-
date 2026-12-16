@@ -45,6 +45,7 @@ function screenName(): string {
   if (has(".guide")) return "rehber";
   if (has(".drawer")) return "menu";
   if (has(".action-backdrop")) return "pencere";
+  if (has(".paywall")) return "paket-sayfasi";
   if (has(".entry-dock")) return "musteri-sayfasi";
   if (has(".header-add") || has("#customer-name")) return "yeni-musteri";
   if (has(".ob-page")) return "giris";

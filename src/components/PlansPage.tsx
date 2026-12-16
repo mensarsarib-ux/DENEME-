@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { CURRENT_PLAN, PLAN_NAME, planName, switchLabel, type Plan } from "../lib/plan";
 import { buyPlan, loadProducts, ownsOnDevice, PENDING_MESSAGE, PREMIUM_OPTIONS, planProduct, purchasesAvailable, refreshPlan, restorePlan } from "../lib/purchases";
@@ -168,6 +168,11 @@ export default function PlansPage({
   const [storeAmounts, setStoreAmounts] = useState<Record<string, { price: number; currency: string }>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Sonuç mesajı satın alma düğmelerinin hemen altında çıkar ve görünür alana kaydırılır (gözden kaçmasın)
+  const messageRef = useRef<HTMLParagraphElement | null>(null);
+  useEffect(() => {
+    if (message) messageRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [message]);
   // Paket değişince sayfa yeni paketle yeniden çizilir (uygulama yeniden başlatılmaz, veriler yerinde kalır)
   const [shownPlan, setShownPlan] = useState<Plan>(CURRENT_PLAN);
   function showPlan(plan: Plan | null) {
@@ -375,6 +380,16 @@ export default function PlansPage({
           );
         })}
 
+        {PURCHASES_OPEN && message && (
+          <p ref={messageRef} className="field-hint paywall-message" role="status">
+            {message}
+          </p>
+        )}
+        {PURCHASES_OPEN && pricesFailed && (
+          <button type="button" className="paywall-restore" onClick={loadPrices}>
+            {t("Tekrar dene")}
+          </button>
+        )}
         {PURCHASES_OPEN && (
           <>
             <p className="paywall-note">
@@ -386,12 +401,6 @@ export default function PlansPage({
             <button type="button" className="paywall-restore" disabled={busy} onClick={() => void restore()}>
               {t("Satın alımı geri yükle")}
             </button>
-            {message && <p className="field-hint" role="status">{message}</p>}
-            {pricesFailed && (
-              <button type="button" className="paywall-restore" onClick={loadPrices}>
-                {t("Tekrar dene")}
-              </button>
-            )}
           </>
         )}
         {PURCHASES_OPEN && shownPlan !== "free" && (

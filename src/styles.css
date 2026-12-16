@@ -3848,6 +3848,18 @@ a.action-btn {
   color: var(--muted);
 }
 
+/* Satın alma sonucu: düğmelerin hemen altında, kart gibi belirgin (gözden kaçmasın) */
+.paywall-message {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-head);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
 .paywall-restore {
   padding: 12px;
   border: 0;

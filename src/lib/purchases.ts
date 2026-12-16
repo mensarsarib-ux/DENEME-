@@ -38,6 +38,23 @@ const ANDROID_BASE_PLAN = "yearly";
 
 const isAndroid = () => Capacitor.getPlatform() === "android";
 
+/** Mağaza ya da sunucu cevap vermezse beklemeyi keser: düğmeler kilitli kalmaz, kullanıcı tekrar deneyebilir */
+function withTimeout<T>(work: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(label)), ms);
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 /** Seçilen paketin bu platformdaki ürün kimliği */
 export const planProduct = (plan: Exclude<Plan, "free">): string =>
   isAndroid() ? ANDROID_PRODUCT[plan] : PLAN_PRODUCT[plan];
@@ -48,10 +65,15 @@ export const purchasesAvailable = () => Capacitor.isNativePlatform();
 /** Abonelik ürünlerini mağazadan getirir (fiyat ve açıklama dahil) */
 export async function loadProducts(): Promise<Product[]> {
   if (!purchasesAvailable()) return [];
-  const { products } = await NativePurchases.getProducts({
-    productIdentifiers: isAndroid() ? Object.values(ANDROID_PRODUCT) : Object.keys(PRODUCT_PLAN),
-    productType: PURCHASE_TYPE.SUBS,
-  });
+  // Mağaza 15 saniyede cevap vermezse "Fiyatlar alınamadı" ve "Tekrar dene" gösterilir
+  const { products } = await withTimeout(
+    NativePurchases.getProducts({
+      productIdentifiers: isAndroid() ? Object.values(ANDROID_PRODUCT) : Object.keys(PRODUCT_PLAN),
+      productType: PURCHASE_TYPE.SUBS,
+    }),
+    15000,
+    "fiyat_zaman_asimi",
+  );
   if (!isAndroid()) return products;
   // Android'de eklenti identifier olarak temel planı ("yearly", üçünde aynı), planIdentifier olarak abonelik
   // kimliğini döndürür; fiyatlar pakete göre ayrılsın diye identifier abonelik kimliği yapılır
@@ -196,7 +218,14 @@ function savePendingTransaction(id: string | null) {
 async function confirmWithServer(transactionId?: string): Promise<Plan> {
   const session = loadSession();
   if (!session) throw new Error(t("Satın alma için giriş yapmanız gerekiyor"));
-  const result = await verifyPurchase(session, transactionId ?? pendingTransaction());
+  // Sunucu 30 saniyede cevap vermezse satın alma telefonda saklı kalır; açılışta ya da "geri yükle" ile tekrar doğrulanır
+  let result: Awaited<ReturnType<typeof verifyPurchase>>;
+  try {
+    result = await withTimeout(verifyPurchase(session, transactionId ?? pendingTransaction()), 30000, "zaman_asimi");
+  } catch (e) {
+    const code = e instanceof Error && e.message === "zaman_asimi" ? "zaman_asimi" : "baglanti";
+    throw new Error(t('Satın alma şu an doğrulanamadı ({e}). Biraz sonra "Satın alımı geri yükle" ile tekrar deneyin.', { e: code }));
+  }
   if (result === "expired") throw new Error(t("Oturumunuzun süresi doldu, yeniden giriş yapın"));
   if ("error" in result) {
     if (result.error.startsWith("aktif_abonelik_yok") || result.error.startsWith("islem_yok")) {
