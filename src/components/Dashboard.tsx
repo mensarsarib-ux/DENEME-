@@ -404,18 +404,6 @@ export default function Dashboard({
         <>
           {/* Üst çubuk */}
           <header className="topbar">
-            {/* Hesabım logosu: yalnızca geniş ekranda, üst şeridin en solunda görünür */}
-            <svg className="topbar-logo" viewBox="0 0 1024 1024" aria-hidden="true">
-              <defs>
-                <linearGradient id="topbar-logo-bg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#24497a" />
-                  <stop offset="1" stopColor="#14304a" />
-                </linearGradient>
-              </defs>
-              <rect width="1024" height="1024" fill="url(#topbar-logo-bg)" />
-              <path d="M276 760V264h88v206h296V264h88v496h-88V552H364v208z" fill="#f5f7fa" />
-              <path d="M338 824 L400 884 L526 758" fill="none" stroke="#3fbf82" strokeWidth="40" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
             <button
               className="topbar-menu"
               aria-label={t("Menüyü aç")}
@@ -425,6 +413,9 @@ export default function Dashboard({
                 onOpenMenu();
               }}
             >
+              <span className="topbar-menu-icon" aria-hidden="true">
+                <Svg d="M4 7h16M4 12h16M4 17h16" />
+              </span>
               {t("Menü")}
             </button>
             <div className="company-pill" onClick={openPlus}>

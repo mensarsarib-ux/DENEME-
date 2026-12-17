@@ -139,8 +139,8 @@ button {
   padding: 2px 16px 0;
 }
 
-/* Üst şeritteki logo telefonda gizli */
-.topbar-logo { display: none; }
+/* Menü düğmesindeki üç çizgi yalnızca geniş ekranda görünür */
+.topbar-menu-icon { display: none; }
 
 .topbar-menu {
   border: 0;
@@ -5684,18 +5684,56 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   background: linear-gradient(90deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
-.is-desktop .topbar-logo {
-  display: block;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  flex: none;
+/* Menü düğmesi: üç çizgi simgesi ve yazı, yarı saydam zemin */
+.is-desktop .desk-main > .app > .topbar .topbar-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
 }
-.is-desktop .desk-main > .app .company-pill {
+.is-desktop .desk-main > .app > .topbar .topbar-menu:hover { background: rgba(255, 255, 255, 0.18); }
+.is-desktop .topbar-menu-icon { display: inline-grid; }
+.is-desktop .topbar-menu-icon svg { width: 20px; height: 20px; }
+/* Firma: oval zemin yok; ince ayraçtan sonra köşeli simge ve ad, üzerine gelince hafif vurgu, işletme değiştirmek için ok */
+.is-desktop .desk-main > .app > .topbar .company-pill {
   flex: 0 1 auto;
   max-width: 460px;
   margin-inline-end: auto;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 6px 12px 6px 14px;
+  border-radius: 12px;
+  background: transparent;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.22);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  cursor: pointer;
+  color: #fff;
 }
+.is-desktop .desk-main > .app > .topbar .company-pill:hover { background: rgba(255, 255, 255, 0.08); }
+.is-desktop .desk-main > .app > .topbar .company-pill::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: 2px;
+  border-right: 2px solid rgba(255, 255, 255, 0.75);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+  transform: translateY(-2px) rotate(45deg);
+}
+.is-desktop .desk-main > .app > .topbar .company-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.is-desktop .desk-main > .app > .topbar .company-text strong { font-size: 1rem; }
+.is-desktop .desk-main > .app > .topbar .company-text small { color: rgba(255, 255, 255, 0.7); }
 .is-desktop .desk-main > .app .scroll {
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
