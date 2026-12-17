@@ -1738,7 +1738,7 @@ export default function App() {
           : undefined
       }
     />
-    {drawerOpen && !desktop && (
+    {drawerOpen && (
       <MenuDrawer
         unread={pendingCount}
         businesses={businessList(serverBusinesses)}
@@ -1763,28 +1763,9 @@ export default function App() {
   })();
 
   if (!desktop) return screen;
-  const activePage = view.name === "menu" ? view.page : null;
+  // Geniş ekran: menü telefondaki gibi soldan açılır (sabit değil); ekranlar geniş düzende
   return (
     <div className="desk-shell">
-      <MenuDrawer
-        docked
-        activePage={activePage}
-        onHome={() => go({ name: "home" })}
-        unread={pendingCount}
-        businesses={businessList(serverBusinesses)}
-        canCreateBusiness={canCreateBusiness}
-        onNavigate={(page) => {
-          if ((page as string) === "limit:businesses") {
-            metaLimitReached();
-            setLimitNotice("businesses");
-            return;
-          }
-          go({ name: "menu", page });
-        }}
-        onClose={() => undefined}
-        onSignOut={session ? logout : undefined}
-        isMember={!!memberBusinessId}
-      />
       <main className="desk-main">{screen}</main>
     </div>
   );

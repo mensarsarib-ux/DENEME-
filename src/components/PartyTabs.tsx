@@ -68,6 +68,33 @@ export default function PartyTabs({
   const [name, setName] = useState("");
   const [pressingId, setPressingId] = useState<string | null>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
+  // Sekme satırı ekrana sığmıyorsa iki yanda ok düğmeleri (fareyle kaydırılamayan bilgisayarda gerekli)
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const pos = Math.abs(el.scrollLeft);
+      setEdges({ start: pos > 2, end: pos < max - 2 });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro?.disconnect();
+    };
+  }, [tabs.length]);
+  function scrollStrip(direction: 1 | -1) {
+    const el = stripRef.current;
+    if (!el) return;
+    haptic("light");
+    const rtl = getComputedStyle(el).direction === "rtl";
+    el.scrollBy({ left: (rtl ? -direction : direction) * el.clientWidth * 0.75, behavior: "smooth" });
+  }
   const pressTimer = useRef<number | null>(null);
   const pressOrigin = useRef({ x: 0, y: 0 });
   // Basılı tutma menüyü açtıysa, ardından gelen "click" sekmeye geçmesin
@@ -167,7 +194,17 @@ export default function PartyTabs({
   return (
     <>
       <div className="party-bar">
-        <div className="party-tabs" role="tablist" aria-label={t("Cari hesaplar")}>
+        {edges.start && (
+          <button type="button" className="party-scroll is-start" aria-label={t("Geri")} onClick={() => scrollStrip(-1)}>
+            ‹
+          </button>
+        )}
+        {edges.end && (
+          <button type="button" className="party-scroll is-end" aria-label={t("İleri")} onClick={() => scrollStrip(1)}>
+            ›
+          </button>
+        )}
+        <div className="party-tabs" ref={stripRef} role="tablist" aria-label={t("Cari hesaplar")}>
           {tabs.map((tab) => (
             <button
               key={tab.id}
