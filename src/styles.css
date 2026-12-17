@@ -5776,3 +5776,26 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   border-radius: 16px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
+
+/* Geniş ekranda iki sütun ayrı kayar: fare hangi sütunun üstündeyse tekerlek o sütunu kaydırır */
+.is-desktop .desk-main > .app .scroll {
+  overflow: hidden;
+  height: 100%;
+  padding-bottom: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.is-desktop .desk-main > .app .summary,
+.is-desktop .desk-main > .app .sheet {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #2a3440 transparent;
+}
+.is-desktop .desk-main > .app .summary {
+  position: static;
+  padding-bottom: 20px;
+  scrollbar-width: none;
+}
+.is-desktop .desk-main > .app .summary::-webkit-scrollbar { display: none; }
+.is-desktop .desk-main > .app .sheet { margin-bottom: 20px; height: calc(100% - 20px); }

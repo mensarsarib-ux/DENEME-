@@ -239,6 +239,8 @@ export default function Dashboard({
   // Arama değişince sonuçlar en üstten başlar
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
+    // Geniş ekranda liste kendi içinde kayar
+    scrollRef.current?.querySelector(".sheet")?.scrollTo({ top: 0 });
   }, [query]);
 
   // Az önce eklenen kayıt listede görünür alana kaydırılır
