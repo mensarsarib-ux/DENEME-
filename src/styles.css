@@ -139,6 +139,9 @@ button {
   padding: 2px 16px 0;
 }
 
+/* Üst şeritteki logo telefonda gizli */
+.topbar-logo { display: none; }
+
 .topbar-menu {
   border: 0;
   background: transparent;
@@ -5673,10 +5676,20 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   padding: 0 16px;
   background: none;
 }
+/* Üst şerit: ekranın bir ucundan öbürüne uygulamanın ana rengi; solda logo, Menü ve firma adı */
 .is-desktop .desk-main > .app > .topbar {
-  padding-top: 18px;
-  padding-bottom: 14px;
-  background: none;
+  margin: 0 -16px 18px;
+  padding: 12px 20px;
+  gap: 12px;
+  background: linear-gradient(90deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+}
+.is-desktop .topbar-logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  flex: none;
 }
 .is-desktop .desk-main > .app .company-pill {
   flex: 0 1 auto;
@@ -5741,6 +5754,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 @media (max-width: 1279px) {
   .drawer.is-docked { flex-basis: 236px; width: 236px; }
   .is-desktop .desk-main > .app { padding: 0 12px; }
+  .is-desktop .desk-main > .app > .topbar { margin: 0 -12px 16px; }
   .is-desktop .desk-main > .app .scroll { grid-template-columns: 330px minmax(0, 1fr); column-gap: 18px; }
 }
 /* Açık tema: sabit menü ve arka plan açık renkli */
@@ -5749,17 +5763,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 :root[data-theme="light"] .drawer.is-docked .drawer-item.is-active { background: rgba(47, 127, 208, 0.12); color: var(--text); }
 :root[data-theme="light"] .drawer.is-docked .drawer-item:hover:not(.is-active) { background: rgba(0, 0, 0, 0.04); }
 :root[data-theme="light"] .drawer-brand-logo { color: #fff; }
-:root[data-theme="light"].is-desktop .desk-main > .app > .topbar {
-  /* Geniş ekranda üst çubuk koyu degradenin üstünde değil, açık zeminde durur */
-  --surface: #ffffff;
-  --surface-head: #f3f5f8;
-  --line: #e3e7ec;
-  --text: #111827;
-  --muted: #5f6b7a;
-  color: var(--text);
-}
-:root[data-theme="light"].is-desktop .desk-main > .app > .topbar .icon-btn { color: var(--text); background: #fff; box-shadow: 0 0 0 1px var(--line); }
-:root[data-theme="light"].is-desktop .desk-main > .app > .topbar .company-pill { background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--text); }
+
 /* Geniş ekranda açıklama yazılırken işlem türü seçenekleri (satış, tahsilat, alış, ödeme…) kapanmaz */
 .is-desktop .entry-dock.is-typing .entry-tabs,
 .is-desktop .entry-dock.is-typing .entry-dirs,
