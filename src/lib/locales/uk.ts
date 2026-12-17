@@ -1028,6 +1028,7 @@ const dict: Record<string, string> = {
   "Gram altın": "Золото (грами)",
   "gr": "г",
   "Ana sayfa": "Головна",
+  "Uygulamayı bilgisayara yükle": "Встановити застосунок на цей комп'ютер",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Цей товар має рух по складу; одиницю змінити не можна.",
   "Para birimi ara": "Пошук валюти",
   "İşletmede bir değişiklik yapıldı.": "У компанії зроблено зміну.",

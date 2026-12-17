@@ -16,3 +16,10 @@
 # Derlenen dosyaların adında içerik özeti var; uzun süre önbellekte kalabilir
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Hizmet çalışanı ve uygulama tanımı her açılışta güncel okunur
+/sw.js
+  Cache-Control: no-cache
+/app.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache

@@ -1028,6 +1028,7 @@ const dict: Record<string, string> = {
   "Gram altın": "सोना (ग्राम)",
   "gr": "ग्रा",
   "Ana sayfa": "होम",
+  "Uygulamayı bilgisayara yükle": "इस कंप्यूटर पर ऐप इंस्टॉल करें",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "इस उत्पाद के स्टॉक लेन-देन हैं; इकाई नहीं बदली जा सकती।",
   "Para birimi ara": "मुद्रा खोजें",
   "İşletmede bir değişiklik yapıldı.": "व्यवसाय में एक बदलाव किया गया।",

@@ -9,11 +9,14 @@ import { applyTheme } from "./lib/theme";
 import { initLanguage } from "./lib/i18n";
 import { keepAppFixedWhileKeyboard } from "./lib/keepScroll";
 import { initTapTrack } from "./lib/tapTrack";
+import { initInstall } from "./lib/install";
 
 // Tema ilk çizimden önce uygulanır ki ekran bir an yanlış renkte görünmesin
 applyTheme();
 keepAppFixedWhileKeyboard();
 initTapTrack();
+// Bilgisayarda "uygulama olarak yükle" (yalnızca web)
+initInstall();
 
 // Seçili dilin sözlüğü yüklenince çizilir (Türkçe ve İngilizce beklemeden hazırdır)
 void initLanguage().then(() =>

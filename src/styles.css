@@ -5837,3 +5837,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 }
 .is-desktop .desk-main > .app .summary::-webkit-scrollbar { display: none; }
 .is-desktop .desk-main > .app .sheet { margin-bottom: 20px; height: calc(100% - 20px); }
+
+/* Menüde "Uygulamayı bilgisayara yükle" satırı mavi vurgulu */
+.drawer-install { color: var(--blue); }
+.drawer-install svg { color: var(--blue); }

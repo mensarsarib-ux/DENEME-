@@ -16,6 +16,7 @@ import { BRAND, t } from "../lib/i18n";
 import { activeWorkspace, switchWorkspace } from "../lib/storage";
 import { STORE_ICON } from "./BusinessPlus";
 import { appVersion } from "../lib/version";
+import { canInstall, onInstallChange, promptInstall } from "../lib/install";
 
 /**
  * Soldan açılan yarı genişlikte menü penceresi. Seçenekler: işletme profili, hesaplarım, raporlar,
@@ -56,6 +57,9 @@ export default function MenuDrawer({
   const [bizOpen, setBizOpen] = useState(false);
   const currentId = activeWorkspace();
   const [closing, setClosing] = useState(false);
+  // Bilgisayarda tarayıcı izin verdiyse "Uygulamayı bilgisayara yükle" satırı görünür
+  const [installable, setInstallable] = useState(canInstall);
+  useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
 
   useEffect(() => {
     if (docked) return;
@@ -213,6 +217,19 @@ export default function MenuDrawer({
         {/* Uygulama sürümü: hangi derlemenin yüklü olduğu buradan anlaşılır */}
         <p className="drawer-version">{t("Sürüm {v}", { v: appVersion() })}</p>
         <nav className="drawer-nav drawer-footer" aria-label={t("Ekip ve hesap")}>
+          {installable && (
+            <button
+              type="button"
+              className="drawer-item drawer-install"
+              onClick={() => {
+                haptic("light");
+                void promptInstall();
+              }}
+            >
+              <Svg d="M12 4v11M7 10l5 5 5-5M4 20h16" />
+              <span className="drawer-label">{t("Uygulamayı bilgisayara yükle")}</span>
+            </button>
+          )}
           <button type="button" className="drawer-item" onClick={() => open("support")}>
             <Svg d={SUPPORT_ICON} />
             <span className="drawer-label">{t("Destek al")}</span>
