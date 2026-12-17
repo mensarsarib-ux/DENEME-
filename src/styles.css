@@ -4778,6 +4778,22 @@ a.action-btn:visited {
   box-shadow: none;
   pointer-events: none;
 }
+/* Bilgisayar ve geniş tablet: tanıtım ortada telefon genişliğinde bir sütunda; görsel kesilmeden tam görünür */
+@media (min-width: 600px) {
+  .intro > * {
+    width: 100%;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .intro-signin { text-align: center; }
+  .intro-slide .intro-shot {
+    width: auto;
+    max-width: calc(100% - 48px);
+    object-fit: contain;
+    border-radius: 18px;
+  }
+}
 .intro-slide .intro-icon {
   font-size: 96px;
   line-height: 1;
