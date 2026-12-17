@@ -1,5 +1,5 @@
 import { fetchPlan, loadSession, verifyPurchase } from "./cloud";
-import { setCurrentPlan, setCurrentProduct, type Plan } from "./plan";
+import { CURRENT_PRODUCT, setCurrentPlan, setCurrentProduct, type Plan } from "./plan";
 import { claimFromDevice } from "./purchases";
 
 /**
@@ -26,7 +26,10 @@ export async function syncPlanFromServer(): Promise<void> {
   }
   setCurrentPlan(plan as Plan);
   // Ürün (aylık / yıllık) menüdeki paket adı için saklanır
-  setCurrentProduct(plan === "free" ? null : result.productId);
+  // Android'de Premium'un aylık ve yıllık planı aynı Play aboneliğinde (premium.yearly) durur; sunucu ikisini de
+  // bu kimlikle döndürür. Bu cihazda aylık satın alındıysa menüde "Premium Aylık" kalsın.
+  const keepMonthly = result.productId === "premium.yearly" && /monthly/.test(CURRENT_PRODUCT ?? "");
+  if (!keepMonthly) setCurrentProduct(plan === "free" ? null : result.productId);
   try {
     if (plan === "free") localStorage.removeItem("hesabim:plan");
     else localStorage.setItem("hesabim:plan", JSON.stringify({ plan, userId: session.userId }));

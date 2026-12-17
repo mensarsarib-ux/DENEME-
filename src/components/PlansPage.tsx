@@ -275,7 +275,7 @@ export default function PlansPage({
     yearlyAmount && monthlyAmount && monthlyAmount.currency === yearlyAmount.currency
       ? Math.round((1 - yearlyAmount.price / (monthlyAmount.price * 12)) * 100)
       : null;
-  const showMonthly = PURCHASES_OPEN && !ON_ANDROID && shownPlan !== "premium";
+  const showMonthly = PURCHASES_OPEN && shownPlan !== "premium";
 
   return (
     <div className="cust-page">
@@ -295,9 +295,9 @@ export default function PlansPage({
         {/* Yalnızca mevcut paket ve Premium gösterilir; Pro ve Pro Plus aboneleri kendi paketlerini görmeye devam eder */}
         {PLANS.filter((p) => (p.id === shownPlan || p.id === "premium") && (PURCHASES_OPEN || p.id === "free")).map((p) => {
           const current = p.id === shownPlan;
-          // iOS'ta Premium iki seçenekle satılır (aylık ve yıllık); Android'de şimdilik tek yıllık ürün
-          const twoOptions = p.id === "premium" && !current && !ON_ANDROID && PURCHASES_OPEN;
-          const cardPriceId = p.id === "premium" && !ON_ANDROID ? PREMIUM_OPTIONS.yearly : p.id === "free" ? "" : planProduct(p.id as Exclude<Plan, "free">);
+          // Premium iki seçenekle satılır (aylık ve yıllık); Android'de ikisi aynı Play aboneliğinin temel planlarıdır
+          const twoOptions = p.id === "premium" && !current && PURCHASES_OPEN;
+          const cardPriceId = p.id === "premium" ? PREMIUM_OPTIONS.yearly : p.id === "free" ? "" : planProduct(p.id as Exclude<Plan, "free">);
           return (
             <Fragment key={p.id}>
             <section className={`paywall-card tone-${p.tone} ${current ? "is-current" : ""} ${twoOptions ? "is-yearly" : ""}`} aria-label={t(PLAN_NAME[p.id])}>
@@ -397,7 +397,6 @@ export default function PlansPage({
                 ? t("Abonelik Google Play hesabınız üzerinden ücretlendirilir. Dönem sonunda otomatik olarak yenilenir. Google Play → Profil → Ödemeler ve abonelikler → Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz.")
                 : t("Abonelik Apple Kimliğiniz üzerinden ücretlendirilir. Dönem sonunda otomatik olarak yenilenir. Ayarlar → Apple Hesabı → Abonelikler bölümünden en az 24 saat önce iptal edebilirsiniz.")}
             </p>
-            {ON_ANDROID && <p className="paywall-note">{t("Fiyatlar yıllık abonelik ücretidir.")}</p>}
             <button type="button" className="paywall-restore" disabled={busy} onClick={() => void restore()}>
               {t("Satın alımı geri yükle")}
             </button>

@@ -33,8 +33,10 @@ const ANDROID_PRODUCT: Record<Exclude<Plan, "free">, string> = {
   premium: "premium.yearly",
 };
 
-/** Play Console'daki temel plan kimliği (üç abonelikte de aynı) */
+/** Play Console'daki yıllık temel plan kimliği (üç abonelikte de aynı) */
 const ANDROID_BASE_PLAN = "yearly";
+/** Premium aboneliğinin (premium.yearly) aylık temel planı */
+const ANDROID_MONTHLY_PLAN = "monthly";
 
 const isAndroid = () => Capacitor.getPlatform() === "android";
 
@@ -75,11 +77,18 @@ export async function loadProducts(): Promise<Product[]> {
     "fiyat_zaman_asimi",
   );
   if (!isAndroid()) return products;
-  // Android'de eklenti identifier olarak temel planı ("yearly", üçünde aynı), planIdentifier olarak abonelik
-  // kimliğini döndürür; fiyatlar pakete göre ayrılsın diye identifier abonelik kimliği yapılır
-  return products.map((p) => {
+  // Android'de eklenti her temel plan için ayrı ürün döndürür: identifier = temel plan ("yearly" / "monthly"),
+  // planIdentifier = abonelik kimliği. Fiyatlar iOS'taki kimliklerle eşlenir: Premium'un yıllık ve aylık planı
+  // PREMIUM_OPTIONS anahtarlarıyla, diğer paketler abonelik kimliğiyle.
+  return products.flatMap((p) => {
     const sub = (p as Product & { planIdentifier?: string }).planIdentifier;
-    return sub ? { ...p, identifier: sub } : p;
+    if (!sub) return [p];
+    if (sub === ANDROID_PRODUCT.premium) {
+      if (p.identifier === ANDROID_MONTHLY_PLAN) return [{ ...p, identifier: PREMIUM_OPTIONS.monthly }];
+      if (p.identifier === ANDROID_BASE_PLAN) return [{ ...p, identifier: PREMIUM_OPTIONS.yearly }, { ...p, identifier: sub }];
+      return [];
+    }
+    return p.identifier === ANDROID_BASE_PLAN ? [{ ...p, identifier: sub }] : [];
   });
 }
 
@@ -103,7 +112,7 @@ export async function buyPlan(plan: Exclude<Plan, "free">, productId?: string): 
         ? // Android: planIdentifier = abonelik (pro.yearly), productIdentifier = temel plan (yearly).
           // Hesap kimliği Google'a obfuscatedAccountId olarak gider; sunucu satın almanın hangi hesaba ait olduğunu görür.
           {
-            productIdentifier: ANDROID_BASE_PLAN,
+            productIdentifier: plan === "premium" && productId === PREMIUM_OPTIONS.monthly ? ANDROID_MONTHLY_PLAN : ANDROID_BASE_PLAN,
             planIdentifier: ANDROID_PRODUCT[plan],
             productType: PURCHASE_TYPE.SUBS,
             appAccountToken: session.userId,
@@ -124,7 +133,7 @@ export async function buyPlan(plan: Exclude<Plan, "free">, productId?: string): 
       isAndroid() ? t("Google Play bu hesap için aktif abonelik göstermedi") : t("Apple bu hesap için aktif abonelik göstermedi"),
     );
   // Menüde "Premium Aylık / Premium Yıllık" yazabilmek için alınan ürün saklanır
-  setCurrentProduct(isAndroid() ? ANDROID_PRODUCT[plan] : (productId ?? PLAN_PRODUCT[plan]));
+  setCurrentProduct(isAndroid() && !productId ? ANDROID_PRODUCT[plan] : (productId ?? PLAN_PRODUCT[plan]));
 }
 
 type DeviceEntitlement = { transactionId: string; productIdentifier: string; appAccountToken?: string };

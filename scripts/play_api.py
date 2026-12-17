@@ -5,6 +5,7 @@ Kullanım:
   python3 scripts/play_api.py oku          -> abonelikler, temel planlar, bölge fiyatları ve sürüm kanalları (HİÇBİR ŞEY DEĞİŞTİRMEZ)
   python3 scripts/play_api.py fiyat-uygula -> PREMIUM_PLAN'daki fiyatları uygular: premium.yearly aboneliğinde
                                               "yearly" temel planının fiyatı güncellenir, yoksa "monthly" temel planı eklenip etkinleştirilir
+  python3 scripts/play_api.py yukle <aab> [kanal] -> AAB'yi yükler ve kanala (varsayılan alpha = kapalı test) tam sürüm olarak koyar
 
 Kimlik: GCLOUD_SERVICE_ACCOUNT_CREDENTIALS ortam değişkeni (Codemagic 'google_play' grubu, gizli).
 Anahtarın içeriği hiçbir zaman yazdırılmaz.
@@ -229,11 +230,67 @@ def fiyat_uygula(p: Play):
             print(f"etkinleştirildi: {bp['basePlanId']}")
 
 
+def yukle(p: Play, aab: str, track: str):
+    if track == "production":
+        sys.exit("HATA: üretime yükleme bu betikle yapılmaz (ayrı onay gerekir)")
+    edit = p.call("POST", f"/applications/{PACKAGE}/edits", {})
+    eid = edit["id"]
+    ok = False
+    try:
+        with open(aab, "rb") as f:
+            data = f.read()
+        print(f"AAB yükleniyor: {os.path.basename(aab)} ({len(data) // 1024} KB)")
+        req = urllib.request.Request(
+            f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{PACKAGE}/edits/{eid}/bundles?uploadType=media",
+            data=data,
+            method="POST",
+            headers={"Authorization": f"Bearer {p.t}", "Content-Type": "application/octet-stream"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                bundle = json.load(r)
+        except urllib.error.HTTPError as e:
+            sys.exit(f"HATA: AAB yüklenemedi {e.code}: {e.read().decode()[:400]}")
+        code = str(bundle["versionCode"])
+        print(f"Yüklendi: sürüm kodu {code}")
+        name = os.environ.get("SURUM_ADI", code)
+        notes = os.environ.get("SURUM_NOTU", "Performans iyileştirmeleri ve hata düzeltmeleri.")
+        p.call(
+            "PUT",
+            f"/applications/{PACKAGE}/edits/{eid}/tracks/{track}",
+            {
+                "track": track,
+                "releases": [
+                    {
+                        "name": name,
+                        "versionCodes": [code],
+                        "status": "completed",
+                        "releaseNotes": [{"language": "tr-TR", "text": notes}],
+                    }
+                ],
+            },
+        )
+        res = p.call("POST", f"/applications/{PACKAGE}/edits/{eid}:commit", {})
+        ok = True
+        print(f"Kaydedildi: {track} kanalı -> {name} ({code}), düzenleme {res.get('id')}")
+    finally:
+        if not ok:
+            try:
+                p.call("DELETE", f"/applications/{PACKAGE}/edits/{eid}")
+                print("(hata: düzenleme kaydedilmeden silindi, Play'de bir şey değişmedi)")
+            except RuntimeError:
+                pass
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "oku"
     p = Play()
     if mode == "oku":
         oku(p)
+    elif mode == "yukle":
+        if len(sys.argv) < 3:
+            sys.exit("kullanım: play_api.py yukle <aab> [kanal]")
+        yukle(p, sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "alpha")
     elif mode == "fiyat-uygula":
         fiyat_uygula(p)
         oku(p)

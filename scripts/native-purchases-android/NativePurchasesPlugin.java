@@ -368,15 +368,25 @@ public class NativePurchasesPlugin extends Plugin {
           product.put("priceString", offer.getFormattedPrice());
           product.put("currencyCode", offer.getPriceCurrencyCode());
         } else {
-          ProductDetails.SubscriptionOfferDetails offer = pickOffer(details, null);
-          if (offer == null || offer.getPricingPhases().getPricingPhaseList().isEmpty()) continue;
-          ProductDetails.PricingPhase phase = offer.getPricingPhases().getPricingPhaseList().get(0);
-          // planIdentifier: abonelik kimliği (pro.yearly); identifier: temel plan (yearly)
-          product.put("planIdentifier", details.getProductId());
-          product.put("identifier", offer.getBasePlanId());
-          product.put("price", phase.getPriceAmountMicros() / 1000000.0);
-          product.put("priceString", phase.getFormattedPrice());
-          product.put("currencyCode", phase.getPriceCurrencyCode());
+          // Abonelikteki her temel plan ayrı ürün olarak döner (ör. premium.yearly: yearly ve monthly).
+          // planIdentifier: abonelik kimliği (premium.yearly); identifier: temel plan (yearly / monthly)
+          List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
+          if (offers == null) continue;
+          for (ProductDetails.SubscriptionOfferDetails offer : offers) {
+            if (offer.getOfferId() != null || offer.getPricingPhases().getPricingPhaseList().isEmpty()) continue;
+            ProductDetails.PricingPhase phase = offer.getPricingPhases().getPricingPhaseList().get(0);
+            JSObject plan = new JSObject();
+            plan.put("title", details.getName());
+            plan.put("description", details.getDescription());
+            plan.put("planIdentifier", details.getProductId());
+            plan.put("identifier", offer.getBasePlanId());
+            plan.put("price", phase.getPriceAmountMicros() / 1000000.0);
+            plan.put("priceString", phase.getFormattedPrice());
+            plan.put("currencyCode", phase.getPriceCurrencyCode());
+            plan.put("isFamilyShareable", false);
+            products.put(plan);
+          }
+          continue;
         }
         product.put("isFamilyShareable", false);
         products.put(product);

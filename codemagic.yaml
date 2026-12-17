@@ -71,6 +71,37 @@ workflows:
     artifacts:
       - android/app/build/outputs/bundle/release/*.aab
 
+  # Android derlemesi + Google Play kapalı test (alpha) kanalına yükleme. Yalnızca elle başlatılır; üretime yüklemez.
+  hesabim-android-play-test:
+    name: Hesabım Android → Play kapalı test
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      groups:
+        - supabase
+        - google_play
+      android_signing:
+        - hesabim-upload
+      java: 17
+      node: 20
+    scripts:
+      - name: Paketleri kur
+        script: npm ci
+      - name: Web uygulamasını derle
+        script: npm run build
+      - name: Capacitor ile Android projesine kopyala
+        script: npx cap sync android
+      - name: Release AAB üret
+        script: cd android && ./gradlew bundleRelease
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Play kapalı teste yükle
+        script: |
+          AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
+          SURUM_ADI=$(grep -o 'versionName "[^"]*"' android/app/build.gradle | cut -d'"' -f2) python3 scripts/play_api.py yukle "$AAB" alpha
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+
   # Google Play: abonelikler, fiyatlar ve sürüm kanalları (scripts/play_api.py). Yalnızca okur.
   play-oku:
     name: Google Play - OKU (hiçbir şey değiştirmez)
