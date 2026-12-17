@@ -85,6 +85,20 @@ workflows:
       - name: Play durumunu oku
         script: python3 scripts/play_api.py oku
 
+  # Premium aboneliğinin Play fiyatları (scripts/play_api.py PREMIUM_PLAN). Yalnızca elle başlatılır.
+  play-fiyat-uygula:
+    name: Google Play - Premium fiyatlarını UYGULA
+    instance_type: linux_x2
+    max_build_duration: 10
+    environment:
+      groups:
+        - google_play
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Fiyatları uygula
+        script: python3 scripts/play_api.py fiyat-uygula
+
   # Mağaza metinleri (store/metadata/*.json): önce "kontrol" çalıştırılır, çıktısı incelenir, sonra "yükle".
   # İkisi de yalnızca elle başlatılır; uygulama derlemez.
   magaza-metin-kontrol:

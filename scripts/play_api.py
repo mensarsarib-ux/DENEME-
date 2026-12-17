@@ -2,7 +2,9 @@
 """Google Play Developer API yardımcısı (Codemagic'te çalışır).
 
 Kullanım:
-  python3 scripts/play_api.py oku   -> abonelikler, temel planlar, bölge fiyatları ve sürüm kanalları (HİÇBİR ŞEY DEĞİŞTİRMEZ)
+  python3 scripts/play_api.py oku          -> abonelikler, temel planlar, bölge fiyatları ve sürüm kanalları (HİÇBİR ŞEY DEĞİŞTİRMEZ)
+  python3 scripts/play_api.py fiyat-uygula -> PREMIUM_PLAN'daki fiyatları uygular: premium.yearly aboneliğinde
+                                              "yearly" temel planının fiyatı güncellenir, yoksa "monthly" temel planı eklenip etkinleştirilir
 
 Kimlik: GCLOUD_SERVICE_ACCOUNT_CREDENTIALS ortam değişkeni (Codemagic 'google_play' grubu, gizli).
 Anahtarın içeriği hiçbir zaman yazdırılmaz.
@@ -174,10 +176,66 @@ def oku(p: Play):
         print("(okuma için açılan düzenleme kaydedilmeden silindi)")
 
 
+# iOS ile aynı fiyatlar (App Store: premium.yearly.a 1.999,99 TL, premium.monthly.a 299,99 TL)
+PREMIUM_SUB = "premium.yearly"
+PREMIUM_PLAN = {
+    "yearly": {"period": "P1Y", "prices": {"TR": ("TRY", "1999.99")}},
+    "monthly": {"period": "P1M", "prices": {"TR": ("TRY", "299.99")}},
+}
+
+
+def price_obj(cur, amount):
+    units, _, frac = amount.partition(".")
+    return {"currencyCode": cur, "units": units, "nanos": int((frac + "000000000")[:9])}
+
+
+def fiyat_uygula(p: Play):
+    path = f"/applications/{PACKAGE}/subscriptions/{PREMIUM_SUB}"
+    sub = p.call("GET", path)
+    plans = {bp["basePlanId"]: bp for bp in sub.get("basePlans", [])}
+    template = plans.get("yearly")
+    if not template:
+        sys.exit("HATA: premium.yearly aboneliğinde 'yearly' temel planı yok")
+    new_plans = []
+    for bp_id, want in PREMIUM_PLAN.items():
+        bp = json.loads(json.dumps(plans.get(bp_id) or template))
+        if bp_id not in plans:
+            # Yeni temel plan: yıllık plandaki ayarlar kopyalanır, süre değişir; geriye dönük uyumlu plan yalnızca biri olabilir
+            bp = {k: v for k, v in bp.items() if k in ("autoRenewingBasePlanType", "regionalConfigs", "otherRegionsConfig")}
+            bp["basePlanId"] = bp_id
+            ar = bp.setdefault("autoRenewingBasePlanType", {})
+            ar["billingPeriodDuration"] = want["period"]
+            ar["legacyCompatible"] = False
+            ar.pop("legacyCompatibleSubscriptionOfferId", None)
+            bp.pop("otherRegionsConfig", None)
+        regional = {r["regionCode"]: r for r in bp.get("regionalConfigs", [])}
+        for region, (cur, amount) in want["prices"].items():
+            old = regional.get(region, {}).get("price")
+            regional[region] = {"regionCode": region, "newSubscriberAvailability": True, "price": price_obj(cur, amount)}
+            print(f"{bp_id} {region}: {money(old)} -> {amount} {cur}")
+        bp["regionalConfigs"] = list(regional.values())
+        new_plans.append(bp)
+    # Listede olmayan başka temel planlar varsa korunur
+    for bp_id, bp in plans.items():
+        if bp_id not in PREMIUM_PLAN:
+            new_plans.append(bp)
+    sub["basePlans"] = new_plans
+    q = "updateMask=basePlans&regionsVersion.version=2022/02"
+    res = p.call("PATCH", f"{path}?{q}", sub)
+    for bp in res.get("basePlans", []):
+        print(f"kaydedildi: {bp['basePlanId']} durum={bp.get('state')}")
+        if bp.get("state") == "DRAFT":
+            p.call("POST", f"{path}/basePlans/{bp['basePlanId']}:activate", {})
+            print(f"etkinleştirildi: {bp['basePlanId']}")
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "oku"
     p = Play()
     if mode == "oku":
+        oku(p)
+    elif mode == "fiyat-uygula":
+        fiyat_uygula(p)
         oku(p)
     else:
         sys.exit(f"bilinmeyen komut: {mode}")
