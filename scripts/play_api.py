@@ -30,7 +30,17 @@ def token() -> str:
     try:
         # Telefondan yapıştırırken başa/sona fazladan metin eklenebiliyor: client_email içeren JSON nesnesi aranır.
         # Yalnızca alan ADLARI yazdırılır, değerler asla.
-        text, dec, pos, sa = raw.strip(), json.JSONDecoder(), 0, None
+        text = raw.strip()
+        # iPhone'da yapıştırırken düz tırnaklar "akıllı tırnağa" dönüşebiliyor: geri çevrilir
+        smart = sum(text.count(c) for c in "\u201c\u201d\u201e\u2018\u2019")
+        if smart:
+            print(f"Not: {smart} akıllı tırnak düz tırnağa çevrildi")
+            text = (text.replace("\u201c", '"').replace("\u201d", '"').replace("\u201e", '"')
+                    .replace("\u2018", "'").replace("\u2019", "'"))
+        nonascii = sorted({hex(ord(c)) for c in text if ord(c) > 126})
+        if nonascii:
+            print(f"Not: ASCII dışı karakterler: {nonascii[:10]}")
+        dec, pos, sa = json.JSONDecoder(), 0, None
         while pos < len(text):
             i = text.find("{", pos)
             if i < 0:
