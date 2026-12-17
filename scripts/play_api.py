@@ -345,6 +345,69 @@ def ulke_ac(p: Play, track: str):
                 pass
 
 
+# Apple ile aynı kapalı tutulan ülkeler (ICP, WhatsApp yasağı, PSE kaydı)
+KAPALI = {"CN", "RU", "TM", "ID"}
+
+
+def fiyat_dunya(p: Play, path_json: str, apply: bool):
+    """store/fiyat/play_premium.json'daki (App Store'dan alınan) fiyatları Premium'un yearly ve monthly planlarına uygular.
+    Play'in o bölgedeki para birimi Apple'dakiyle aynıysa fiyat aynen, değilse Google'ın çevirisiyle yazılır."""
+    want = json.load(open(path_json))
+    base = f"/applications/{PACKAGE}/pricing:convertRegionPrices"
+    probe = p.call("POST", base, {"price": price_obj("USD", "39.99")})
+    version = probe.get("regionVersion", {}).get("version", "2022/02")
+    play_cur = {rc: v["price"]["currencyCode"] for rc, v in probe.get("convertedRegionPrices", {}).items()}
+    print(f"Play bölge sürümü {version}, Play'in desteklediği bölge sayısı: {len(play_cur)}")
+    cache = {}
+
+    def converted(cur, amount, region):
+        k = (cur, amount)
+        if k not in cache:
+            cache[k] = p.call("POST", base, {"price": price_obj(cur, amount)}).get("convertedRegionPrices", {})
+        r = cache[k].get(region)
+        return r["price"] if r else None
+
+    path = f"/applications/{PACKAGE}/subscriptions/{PREMIUM_SUB}"
+    sub = p.call("GET", path)
+    summary = []
+    for bp in sub.get("basePlans", []):
+        plan = want.get(bp["basePlanId"])
+        if not plan:
+            continue
+        regional = {r["regionCode"]: r for r in bp.get("regionalConfigs", [])}
+        same = conv = skip = 0
+        for region, (cur, amount) in sorted(plan.items()):
+            if region in KAPALI:
+                continue
+            if region not in play_cur:
+                skip += 1
+                continue
+            if play_cur[region] == cur:
+                price = price_obj(cur, amount)
+                same += 1
+            else:
+                price = converted(cur, amount, region)
+                if not price:
+                    skip += 1
+                    continue
+                conv += 1
+            regional[region] = {"regionCode": region, "newSubscriberAvailability": True, "price": price}
+        for region in KAPALI:
+            if region in regional:
+                regional[region]["newSubscriberAvailability"] = False
+        bp["regionalConfigs"] = list(regional.values())
+        summary.append(f"{bp['basePlanId']}: {len(regional)} bölge (aynı para birimi {same}, çevrilen {conv}, Play'de olmayan/atlanan {skip})")
+        for rc in ("TR", "US", "DE", "GB", "IN", "BR", "SA"):
+            if rc in regional:
+                print(f"  {bp['basePlanId']} {rc}: {money(regional[rc]['price'])}")
+    print("\n".join(summary))
+    if not apply:
+        print("KONTROL: hiçbir şey değiştirilmedi")
+        return
+    p.call("PATCH", f"{path}?updateMask=basePlans&regionsVersion.version={version}", sub)
+    print("Kaydedildi")
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "oku"
     p = Play()
@@ -360,6 +423,8 @@ def main():
         grup_ekle(p, sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "alpha")
     elif mode == "ulke-ac":
         ulke_ac(p, sys.argv[2] if len(sys.argv) > 2 else "alpha")
+    elif mode in ("fiyat-dunya-kontrol", "fiyat-dunya-uygula"):
+        fiyat_dunya(p, "store/fiyat/play_premium.json", mode.endswith("uygula"))
     elif mode == "fiyat-uygula":
         fiyat_uygula(p)
         oku(p)

@@ -146,7 +146,12 @@ workflows:
       - name: Python paketleri
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
       - name: Fiyatları uygula
-        script: python3 scripts/play_api.py fiyat-uygula
+        script: |
+          case "${FIYAT_MODU:-tr}" in
+            tr) python3 scripts/play_api.py fiyat-uygula ;;
+            dunya-kontrol) python3 scripts/play_api.py fiyat-dunya-kontrol ;;
+            dunya-uygula) python3 scripts/play_api.py fiyat-dunya-uygula ;;
+          esac
 
   # Mağaza metinleri (store/metadata/*.json): önce "kontrol" çalıştırılır, çıktısı incelenir, sonra "yükle".
   # İkisi de yalnızca elle başlatılır; uygulama derlemez.
