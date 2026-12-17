@@ -56,7 +56,17 @@ def token() -> str:
                 sa = obj
                 break
             pos = end
-        print(f"Toplam uzunluk: {len(text)} karakter")
+        print(f"Toplam uzunluk: {len(text)} karakter, ilk karakter: {text[:1]!r}, son karakter: {text[-1:]!r}")
+        if sa is None and not text.startswith("{"):
+            # Kopyalarken baştaki "{" ya da sondaki "}" kaçmış olabilir: süslü parantezle tamamlanıp tekrar denenir
+            fixed = "{" + text.strip().strip(",") + ("" if text.endswith("}") else "}")
+            try:
+                obj = json.loads(fixed)
+                if isinstance(obj, dict) and "client_email" in obj:
+                    print("Not: baştaki/sondaki süslü parantez eksikti, tamamlandı")
+                    sa = obj
+            except json.JSONDecodeError as e:
+                print(f"Tamamlama denemesi başarısız: {e.msg} (karakter {e.pos})")
         if sa is None:
             sys.exit("HATA: client_email içeren anahtar bulunamadı")
     except json.JSONDecodeError as e:
