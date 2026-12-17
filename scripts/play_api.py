@@ -282,6 +282,34 @@ def yukle(p: Play, aab: str, track: str):
                 pass
 
 
+def grup_ekle(p: Play, group: str, track: str):
+    """Kapalı test kanalının test kullanıcılarına Google Grubu ekler (mevcut gruplar korunur)."""
+    edit = p.call("POST", f"/applications/{PACKAGE}/edits", {})
+    eid = edit["id"]
+    ok = False
+    try:
+        cur = p.call("GET", f"/applications/{PACKAGE}/edits/{eid}/testers/{track}")
+        groups = list(cur.get("googleGroups", []))
+        print(f"{track} kanalındaki mevcut Google grupları: {groups or 'yok'}")
+        if group in groups:
+            print("Grup zaten ekli, değişiklik yok")
+            return
+        groups.append(group)
+        p.call("PUT", f"/applications/{PACKAGE}/edits/{eid}/testers/{track}", {"googleGroups": groups})
+        p.call("POST", f"/applications/{PACKAGE}/edits/{eid}:commit", {})
+        ok = True
+        after = p.call("POST", f"/applications/{PACKAGE}/edits", {})
+        res = p.call("GET", f"/applications/{PACKAGE}/edits/{after['id']}/testers/{track}")
+        p.call("DELETE", f"/applications/{PACKAGE}/edits/{after['id']}")
+        print(f"Kaydedildi. {track} kanalındaki Google grupları: {res.get('googleGroups', [])}")
+    finally:
+        if not ok:
+            try:
+                p.call("DELETE", f"/applications/{PACKAGE}/edits/{eid}")
+            except RuntimeError:
+                pass
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "oku"
     p = Play()
@@ -291,6 +319,10 @@ def main():
         if len(sys.argv) < 3:
             sys.exit("kullanım: play_api.py yukle <aab> [kanal]")
         yukle(p, sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "alpha")
+    elif mode == "grup-ekle":
+        if len(sys.argv) < 3:
+            sys.exit("kullanım: play_api.py grup-ekle <grup@googlegroups.com> [kanal]")
+        grup_ekle(p, sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "alpha")
     elif mode == "fiyat-uygula":
         fiyat_uygula(p)
         oku(p)
