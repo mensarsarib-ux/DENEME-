@@ -5667,9 +5667,10 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 /* Ana ekran: üst çubuk boydan boya; altında solda özet kartları (kaydırırken sabit), sağda liste.
    Menü telefondaki gibi soldan açılır ve özet kartlarının üstüne gelir. */
 .is-desktop .desk-main > .app {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 28px;
+  /* Ekranın tamamı: iki yanda yalnızca ince kenar boşluğu */
+  max-width: none;
+  margin: 0;
+  padding: 0 16px;
   background: none;
 }
 .is-desktop .desk-main > .app > .topbar {
@@ -5739,7 +5740,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 /* 1024–1279 px (küçük laptop, yatay tablet): menü ve özet sütunu daha dar, liste rahat sığsın */
 @media (max-width: 1279px) {
   .drawer.is-docked { flex-basis: 236px; width: 236px; }
-  .is-desktop .desk-main > .app { padding: 0 20px; }
+  .is-desktop .desk-main > .app { padding: 0 12px; }
   .is-desktop .desk-main > .app .scroll { grid-template-columns: 330px minmax(0, 1fr); column-gap: 18px; }
 }
 /* Açık tema: sabit menü ve arka plan açık renkli */
