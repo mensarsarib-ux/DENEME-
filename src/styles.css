@@ -5770,7 +5770,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .is-desktop .entry-dock.is-typing .stock-reasons { display: flex; }
 .is-desktop .entry-dock.is-typing .expense-hint { display: block; }
 /* Geniş ekranda kayıt giriş paneli alt kenara yapışmaz: alttan boşluk, dört köşesi yuvarlak, hafif gölge */
-.is-desktop .desk-main .entry-dock { bottom: 20px; padding-bottom: 20px; }
+.is-desktop .desk-main .entry-dock { bottom: 0; padding-top: 12px; padding-bottom: 20px; background: var(--surface); }
 .is-desktop .desk-main .entry {
   margin: 0 12px;
   border-radius: 16px;
