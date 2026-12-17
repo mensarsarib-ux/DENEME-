@@ -310,6 +310,41 @@ def grup_ekle(p: Play, group: str, track: str):
                 pass
 
 
+def ulke_ac(p: Play, track: str):
+    """Test kanalını tüm ülkelere açar: kanaldaki sürüm(ler)in ülke hedeflemesi 'dünyanın geri kalanı dahil' yapılır."""
+    edit = p.call("POST", f"/applications/{PACKAGE}/edits", {})
+    eid = edit["id"]
+    ok = False
+    try:
+        try:
+            ca = p.call("GET", f"/applications/{PACKAGE}/edits/{eid}/countryAvailability/{track}")
+            print(f"Önce: {len(ca.get('countries', []))} ülke, dünyanın geri kalanı={ca.get('restOfWorld')}")
+        except RuntimeError as e:
+            print(f"Önceki ülke durumu okunamadı: {e}")
+        t = p.call("GET", f"/applications/{PACKAGE}/edits/{eid}/tracks/{track}")
+        releases = t.get("releases", [])
+        if not releases:
+            sys.exit(f"HATA: {track} kanalında sürüm yok")
+        for r in releases:
+            prev = r.get("countryTargeting", {}).get("countries", [])
+            r["countryTargeting"] = {"countries": prev or ["TR"], "includeRestOfWorld": True}
+        p.call("PUT", f"/applications/{PACKAGE}/edits/{eid}/tracks/{track}", {"track": track, "releases": releases})
+        p.call("POST", f"/applications/{PACKAGE}/edits/{eid}:commit", {})
+        ok = True
+        after = p.call("POST", f"/applications/{PACKAGE}/edits", {})
+        try:
+            ca = p.call("GET", f"/applications/{PACKAGE}/edits/{after['id']}/countryAvailability/{track}")
+            print(f"Sonra: {len(ca.get('countries', []))} ülke, dünyanın geri kalanı={ca.get('restOfWorld')}")
+        finally:
+            p.call("DELETE", f"/applications/{PACKAGE}/edits/{after['id']}")
+    finally:
+        if not ok:
+            try:
+                p.call("DELETE", f"/applications/{PACKAGE}/edits/{eid}")
+            except RuntimeError:
+                pass
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "oku"
     p = Play()
@@ -323,6 +358,8 @@ def main():
         if len(sys.argv) < 3:
             sys.exit("kullanım: play_api.py grup-ekle <grup@googlegroups.com> [kanal]")
         grup_ekle(p, sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "alpha")
+    elif mode == "ulke-ac":
+        ulke_ac(p, sys.argv[2] if len(sys.argv) > 2 else "alpha")
     elif mode == "fiyat-uygula":
         fiyat_uygula(p)
         oku(p)

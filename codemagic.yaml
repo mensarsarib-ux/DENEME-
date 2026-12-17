@@ -118,7 +118,7 @@ workflows:
 
   # Kapalı test (alpha) kanalına Google Grubu ekler; grup TEST_GRUBU ortam değişkeniyle verilir. Yalnızca elle başlatılır.
   play-test-grubu-ekle:
-    name: Google Play - kapalı teste Google Grubu EKLE
+    name: Google Play - kapalı test ayarları (grup ekle / ülkeleri aç)
     instance_type: linux_x2
     max_build_duration: 10
     environment:
@@ -128,7 +128,11 @@ workflows:
       - name: Python paketleri
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
       - name: Grubu ekle
-        script: python3 scripts/play_api.py grup-ekle "$TEST_GRUBU" alpha
+        script: |
+          if [ -n "$TEST_GRUBU" ]; then python3 scripts/play_api.py grup-ekle "$TEST_GRUBU" alpha; fi
+      - name: Kapalı testi tüm ülkelere aç
+        script: |
+          if [ "$ULKE_AC" = "1" ]; then python3 scripts/play_api.py ulke-ac alpha; fi
 
   # Premium aboneliğinin Play fiyatları (scripts/play_api.py PREMIUM_PLAN). Yalnızca elle başlatılır.
   play-fiyat-uygula:
