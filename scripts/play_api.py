@@ -28,7 +28,11 @@ def token() -> str:
     if not raw.strip():
         sys.exit("HATA: GCLOUD_SERVICE_ACCOUNT_CREDENTIALS boş (Codemagic 'google_play' grubu eklenmemiş)")
     try:
-        sa = json.loads(raw)
+        # Telefondan yapıştırırken sona fazladan metin eklenebiliyor: ilk tam JSON nesnesi alınır
+        sa, end = json.JSONDecoder().raw_decode(raw.strip())
+        extra = len(raw.strip()) - end
+        if extra:
+            print(f"Not: anahtarın sonunda {extra} karakter fazladan metin var, yok sayıldı")
     except json.JSONDecodeError as e:
         sys.exit(f"HATA: anahtar JSON olarak okunamadı (eksik ya da bozuk yapıştırılmış olabilir): {e.msg}")
     for k in ("client_email", "private_key", "token_uri"):
