@@ -5760,3 +5760,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 }
 :root[data-theme="light"].is-desktop .desk-main > .app > .topbar .icon-btn { color: var(--text); background: #fff; box-shadow: 0 0 0 1px var(--line); }
 :root[data-theme="light"].is-desktop .desk-main > .app > .topbar .company-pill { background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--text); }
+/* Geniş ekranda açıklama yazılırken işlem türü seçenekleri (satış, tahsilat, alış, ödeme…) kapanmaz */
+.is-desktop .entry-dock.is-typing .entry-tabs,
+.is-desktop .entry-dock.is-typing .entry-dirs,
+.is-desktop .entry-dock.is-typing .stock-reasons { display: flex; }
+.is-desktop .entry-dock.is-typing .expense-hint { display: block; }
