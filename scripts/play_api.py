@@ -28,11 +28,27 @@ def token() -> str:
     if not raw.strip():
         sys.exit("HATA: GCLOUD_SERVICE_ACCOUNT_CREDENTIALS boş (Codemagic 'google_play' grubu eklenmemiş)")
     try:
-        # Telefondan yapıştırırken sona fazladan metin eklenebiliyor: ilk tam JSON nesnesi alınır
-        sa, end = json.JSONDecoder().raw_decode(raw.strip())
-        extra = len(raw.strip()) - end
-        if extra:
-            print(f"Not: anahtarın sonunda {extra} karakter fazladan metin var, yok sayıldı")
+        # Telefondan yapıştırırken başa/sona fazladan metin eklenebiliyor: client_email içeren JSON nesnesi aranır.
+        # Yalnızca alan ADLARI yazdırılır, değerler asla.
+        text, dec, pos, sa = raw.strip(), json.JSONDecoder(), 0, None
+        while pos < len(text):
+            i = text.find("{", pos)
+            if i < 0:
+                break
+            try:
+                obj, end = dec.raw_decode(text, i)
+            except json.JSONDecodeError:
+                pos = i + 1
+                continue
+            keys = sorted(obj.keys()) if isinstance(obj, dict) else type(obj).__name__
+            print(f"JSON nesnesi bulundu (karakter {i}-{end}), alanlar: {keys}")
+            if isinstance(obj, dict) and "client_email" in obj:
+                sa = obj
+                break
+            pos = end
+        print(f"Toplam uzunluk: {len(text)} karakter")
+        if sa is None:
+            sys.exit("HATA: client_email içeren anahtar bulunamadı")
     except json.JSONDecodeError as e:
         sys.exit(f"HATA: anahtar JSON olarak okunamadı (eksik ya da bozuk yapıştırılmış olabilir): {e.msg}")
     for k in ("client_email", "private_key", "token_uri"):
