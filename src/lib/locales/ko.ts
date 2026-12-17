@@ -1027,6 +1027,7 @@ const dict: Record<string, string> = {
   "{n} kişi ve {m} işlem yedekten yüklenecek; bu telefondaki mevcut kayıtların yerini alacak. Devam edilsin mi?": "백업에서 거래처 {n}명과 거래 {m}건을 불러와 이 휴대폰의 현재 기록을 대체합니다. 계속할까요?",
   "Gram altın": "금(그램)",
   "gr": "g",
+  "Ana sayfa": "홈",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "이 상품에는 재고 이동 기록이 있어 단위를 변경할 수 없습니다.",
   "Para birimi ara": "통화 검색",
   "İşletmede bir değişiklik yapıldı.": "사업장에 변경 사항이 있습니다.",

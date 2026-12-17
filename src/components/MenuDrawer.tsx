@@ -6,6 +6,9 @@ import { haptic } from "../lib/haptics";
 import { MENU_ITEMS, SUPPORT_ICON, type MenuPage } from "../lib/menu";
 import { CURRENT_PLAN, LIMITS, PLAN_NAME, canAddBusiness, canUseTeam, planName, switchLabel } from "../lib/plan";
 
+/** Sabit menüdeki "Ana sayfa" simgesi */
+const HOME_ICON = "M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10";
+
 /** Şimdilik menüde gösterilmeyen sayfalar; kodları durur, listeden çıkarılarak tekrar açılabilir */
 const HIDDEN_PAGES: MenuPage[] = [];
 import { Svg } from "./Icon";
@@ -26,6 +29,9 @@ export default function MenuDrawer({
   onClose,
   onSignOut,
   isMember = false,
+  docked = false,
+  activePage = null,
+  onHome,
 }: {
   /** Okunmamış bildirim sayısı; Bildirimler satırında rozet olarak görünür */
   unread: number;
@@ -39,6 +45,12 @@ export default function MenuDrawer({
   onSignOut?: () => void;
   /** Ortak işletmede üye: ekibi yetkili yönetir, Ekiplerim paketlere değil açıklamaya götürür */
   isMember?: boolean;
+  /** Geniş ekran: menü solda sabit durur; arka perde, açılış ve kapanış animasyonu yoktur */
+  docked?: boolean;
+  /** Sabit menüde açık olan sayfa vurgulanır (ana sayfada null) */
+  activePage?: MenuPage | null;
+  /** Sabit menüde en üstteki "Ana sayfa" satırı */
+  onHome?: () => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const [bizOpen, setBizOpen] = useState(false);
@@ -46,6 +58,7 @@ export default function MenuDrawer({
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
+    if (docked) return;
     panelRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") requestClose();
@@ -56,6 +69,10 @@ export default function MenuDrawer({
 
   /** Önce kapanış animasyonu oynar, sonra menü kapanır ve varsa ardından iş yapılır */
   function requestClose(after?: () => void) {
+    if (docked) {
+      after?.();
+      return;
+    }
     if (closing) return;
     setClosing(true);
     haptic("light");
@@ -79,17 +96,22 @@ export default function MenuDrawer({
     requestClose(() => onNavigate(target));
   }
 
-  return (
-    <div className={`drawer-backdrop ${closing ? "is-closing" : ""}`} onClick={() => requestClose()}>
+  const panel = (
       <aside
-        className={`drawer ${closing ? "is-closing" : ""}`}
+        className={`drawer ${docked ? "is-docked" : ""} ${closing ? "is-closing" : ""}`}
         ref={panelRef}
         tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
+        role={docked ? "navigation" : "dialog"}
+        aria-modal={docked ? undefined : true}
         aria-label={t("Menü")}
         onClick={(e) => e.stopPropagation()}
       >
+        {docked && (
+          <button type="button" className="drawer-brand" onClick={() => onHome?.()} aria-label={t("Ana sayfa")}>
+            <span className="drawer-brand-logo" aria-hidden="true">H</span>
+            <span>{BRAND}</span>
+          </button>
+        )}
         {/* Plan kartı: mevcut paket ve yükseltme */}
         <div className="plan-card">
           <div className="plan-card-text">
@@ -152,11 +174,23 @@ export default function MenuDrawer({
         )}
 
         <nav className="drawer-nav" aria-label={t("Menü seçenekleri")}>
+          {docked && (
+            <button
+              type="button"
+              className={`drawer-item ${activePage === null ? "is-active" : ""}`}
+              aria-current={activePage === null ? "page" : undefined}
+              onClick={() => onHome?.()}
+            >
+              <Svg d={HOME_ICON} />
+              <span className="drawer-label">{t("Ana sayfa")}</span>
+            </button>
+          )}
           {MENU_ITEMS.filter((item) => !HIDDEN_PAGES.includes(item.page)).map((item) => (
             <button
               key={item.page}
               type="button"
-              className="drawer-item"
+              className={`drawer-item ${docked && activePage === item.page ? "is-active" : ""}`}
+              aria-current={docked && activePage === item.page ? "page" : undefined}
               onClick={() => open(item.page)}
             >
               <Svg d={item.icon} />
@@ -186,6 +220,11 @@ export default function MenuDrawer({
           </button>
         </nav>
       </aside>
+  );
+  if (docked) return panel;
+  return (
+    <div className={`drawer-backdrop ${closing ? "is-closing" : ""}`} onClick={() => requestClose()}>
+      {panel}
     </div>
   );
 }

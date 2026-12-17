@@ -5570,3 +5570,162 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 @media (max-width: 360px) {
   .card-amount { font-size: 1.35rem; }
 }
+
+/* ---------- Bilgisayar ve yatay tablet (geniş ekran, en az 1024 px) ----------
+   Menü solda sabit; ana ekranda liste solda, özet kartları sağda alt alta; sayfalar geniş ve ortada.
+   Telefon düzeni bu genişliğin altında hiç değişmez. */
+.desk-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  background: linear-gradient(160deg, #0f1a24 0%, #101820 60%, #0d141b 100%);
+}
+.drawer.is-docked {
+  position: relative;
+  flex: 0 0 272px;
+  width: 272px;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+  padding: 18px 14px 16px;
+  background: #121821;
+  border-inline-end: 1px solid var(--line);
+}
+.drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: start;
+}
+.drawer-brand-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #24508a, #16314f);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.drawer.is-docked .drawer-item.is-active {
+  background: rgba(60, 143, 217, 0.16);
+  color: #fff;
+}
+.drawer.is-docked .drawer-item.is-active svg { color: var(--blue); }
+.drawer.is-docked .drawer-chevron { display: none; }
+.drawer.is-docked .drawer-item { cursor: pointer; }
+.drawer.is-docked .drawer-item:hover:not(.is-active) { background: rgba(255, 255, 255, 0.04); }
+
+.desk-main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.desk-main > * {
+  width: 100%;
+}
+
+/* Ana ekran: üst çubuk boydan boya; altında solda liste, sağda özet kartları (sağdaki sütun kaydırırken sabit kalır) */
+.is-desktop .desk-main > .app {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px;
+  background: none;
+}
+.is-desktop .desk-main > .app > .topbar {
+  padding-top: 18px;
+  padding-bottom: 14px;
+  background: none;
+}
+.is-desktop .desk-main > .app .company-pill {
+  flex: 0 1 auto;
+  max-width: 460px;
+  margin-inline-end: auto;
+}
+.is-desktop .topbar-menu { display: none; }
+.is-desktop .desk-main > .app .scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-areas: "list summary";
+  align-items: start;
+  column-gap: 24px;
+  padding-bottom: 28px;
+  scrollbar-width: thin;
+}
+.is-desktop .desk-main > .app .scroll::-webkit-scrollbar { display: block; width: 8px; }
+.is-desktop .desk-main > .app .scroll::-webkit-scrollbar-thumb { background: #2a3440; border-radius: 8px; }
+.is-desktop .desk-main > .app .summary {
+  grid-area: summary;
+  position: sticky;
+  top: 0;
+  padding: 0;
+  /* Telefondaki kaydırınca solma etkisi geniş ekranda yok */
+  opacity: 1 !important;
+  filter: none !important;
+}
+.is-desktop .desk-main > .app .sheet {
+  grid-area: list;
+  min-height: 0 !important;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+/* Özet kartları kaydırma yerine alt alta; noktalar gizli */
+.is-desktop .stats-track {
+  flex-direction: column;
+  overflow: visible;
+  scroll-snap-type: none;
+  gap: 14px;
+}
+.is-desktop .stats-slide { flex: none; width: 100%; }
+.is-desktop .stats-carousel .stats-dots { display: none; }
+
+/* Diğer sayfalar: daha geniş ve ortada */
+.is-desktop .desk-main > .cust-page {
+  max-width: 880px;
+  margin-top: 0;
+}
+
+/* Tutar tuş takımı geniş ekranda daha alçak (fiziksel klavye de kullanılabilir) */
+.is-desktop .desk-main .keypad button { min-height: 0; height: 48px; }
+
+/* Alttan açılan pencereler ortada açılır */
+.is-desktop .action-backdrop { align-items: center; }
+.is-desktop .action-sheet { border-radius: 20px; max-width: 520px; }
+/* 1024–1279 px (küçük laptop, yatay tablet): menü ve özet sütunu daha dar, liste rahat sığsın */
+@media (max-width: 1279px) {
+  .drawer.is-docked { flex-basis: 236px; width: 236px; }
+  .is-desktop .desk-main > .app { padding: 0 20px; }
+  .is-desktop .desk-main > .app .scroll { grid-template-columns: minmax(0, 1fr) 330px; column-gap: 18px; }
+}
+/* Açık tema: sabit menü ve arka plan açık renkli */
+:root[data-theme="light"] .desk-shell { background: #eef1f5; }
+:root[data-theme="light"] .drawer.is-docked { background: var(--surface); box-shadow: none; }
+:root[data-theme="light"] .drawer.is-docked .drawer-item.is-active { background: rgba(47, 127, 208, 0.12); color: var(--text); }
+:root[data-theme="light"] .drawer.is-docked .drawer-item:hover:not(.is-active) { background: rgba(0, 0, 0, 0.04); }
+:root[data-theme="light"] .drawer-brand-logo { color: #fff; }
+:root[data-theme="light"].is-desktop .desk-main > .app > .topbar {
+  /* Geniş ekranda üst çubuk koyu degradenin üstünde değil, açık zeminde durur */
+  --surface: #ffffff;
+  --surface-head: #f3f5f8;
+  --line: #e3e7ec;
+  --text: #111827;
+  --muted: #5f6b7a;
+  color: var(--text);
+}
+:root[data-theme="light"].is-desktop .desk-main > .app > .topbar .icon-btn { color: var(--text); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+:root[data-theme="light"].is-desktop .desk-main > .app > .topbar .company-pill { background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--text); }

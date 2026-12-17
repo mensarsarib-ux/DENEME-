@@ -22,6 +22,7 @@ import {
 } from "./data/stock";
 import { currencyDecimals, money } from "./lib/format";
 import MenuDrawer from "./components/MenuDrawer";
+import { useDesktop } from "./lib/desktop";
 import ProfilePage from "./components/ProfilePage";
 import AccountsPage from "./components/AccountsPage";
 import ReportsPage from "./components/ReportsPage";
@@ -188,6 +189,8 @@ export default function App() {
   // Yazı boyutu kök yazı boyutunu değiştirir; tüm metinler rem ile ölçeklenir
   document.documentElement.style.fontSize = { small: "16px", medium: "17px", large: "19px" }[settings.textSize] ?? "16px";
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Geniş ekranda menü solda sabit durur (açılır pencere değil)
+  const desktop = useDesktop();
   // Durum çubuğu (saat, pil): ana ekranın koyu üst kısmında açık renk, açık temalı sayfalarda koyu renk
   useEffect(() => {
     setDarkHeader(view.name === "home" && !drawerOpen && (!cloudEnabled || !!session || trial));
@@ -1249,6 +1252,8 @@ export default function App() {
     if (activeTab === id) setActiveTab("customer");
   }
 
+  // Ekranın kendisi; geniş ekranda solda sabit menüyle birlikte gösterilir
+  const screen = (() => {
   if (view.name === "newProduct" || view.name === "editProduct") {
     const editing = view.name === "editProduct" ? products.find((p) => p.id === view.id) : undefined;
     const tabId = editing?.tabId ?? (view.name === "newProduct" ? view.tabId : "");
@@ -1733,7 +1738,7 @@ export default function App() {
           : undefined
       }
     />
-    {drawerOpen && (
+    {drawerOpen && !desktop && (
       <MenuDrawer
         unread={pendingCount}
         businesses={businessList(serverBusinesses)}
@@ -1754,5 +1759,33 @@ export default function App() {
       />
     )}
     </>
+  );
+  })();
+
+  if (!desktop) return screen;
+  const activePage = view.name === "menu" ? view.page : null;
+  return (
+    <div className="desk-shell">
+      <MenuDrawer
+        docked
+        activePage={activePage}
+        onHome={() => go({ name: "home" })}
+        unread={pendingCount}
+        businesses={businessList(serverBusinesses)}
+        canCreateBusiness={canCreateBusiness}
+        onNavigate={(page) => {
+          if ((page as string) === "limit:businesses") {
+            metaLimitReached();
+            setLimitNotice("businesses");
+            return;
+          }
+          go({ name: "menu", page });
+        }}
+        onClose={() => undefined}
+        onSignOut={session ? logout : undefined}
+        isMember={!!memberBusinessId}
+      />
+      <main className="desk-main">{screen}</main>
+    </div>
   );
 }

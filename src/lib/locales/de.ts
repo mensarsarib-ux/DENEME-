@@ -1063,6 +1063,7 @@ const dict: Record<string, string> = {
   "{n} kişi ve {m} işlem yedekten yüklenecek; bu telefondaki mevcut kayıtların yerini alacak. Devam edilsin mi?": "{n} Kontakte und {m} Buchungen werden aus der Sicherung geladen und ersetzen die aktuellen Einträge auf diesem Telefon. Fortfahren?",
   "Gram altın": "Gold (Gramm)",
   "gr": "g",
+  "Ana sayfa": "Startseite",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Für dieses Produkt gibt es Lagerbewegungen; die Einheit kann nicht geändert werden.",
   "{n} kayıt #1": "{n} Eintrag",
   "{n} müşteri #1": "{n} Kunde",

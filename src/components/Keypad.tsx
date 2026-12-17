@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { haptic } from "../lib/haptics";
 import { decimalSeparator } from "../lib/format";
 import { t } from "../lib/i18n";
@@ -66,8 +66,27 @@ export default function Keypad({
     onChange(value === "0" ? key : value + key);
   }
 
+  // Bilgisayarda fiziksel klavye: tuş takımı açıkken rakamlar, virgül/nokta ve silme tuşu tutara yazılır
+  // (açıklama gibi bir yazı alanındayken klavye o alana yazar)
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!rootRef.current?.closest(".keypad-wrap")?.classList.contains("is-open")) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.closest("input, textarea, select") || target.isContentEditable)) return;
+      const key = event.key;
+      const mapped = /^[0-9]$/.test(key) ? key : key === "," || key === "." ? "," : key === "Backspace" ? "back" : null;
+      if (!mapped) return;
+      event.preventDefault();
+      press(mapped);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+
   return (
-    <div className="keypad" role="group" aria-label={t("Tuş takımı")}>
+    <div className="keypad" ref={rootRef} role="group" aria-label={t("Tuş takımı")}>
       {DIGITS.map((key) => (
         <button
           key={key}

@@ -1027,6 +1027,7 @@ const dict: Record<string, string> = {
   "{n} kişi ve {m} işlem yedekten yüklenecek; bu telefondaki mevcut kayıtların yerini alacak. Devam edilsin mi?": "बैकअप से {n} संपर्क और {m} लेन-देन लोड होंगे और इस फ़ोन के मौजूदा रिकॉर्ड की जगह लेंगे। जारी रखें?",
   "Gram altın": "सोना (ग्राम)",
   "gr": "ग्रा",
+  "Ana sayfa": "होम",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "इस उत्पाद के स्टॉक लेन-देन हैं; इकाई नहीं बदली जा सकती।",
   "Para birimi ara": "मुद्रा खोजें",
   "İşletmede bir değişiklik yapıldı.": "व्यवसाय में एक बदलाव किया गया।",
