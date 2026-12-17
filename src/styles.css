@@ -5731,8 +5731,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   margin-top: 0;
 }
 
-/* Tutar tuş takımı geniş ekranda daha alçak (fiziksel klavye de kullanılabilir) */
-.is-desktop .desk-main .keypad button { min-height: 0; height: 48px; }
+/* Geniş ekranda ekran tuş takımı açılmaz: tutar bilgisayar klavyesiyle yazılır (rakamlar, virgül/nokta, silme) */
+.is-desktop .desk-main .keypad-wrap { display: none; }
 
 /* Alttan açılan pencereler ortada açılır */
 .is-desktop .action-backdrop { align-items: center; }
