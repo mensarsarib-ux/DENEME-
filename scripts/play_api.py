@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Google Play Developer API yardımcısı (Codemagic'te çalışır).
+
+Kullanım:
+  python3 scripts/play_api.py oku   -> abonelikler, temel planlar, bölge fiyatları ve sürüm kanalları (HİÇBİR ŞEY DEĞİŞTİRMEZ)
+
+Kimlik: GCLOUD_SERVICE_ACCOUNT_CREDENTIALS ortam değişkeni (Codemagic 'google_play' grubu, gizli).
+Anahtarın içeriği hiçbir zaman yazdırılmaz.
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import jwt  # pyjwt
+
+PACKAGE = os.environ.get("PLAY_PACKAGE", "com.hesabimmuhasebe")
+API = "https://androidpublisher.googleapis.com/androidpublisher/v3"
+# Fiyatı raporlanacak bölgeler (iOS'ta açık ana pazarlar)
+REGIONS = ["TR", "DE", "AT", "CH", "NL", "BE", "FR", "GB", "US", "CA", "AU", "SA", "AE"]
+
+
+def token() -> str:
+    raw = os.environ.get("GCLOUD_SERVICE_ACCOUNT_CREDENTIALS", "")
+    if not raw.strip():
+        sys.exit("HATA: GCLOUD_SERVICE_ACCOUNT_CREDENTIALS boş (Codemagic 'google_play' grubu eklenmemiş)")
+    try:
+        sa = json.loads(raw)
+    except json.JSONDecodeError as e:
+        sys.exit(f"HATA: anahtar JSON olarak okunamadı (eksik ya da bozuk yapıştırılmış olabilir): {e.msg}")
+    for k in ("client_email", "private_key", "token_uri"):
+        if k not in sa:
+            sys.exit(f"HATA: anahtarda '{k}' alanı yok; dosyanın tamamı yapıştırılmamış olabilir")
+    print(f"Anahtar okundu: {sa['client_email'].split('@')[0]}@… (proje {sa.get('project_id', '?')})")
+    now = int(time.time())
+    assertion = jwt.encode(
+        {
+            "iss": sa["client_email"],
+            "scope": "https://www.googleapis.com/auth/androidpublisher",
+            "aud": sa["token_uri"],
+            "iat": now,
+            "exp": now + 3600,
+        },
+        sa["private_key"],
+        algorithm="RS256",
+    )
+    body = urllib.parse.urlencode(
+        {"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": assertion}
+    ).encode()
+    req = urllib.request.Request(sa["token_uri"], data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req) as r:
+        return json.load(r)["access_token"]
+
+
+class Play:
+    def __init__(self):
+        self.t = token()
+
+    def call(self, method, path, body=None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(
+            API + path,
+            data=data,
+            method=method,
+            headers={"Authorization": f"Bearer {self.t}", "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req) as r:
+                txt = r.read().decode()
+                return json.loads(txt) if txt else {}
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()[:400]
+            raise RuntimeError(f"{method} {path} -> {e.code}: {msg}") from None
+
+
+def money(m):
+    if not m:
+        return "-"
+    units = int(m.get("units", "0") or 0)
+    nanos = int(m.get("nanos", 0) or 0)
+    return f"{units + nanos / 1e9:.2f} {m.get('currencyCode', '')}"
+
+
+def oku(p: Play):
+    print(f"\n=== ABONELİKLER ({PACKAGE}) ===")
+    res = p.call("GET", f"/applications/{PACKAGE}/subscriptions?showArchived=true")
+    subs = res.get("subscriptions", [])
+    if not subs:
+        print("Abonelik yok")
+    for s in subs:
+        title = (s.get("listings") or [{}])[0].get("title", "")
+        print(f"\nABONELİK {s['productId']}  ({title})  arşiv={s.get('archived', False)}")
+        for bp in s.get("basePlans", []):
+            kind = "aylık" if "P1M" in json.dumps(bp) else ("yıllık" if "P1Y" in json.dumps(bp) else "?")
+            print(f"  TEMEL PLAN {bp['basePlanId']}  durum={bp.get('state')}  süre={kind}")
+            prices = {r["regionCode"]: r.get("price") for r in bp.get("regionalConfigs", [])}
+            print(f"    bölge sayısı: {len(prices)}")
+            for rc in REGIONS:
+                if rc in prices:
+                    print(f"    {rc}: {money(prices[rc])}")
+            other = bp.get("otherRegionsConfig")
+            if other:
+                print(f"    diğer bölgeler: USD {money(other.get('usdPrice'))} / EUR {money(other.get('eurPrice'))}")
+        try:
+            offers = p.call(
+                "GET", f"/applications/{PACKAGE}/subscriptions/{s['productId']}/basePlans/-/offers"
+            ).get("subscriptionOffers", [])
+            for o in offers:
+                print(f"  TEKLİF {o['basePlanId']}/{o['offerId']} durum={o.get('state')}")
+        except RuntimeError as e:
+            print(f"  teklifler okunamadı: {e}")
+
+    print("\n=== SÜRÜM KANALLARI ===")
+    edit = p.call("POST", f"/applications/{PACKAGE}/edits", {})
+    eid = edit["id"]
+    try:
+        tracks = p.call("GET", f"/applications/{PACKAGE}/edits/{eid}/tracks").get("tracks", [])
+        for t in tracks:
+            for r in t.get("releases", []):
+                print(
+                    f"  {t['track']}: {r.get('name', '')} durum={r.get('status')} "
+                    f"sürüm kodları={r.get('versionCodes', [])} oran={r.get('userFraction', '')}"
+                )
+            if not t.get("releases"):
+                print(f"  {t['track']}: (boş)")
+        det = p.call("GET", f"/applications/{PACKAGE}/edits/{eid}/details")
+        print(f"\nVarsayılan dil: {det.get('defaultLanguage')}")
+    finally:
+        # Düzenleme onaylanmadan silinir: Play'de hiçbir şey değişmez
+        p.call("DELETE", f"/applications/{PACKAGE}/edits/{eid}")
+        print("(okuma için açılan düzenleme kaydedilmeden silindi)")
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "oku"
+    p = Play()
+    if mode == "oku":
+        oku(p)
+    else:
+        sys.exit(f"bilinmeyen komut: {mode}")
+
+
+if __name__ == "__main__":
+    main()
