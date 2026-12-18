@@ -1030,6 +1030,8 @@ const dict: Record<string, string> = {
   "Ana sayfa": "Accueil",
   "Uygulamayı bilgisayara yükle": "Installer l'application sur cet ordinateur",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Ce produit a des mouvements de stock ; l'unité ne peut pas être modifiée.",
+  "Bu işlemden sonra bakiye": "Solde après cette opération",
+  "Seçenekler": "Options",
   "{n} kayıt #1": "{n} fiche",
   "{n} müşteri #1": "{n} client",
   "{n} tedarikçi #1": "{n} fournisseur",

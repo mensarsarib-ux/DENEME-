@@ -1030,6 +1030,8 @@ const dict: Record<string, string> = {
   "Ana sayfa": "首页",
   "Uygulamayı bilgisayara yükle": "在此电脑上安装应用",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "该商品已有库存变动，无法更改单位。",
+  "Bu işlemden sonra bakiye": "此笔交易后的余额",
+  "Seçenekler": "选项",
   "Para birimi ara": "搜索货币",
   "İşletmede bir değişiklik yapıldı.": "商户有一项更改。",
   "Üye işletmede bir değişiklik yaptı (ekleme, düzenleme veya silme).": "成员对商户进行了更改（添加、修改或删除）。",

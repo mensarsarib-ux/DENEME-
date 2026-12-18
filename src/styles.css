@@ -5841,3 +5841,26 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 /* Menüde "Uygulamayı bilgisayara yükle" satırı mavi vurgulu */
 .drawer-install { color: var(--blue); }
 .drawer-install svg { color: var(--blue); }
+
+/* Cari ekranı: işleme dokununca altında açılan "bu işlemden sonra bakiye" satırı */
+.tx-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 0 16px 12px;
+}
+.tx-detail-label { color: var(--muted); font-size: 0.8rem; }
+.tx-detail-balance { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.tx-more {
+  margin-inline-start: auto;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.tx-more:active { transform: scale(0.96); }

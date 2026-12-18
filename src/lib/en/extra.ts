@@ -777,6 +777,8 @@ export const extra: Record<string, string> = {
   "Ana sayfa": "Home",
   "Uygulamayı bilgisayara yükle": "Install the app on this computer",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "This product has stock movements; its unit cannot be changed.",
+  "Bu işlemden sonra bakiye": "Balance after this entry",
+  "Seçenekler": "Options",
   "{n} kayıt #1": "{n} record",
   "{n} müşteri #1": "{n} customer",
   "{n} tedarikçi #1": "{n} supplier",

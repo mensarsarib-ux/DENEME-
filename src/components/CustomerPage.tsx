@@ -4,6 +4,7 @@ import {
   ENTRY_KINDS,
   EXTRA_DIRECTIONS,
   balanceOf,
+  cleanMoney,
   isExtra,
   kindOf,
   needsAccount,
@@ -93,6 +94,8 @@ export default function CustomerPage({
   const [description, setDescription] = useState("");
   // Seçenek penceresi açık işlem ve düzenlenmekte olan işlem
   const [selected, setSelected] = useState<Transaction | null>(null);
+  // Dokunulan satırın altında o işlemden sonraki bakiye ve seçenekler düğmesi açılır
+  const [openRow, setOpenRow] = useState<string | null>(null);
   // Tahsilat ya da ödeme kaydedilirken "nakit mi, banka mı?" sorusunu bekleyen işlem
   const [asking, setAsking] = useState<Transaction | null>(null);
   // "Sil"e basılınca açılan "emin misiniz?" adımı
@@ -171,6 +174,13 @@ export default function CustomerPage({
   }, [undoTx]);
 
   const history = transactionsOf(transactions, customer.id);
+  // Her işlemden sonraki bakiye (liste en eskiden en yeniye sıralı)
+  const runningBalance = new Map<string, number>();
+  history.reduce((sum, row) => {
+    const next = cleanMoney(sum + signOf(row.type) * row.amount);
+    runningBalance.set(row.id, next);
+    return next;
+  }, 0);
   const value = parseAmount(amount);
   const canSave = value !== null && value > 0 && (!extraKind || extraDir !== null);
   const lastNewId = [...history]
@@ -439,13 +449,15 @@ export default function CustomerPage({
                 className="tx-hit"
                 type="button"
                 aria-label={t("{type} işlemi için seçenekler", { type: t(kindOf(row)) })}
+                aria-expanded={openRow === row.id}
                 onClick={() => {
-                  // Tuş takımı açıksa ilk dokunuş yalnızca onu kapatır; seçenekler ikinci dokunuşta çıkar
+                  // Tuş takımı açıksa ilk dokunuş yalnızca onu kapatır; bakiye ikinci dokunuşta açılır
                   if (keypadOpen) {
                     setKeypadOpen(false);
                     return;
                   }
-                  setSelected(row);
+                  haptic("light");
+                  setOpenRow((id) => (id === row.id ? null : row.id));
                 }}
               >
                 <div className="tx-info">
@@ -469,6 +481,15 @@ export default function CustomerPage({
                   {money.format(row.amount)}
                 </span>
               </button>
+              {openRow === row.id && (
+                <div className="tx-detail">
+                  <span className="tx-detail-label">{t("Bu işlemden sonra bakiye")}</span>
+                  <strong className="tx-detail-balance">{money.format(runningBalance.get(row.id) ?? 0)}</strong>
+                  <button type="button" className="tx-more" onClick={() => setSelected(row)}>
+                    {t("Seçenekler")}
+                  </button>
+                </div>
+              )}
             </li>
           );
         })}

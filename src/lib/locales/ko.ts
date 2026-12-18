@@ -1030,6 +1030,8 @@ const dict: Record<string, string> = {
   "Ana sayfa": "홈",
   "Uygulamayı bilgisayara yükle": "이 컴퓨터에 앱 설치",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "이 상품에는 재고 이동 기록이 있어 단위를 변경할 수 없습니다.",
+  "Bu işlemden sonra bakiye": "이 거래 후 잔액",
+  "Seçenekler": "옵션",
   "Para birimi ara": "통화 검색",
   "İşletmede bir değişiklik yapıldı.": "사업장에 변경 사항이 있습니다.",
   "Üye işletmede bir değişiklik yaptı (ekleme, düzenleme veya silme).": "팀원이 사업장을 변경했습니다(추가, 수정 또는 삭제).",

@@ -1030,6 +1030,8 @@ const dict: Record<string, string> = {
   "Ana sayfa": "होम",
   "Uygulamayı bilgisayara yükle": "इस कंप्यूटर पर ऐप इंस्टॉल करें",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "इस उत्पाद के स्टॉक लेन-देन हैं; इकाई नहीं बदली जा सकती।",
+  "Bu işlemden sonra bakiye": "इस लेन-देन के बाद शेष",
+  "Seçenekler": "विकल्प",
   "Para birimi ara": "मुद्रा खोजें",
   "İşletmede bir değişiklik yapıldı.": "व्यवसाय में एक बदलाव किया गया।",
   "Üye işletmede bir değişiklik yaptı (ekleme, düzenleme veya silme).": "एक सदस्य ने व्यवसाय में बदलाव किया (जोड़ा, बदला या हटाया)।",

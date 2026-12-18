@@ -1030,6 +1030,8 @@ const dict: Record<string, string> = {
   "Ana sayfa": "Головна",
   "Uygulamayı bilgisayara yükle": "Встановити застосунок на цей комп'ютер",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Цей товар має рух по складу; одиницю змінити не можна.",
+  "Bu işlemden sonra bakiye": "Баланс після цієї операції",
+  "Seçenekler": "Дії",
   "Para birimi ara": "Пошук валюти",
   "İşletmede bir değişiklik yapıldı.": "У компанії зроблено зміну.",
   "Üye işletmede bir değişiklik yaptı (ekleme, düzenleme veya silme).": "Учасник вніс зміну в компанії (додавання, редагування або видалення).",

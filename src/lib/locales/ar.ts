@@ -1030,6 +1030,8 @@ const dict: Record<string, string> = {
   "Ana sayfa": "الرئيسية",
   "Uygulamayı bilgisayara yükle": "ثبّت التطبيق على هذا الكمبيوتر",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "هذا المنتج لديه حركات مخزون؛ لا يمكن تغيير الوحدة.",
+  "Bu işlemden sonra bakiye": "الرصيد بعد هذه العملية",
+  "Seçenekler": "خيارات",
   "Para birimi ara": "البحث عن عملة",
   "İşletmede bir değişiklik yapıldı.": "تم إجراء تغيير في النشاط التجاري.",
   "Üye işletmede bir değişiklik yaptı (ekleme, düzenleme veya silme).": "أجرى أحد الأعضاء تغييرًا في النشاط التجاري (إضافة أو تعديل أو حذف).",

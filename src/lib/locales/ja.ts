@@ -1030,6 +1030,8 @@ const dict: Record<string, string> = {
   "Ana sayfa": "ホーム",
   "Uygulamayı bilgisayara yükle": "このパソコンにアプリをインストール",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "この商品には在庫の動きがあるため、単位は変更できません。",
+  "Bu işlemden sonra bakiye": "この取引後の残高",
+  "Seçenekler": "オプション",
   "Para birimi ara": "通貨を検索",
   "İşletmede bir değişiklik yapıldı.": "事業に変更がありました。",
   "Üye işletmede bir değişiklik yaptı (ekleme, düzenleme veya silme).": "メンバーが事業に変更を加えました（追加・編集・削除）。",
