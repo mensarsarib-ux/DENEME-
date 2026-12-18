@@ -212,6 +212,8 @@ export default function ExpensePage({
       commit(kind, value, null);
       return;
     }
+    // Açıklama yazılırken telefon klavyesi açık kalırsa "nereden ödendi?" penceresi onun arkasında kalır
+    (document.activeElement as HTMLElement | null)?.blur();
     setAsking({ kind, amount: value });
   }
 

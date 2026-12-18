@@ -220,6 +220,8 @@ export default function CustomerPage({
     const tx = buildCurrent();
     if (!tx) return;
     if (needsAccount(tx.type)) {
+      // Açıklama yazılırken telefon klavyesi açık kalırsa "nakit mi, banka mı?" penceresi onun arkasında kalır
+      (document.activeElement as HTMLElement | null)?.blur();
       setAsking(tx);
       return;
     }
