@@ -410,3 +410,22 @@ workflows:
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
       - name: Ülkeleri aç
         script: python3 scripts/asc_ulke.py ac
+
+  # App Store Connect "Analitik" verileri (scripts/asc_analitik.py). Uygulamayı değiştirmez; rapor isteği yoksa açar
+  # ve hazır raporları çıktı (artifact) olarak indirir. Depoya veri yazılmaz.
+  magaza-analitik:
+    name: Analitik - İNDİR (uygulamayı değiştirmez)
+    instance_type: linux_x2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: CodemagicAdmin
+    environment:
+      vars:
+        APP_BUNDLE_ID: "com.mensar.hesabim"
+    scripts:
+      - name: Python paketleri
+        script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - name: Analitik raporları
+        script: python3 scripts/asc_analitik.py indir
+    artifacts:
+      - analitik/**
