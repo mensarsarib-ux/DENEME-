@@ -7,6 +7,9 @@ import { locale, t, getLanguage } from "../lib/i18n";
 import { SUPPORT_ICON } from "../lib/menu";
 import PageHeader from "./PageHeader";
 import { trackEvent } from "../lib/tapTrack";
+import { loadSession, logPurchaseEvent, type PurchaseEventRow } from "../lib/cloud";
+import { appVersion } from "../lib/version";
+import WhySheet, { type WhyReason } from "./WhySheet";
 
 /** Paket kartları (en üst paket önce): fiyat yıllık TL, özellikler kısa ve açık cümlelerle */
 const PLANS: {
@@ -139,6 +142,29 @@ function errText(e: unknown): string {
   return raw.replace(/\s+/g, " ").replace(/\d{4,}/g, "#").trim().slice(0, 40);
 }
 
+/** "Neden vazgeçtiniz?" sorusu her hesaba bu telefonda yalnızca bir kez sorulur */
+const WHY_KEY = "hesabim:neden-soruldu";
+function whyAlreadyAsked(): boolean {
+  try {
+    return localStorage.getItem(`${WHY_KEY}:${loadSession()?.userId ?? "-"}`) === "1";
+  } catch {
+    // Kayıt okunamıyorsa soru hiç gösterilmez (her seferinde sorup rahatsız etmemek için)
+    return true;
+  }
+}
+function markWhyAsked() {
+  try {
+    localStorage.setItem(`${WHY_KEY}:${loadSession()?.userId ?? "-"}`, "1");
+  } catch {
+    // önemli değil
+  }
+}
+
+/** Satın alma kaydı: hesaba bağlı (purchase_events); platform ve sürüm eklenir, hata sessizce atlanır */
+function logPurchase(event: string, extra: Omit<Partial<PurchaseEventRow>, "event" | "platform" | "app_version"> = {}) {
+  void logPurchaseEvent({ event, platform: Capacitor.getPlatform(), app_version: appVersion(), ...extra });
+}
+
 /** Satın alma hatasının türü (kayıt için): vazgeçme, onay bekleme, giriş yok, Apple/Google aktif abonelik göstermedi ya da hata */
 function purchaseOutcome(reason: string): string {
   if (/cancel/i.test(reason)) return "vazgecti";
@@ -168,6 +194,8 @@ export default function PlansPage({
   const [storeAmounts, setStoreAmounts] = useState<Record<string, { price: number; currency: string }>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Ödeme penceresinde vazgeçildiyse "Neden vazgeçtiniz?" sorusu (hangi ürün için sorulduğu)
+  const [whyFor, setWhyFor] = useState<string | null>(null);
   // Sonuç mesajı satın alma düğmelerinin hemen altında çıkar ve görünür alana kaydırılır (gözden kaçmasın)
   const messageRef = useRef<HTMLParagraphElement | null>(null);
   useEffect(() => {
@@ -220,22 +248,33 @@ export default function PlansPage({
     setBusy(true);
     setMessage(null);
     const which = productId === PREMIUM_OPTIONS.monthly ? "aylik" : productId === PREMIUM_OPTIONS.yearly ? "yillik" : plan;
+    const product = productId ?? planProduct(plan);
     trackEvent("satin_alma", `basla:${which}`);
+    logPurchase("basla", { product });
     try {
       await buyPlan(plan, productId);
       trackEvent("satin_alma", `basarili:${which}`);
+      logPurchase("basarili", { product });
       showPlan(CURRENT_PLAN);
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
       trackEvent("satin_alma", `${purchaseOutcome(reason)}:${which}:${errText(e)}`);
+      logPurchase(purchaseOutcome(reason), { product, detail: errText(e) });
       if (/cancel/i.test(reason)) {
         // Vazgeçme ya da Apple'ın "Bu öğeye abonesiniz" penceresi: paket sunucuda tekrar kontrol edilir.
         // "Başka hesapta" uyarısı yalnızca bu paket telefonda zaten etkinse gösterilir (düz vazgeçmede değil).
         const owned = await ownsOnDevice(plan);
+        let nowPlan: Plan | null = null;
         try {
-          showPlan(await refreshPlan(true));
+          nowPlan = await refreshPlan(true);
+          showPlan(nowPlan);
         } catch (err) {
           if (owned) setMessage(err instanceof Error ? err.message : String(err));
+        }
+        // Gerçekten vazgeçtiyse (paket telefonda ya da hesapta etkin değilse) bir kez nedeni sorulur
+        if (!owned && (nowPlan === null || nowPlan === "free") && !whyAlreadyAsked()) {
+          markWhyAsked();
+          setWhyFor(product);
         }
       } else if (reason === PENDING_MESSAGE()) {
         setMessage(reason);
@@ -245,6 +284,19 @@ export default function PlansPage({
     } finally {
       setBusy(false);
     }
+  }
+
+  /** "Neden vazgeçtiniz?" cevabı: hesaba bağlı kaydedilir; yazılan not anonim dokunma kaydına gönderilmez */
+  function answerWhy(reason: WhyReason, note?: string) {
+    trackEvent("satin_alma", `neden:${reason}`);
+    logPurchase("neden", { product: whyFor ?? undefined, reason, ...(note ? { note } : {}) });
+    setWhyFor(null);
+    setMessage(t("Teşekkürler, notunuzu aldık."));
+  }
+  function closeWhy() {
+    trackEvent("satin_alma", "neden:kapatti");
+    logPurchase("neden", { product: whyFor ?? undefined, reason: "kapatti" });
+    setWhyFor(null);
   }
 
   async function restore() {
@@ -342,14 +394,20 @@ export default function PlansPage({
                 </button>
               ) : twoOptions ? (
                 // Ana seçenek yıllık Premium; aylık seçenek sayfanın altında küçük bir bağlantı olarak durur
-                <button
-                  type="button"
-                  className="paywall-btn"
-                  disabled={busy || !storePrices[PREMIUM_OPTIONS.yearly]}
-                  onClick={() => void purchase("premium", PREMIUM_OPTIONS.yearly)}
-                >
-                  {storePrices[PREMIUM_OPTIONS.yearly] ? switchLabel(t(PLAN_NAME.premium)) : t("Fiyat bekleniyor…")}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="paywall-btn"
+                    disabled={busy || !storePrices[PREMIUM_OPTIONS.yearly]}
+                    onClick={() => void purchase("premium", PREMIUM_OPTIONS.yearly)}
+                  >
+                    {storePrices[PREMIUM_OPTIONS.yearly] ? switchLabel(t(PLAN_NAME.premium)) : t("Fiyat bekleniyor…")}
+                  </button>
+                  {/* Karar anında güvence: iptal (yenilemeyi kapatma) her zaman mümkün; iade vaadi yoktur */}
+                  <p className="paywall-assure">
+                    {t("Yenilemeyi istediğiniz zaman kapatabilirsiniz; ödediğiniz dönemin sonuna kadar Premium devam eder.")}
+                  </p>
+                </>
               ) : (
                 <button
                   type="button"
@@ -407,6 +465,7 @@ export default function PlansPage({
             {t("Aboneliği yönet veya iptal et")}
           </a>
         )}
+        {whyFor && <WhySheet onAnswer={answerWhy} onClose={closeWhy} />}
         <div className="paywall-links">
           <button type="button" className="paywall-link" onClick={onPrivacy}>
             {t("Gizlilik politikası")}

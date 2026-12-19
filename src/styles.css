@@ -5864,3 +5864,50 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   -webkit-tap-highlight-color: transparent;
 }
 .tx-more:active { transform: scale(0.96); }
+
+/* Paketler: yıllık düğmenin altındaki güvence satırı (yenilemeyi kapatma her zaman mümkün) */
+.paywall-assure {
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* "Neden vazgeçtiniz?" penceresi */
+.why-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+.why-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.why-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.why-option { justify-content: flex-start; }
+.why-note { gap: 10px; padding: 2px 0 4px; }
+.why-note textarea { resize: none; min-height: 84px; }
+.why-send {
+  align-self: flex-end;
+  min-width: 110px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+.why-send:disabled { opacity: 0.45; }
+:root[data-theme="light"] .why-close { background: rgba(17, 24, 39, 0.06); }

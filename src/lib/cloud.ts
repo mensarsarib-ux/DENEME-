@@ -336,6 +336,38 @@ export async function sendAdAttribution(session: Session, token: string, version
   return res.ok ? "done" : "retry";
 }
 
+/** Satın alma denemesi kaydı (public.purchase_events): denemenin sonucu ve vazgeçenin isteğe bağlı cevabı */
+export interface PurchaseEventRow {
+  event: string;
+  product?: string;
+  detail?: string;
+  reason?: string;
+  note?: string;
+  platform: string;
+  app_version: string;
+}
+
+/**
+ * Satın alma denemesini hesaba bağlı kaydeder (yalnızca ekleme; uygulama geri okumaz). Oturum yoksa ya da
+ * sunucuya ulaşılamazsa sessizce atlanır: satın alma akışını hiçbir zaman bekletmez ya da bozmaz.
+ */
+export async function logPurchaseEvent(row: PurchaseEventRow): Promise<void> {
+  try {
+    const session = loadSession();
+    if (!session) return;
+    const s = await fresh(session);
+    if (!s) return;
+    await call("/rest/v1/purchase_events", {
+      method: "POST",
+      token: s.accessToken,
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ ...row, user_id: s.userId }),
+    });
+  } catch {
+    // Kayıt yalnızca ölçüm içindir; hata kullanıcıya yansımaz
+  }
+}
+
 /**
  * Ekip üyesi için: işletme sahibinin paketi süresi dolmuş görünüyorsa sunucu sahibin aboneliğini Apple'a
  * yeniden sorar (sahip uygulamayı açmadan yenilenen abonelik üyelere de yansısın). Plan ya da null döner.
