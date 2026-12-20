@@ -328,3 +328,19 @@ html.is-site body { margin: 0; background: var(--bg); color: var(--text); font: 
 .site .yazi-cta:hover { border-color: var(--blue); }
 .site .bulunamadi { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; }
 @media (max-width: 640px) { .site .yazi { font-size: 1rem; } .site .yazi th, .site .yazi td { padding: 9px 10px; font-size: 0.88rem; } }
+
+/* Okunurluk (WCAG AA): açık zeminde mavi yazılar (bağlantı, "Ayrıntılar", bölüm üst başlığı) koyulaştırıldı,
+   kontrast 3,4'ten 5,2'ye çıktı. Koyu temada eski mavi kalır (koyu zeminde zaten yeterli). */
+html.is-site { --blue-ink: #1f6fb8; }
+@media (prefers-color-scheme: dark) { html.is-site { --blue-ink: var(--blue); } }
+.site .sec a:not(.btn):not(.store):not(.card),
+.site .sec .kicker,
+.site .sec .more,
+.site .sec .plan .btn-ghost,
+.site .sec .cmp thead th.us,
+.site .sec .faq summary::after,
+.site .cookie a { color: var(--blue-ink); }
+/* Fiyat rozeti: beyaz yazı yeşil zeminde okunsun diye markanın yeşilinin koyu tonu */
+.site .badge { background: #1d7f50; }
+/* Ana sayfada indirme düğmelerinin altındaki güven satırı */
+.site .store-note { margin: 12px 0 0; color: #b8c3d1; font-size: 0.9rem; }
