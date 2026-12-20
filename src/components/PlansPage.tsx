@@ -7,8 +7,8 @@ import { locale, t, getLanguage } from "../lib/i18n";
 import { SUPPORT_ICON } from "../lib/menu";
 import PageHeader from "./PageHeader";
 import { trackEvent } from "../lib/tapTrack";
-import { loadSession, logPurchaseEvent, type PurchaseEventRow } from "../lib/cloud";
-import { appVersion } from "../lib/version";
+import { loadSession } from "../lib/cloud";
+import { clearPurchaseStarted, logPurchase, markPurchaseStarted } from "../lib/purchaseLog";
 import WhySheet, { type WhyReason } from "./WhySheet";
 
 /** Paket kartları (en üst paket önce): fiyat yıllık TL, özellikler kısa ve açık cümlelerle */
@@ -23,7 +23,8 @@ const PLANS: {
   {
     id: "premium",
     tagline: "Sınır istemeyenler için",
-    price: 1299.99,
+    // Yalnızca mağaza fiyatı gelmezse Türkçede gösterilir (App Store'daki yıllık Premium fiyatı)
+    price: 1999.99,
     tone: "prem",
     badge: "SINIRSIZ",
     lines: [
@@ -160,11 +161,6 @@ function markWhyAsked() {
   }
 }
 
-/** Satın alma kaydı: hesaba bağlı (purchase_events); platform ve sürüm eklenir, hata sessizce atlanır */
-function logPurchase(event: string, extra: Omit<Partial<PurchaseEventRow>, "event" | "platform" | "app_version"> = {}) {
-  void logPurchaseEvent({ event, platform: Capacitor.getPlatform(), app_version: appVersion(), ...extra });
-}
-
 /** Satın alma hatasının türü (kayıt için): vazgeçme, onay bekleme, giriş yok, Apple/Google aktif abonelik göstermedi ya da hata */
 function purchaseOutcome(reason: string): string {
   if (/cancel/i.test(reason)) return "vazgecti";
@@ -181,12 +177,15 @@ export default function PlansPage({
   onPrivacy,
   onTerms,
   reason,
+  autoBuy,
 }: {
   onBack: () => void;
   onPrivacy: () => void;
   onTerms: () => void;
   /** Sınır uyarısından gelindiyse hangi sınırın dolduğunu anlatan metin */
   reason?: string | null;
+  /** Sınır penceresinde Premium seçeneğine basıldıysa: fiyatlar gelince o seçenekle satın alma bir kez kendiliğinden başlar */
+  autoBuy?: "yearly" | "monthly" | null;
 }) {
   // App Store'dan gelen fiyatlar (yalnızca yerel uygulamada); satın alma sürüyorsa düğmeler kilitlenir
   const [storePrices, setStorePrices] = useState<Record<string, string>>({});
@@ -218,6 +217,8 @@ export default function PlansPage({
 
   // Fiyatlar gelmezse düğmeler kilitli kalmasın: "Tekrar dene" ile yeniden istenir
   const [pricesFailed, setPricesFailed] = useState(false);
+  // Sınır penceresinden gelen satın alma yalnızca bir kez ve yalnızca ilk fiyat isteği başarılıysa başlar
+  const autoBuyUsed = useRef(false);
   function loadPrices() {
     setPricesFailed(false);
     loadProducts()
@@ -237,12 +238,24 @@ export default function PlansPage({
       })
       .catch((e: unknown) => {
         trackEvent("satin_alma", `fiyat_yok:${errText(e)}`);
+        autoBuyUsed.current = true;
         setPricesFailed(true);
         setMessage(t("Fiyatlar alınamadı; bağlantınızı kontrol edin."));
       });
   }
 
-  async function purchase(plan: Exclude<Plan, "free">, productId?: string) {
+  // Sınır penceresinde seçilen Premium seçeneği: fiyat gelince Apple / Google ödeme penceresi doğrudan açılır
+  useEffect(() => {
+    if (!autoBuy || autoBuyUsed.current || !PURCHASES_OPEN || shownPlan !== "free") return;
+    const productId = PREMIUM_OPTIONS[autoBuy];
+    if (!storePrices[productId]) return;
+    autoBuyUsed.current = true;
+    void purchase("premium", productId, "sinir_penceresi");
+    // purchase her çizimde yeniden tanımlanır; yalnızca fiyat ya da paket değişince bakılır
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoBuy, storePrices, shownPlan]);
+
+  async function purchase(plan: Exclude<Plan, "free">, productId?: string, source?: string) {
     if (busy) return;
     haptic("medium");
     setBusy(true);
@@ -250,7 +263,9 @@ export default function PlansPage({
     const which = productId === PREMIUM_OPTIONS.monthly ? "aylik" : productId === PREMIUM_OPTIONS.yearly ? "yillik" : plan;
     const product = productId ?? planProduct(plan);
     trackEvent("satin_alma", `basla:${which}`);
-    logPurchase("basla", { product });
+    // Kaynak (ör. sınır penceresi) yalnızca başlangıç kaydına yazılır; diğer kayıtlarda bu alan hata metnidir
+    logPurchase("basla", { product, ...(source ? { detail: source } : {}) });
+    markPurchaseStarted(product, which);
     try {
       await buyPlan(plan, productId);
       trackEvent("satin_alma", `basarili:${which}`);
@@ -282,6 +297,8 @@ export default function PlansPage({
         setMessage(`${t("Satın alma tamamlanamadı.")} ${reason}`);
       }
     } finally {
+      // Sonuç (başarı, vazgeçme ya da hata) kaydedildi: yarım kalan deneme işareti silinir
+      clearPurchaseStarted();
       setBusy(false);
     }
   }
@@ -377,8 +394,10 @@ export default function PlansPage({
                   <p className="paywall-tag">{twoOptions ? t("Yıllık abonelik · 12 ay sınırsız") : t(p.tagline)}</p>
                 </div>
                 <p className="paywall-price">
-                  {/* Fiyat App Store'dan geldiyse o gösterilir (ülkeye göre para birimi doğru olur) */}
-                  {(cardPriceId && storePrices[cardPriceId]) || (p.price === 0 ? freePrice(Object.values(storeAmounts)[0]?.currency) : price(p.price))}
+                  {/* Fiyat App Store'dan geldiyse o gösterilir (ülkeye göre para birimi doğru olur). Gelmediyse TL fiyatı
+                      yalnızca Türkçede yazılır; başka dilde mağaza başka para birimi kullanabileceği için yanlış tutar gösterilmez. */}
+                  {(cardPriceId && storePrices[cardPriceId]) ||
+                    (p.price === 0 ? freePrice(Object.values(storeAmounts)[0]?.currency) : getLanguage() === "tr" ? price(p.price) : "…")}
                   <small>{p.price === 0 ? t("sonsuza kadar") : t("yıllık")}</small>
                 </p>
               </div>

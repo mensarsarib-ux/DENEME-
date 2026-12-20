@@ -92,6 +92,25 @@ export async function loadProducts(): Promise<Product[]> {
   });
 }
 
+/**
+ * Sınır penceresindeki teklif için fiyatlar: uygulama açıkken bir kez istenir ve bellekte tutulur (pencere her
+ * açıldığında mağazaya tekrar sorulmaz). İstek başarısız olursa ya da boş dönerse bir sonraki çağrıda yeniden denenir.
+ */
+let cachedProducts: Promise<Product[]> | null = null;
+export function loadProductsCached(): Promise<Product[]> {
+  if (!cachedProducts) {
+    const request = loadProducts().then((products) => {
+      if (products.length === 0) throw new Error("bos");
+      return products;
+    });
+    cachedProducts = request;
+    request.catch(() => {
+      if (cachedProducts === request) cachedProducts = null;
+    });
+  }
+  return cachedProducts;
+}
+
 /** Seçilen paketi satın alır; Apple'dan gelen işlem sunucuda doğrulanır, plan ancak onaydan sonra açılır */
 export async function buyPlan(plan: Exclude<Plan, "free">, productId?: string): Promise<void> {
   // Ödeme alınmadan önce giriş kontrol edilir; paket hesaba bağlanacağı için giriş şarttır

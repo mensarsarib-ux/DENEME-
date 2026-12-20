@@ -5071,7 +5071,13 @@ a.action-btn:visited {
   color: #d9a441;
   font-size: 14px;
   font-weight: 700;
-  text-align: right;
+  /* Fiyatın altında durur: sağdan sola dillerde (Arapça) fiyat solda olduğu için "end" */
+  text-align: end;
+}
+/* Açık temada altın yazı beyaz zeminde soluk kalıyordu: aynı tonun koyusu (okunurluk) */
+:root[data-theme="light"] .paywall-permonth,
+:root[data-theme="light"] .paywall-card.is-yearly .paywall-tag {
+  color: #8a5f17;
 }
 
 /* Aylık seçenek: sayfanın altında, yıllığın önüne geçmeyen ikincil düğme */
@@ -5567,6 +5573,46 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 
 /* Paket sınırı penceresi: asıl düğme (Premium'u incele) belirgin, Vazgeç ikincil */
 .action-btn.limit-cta { justify-content: center; border-color: transparent; background: var(--blue); color: #fff; font-weight: 700; }
+
+/* Paket sınırı penceresi, teklifli düzen: yıllık Premium kartı paketler sayfasındakiyle aynı renk ve biçimde.
+   Küçük ekranda ve uzun dillerde taşmasın diye pencere ekran yüksekliğini aşarsa kendi içinde kayar. */
+.limit-sheet {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.limit-sheet .sheet-note { line-height: 1.45; }
+.limit-sheet .help-link {
+  align-self: center;
+  margin: 2px 0 0;
+  padding: 8px 16px;
+  font-weight: 600;
+}
+.limit-sheet.has-offer {
+  gap: 10px;
+  padding: 18px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.limit-sheet.has-offer .sheet-note {
+  padding-bottom: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+/* Rozet ("EN AVANTAJLI · %44 TASARRUF") kartın üst kenarına taşar; üstte yer bırakılır */
+.limit-offer {
+  margin-top: 12px;
+  padding: 16px 14px 14px;
+}
+.limit-offer .paywall-top { padding-top: 4px; }
+.limit-offer .paywall-permonth { margin: 4px 0 10px; }
+.limit-links { gap: 0 14px; }
+.limit-links .paywall-link {
+  padding: 4px 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* Başlıklar satırlara dengeli bölünür: uzun dillerde ve Japonca/Çincede son satırda tek sözcük ya da tek harf kalmaz */
 .intro-title,

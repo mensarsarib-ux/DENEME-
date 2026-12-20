@@ -46,7 +46,11 @@ import TeamMemberPage from "./components/TeamMemberPage";
 import type { TeamPerson } from "./lib/cloud";
 import { renameBusiness } from "./lib/cloud";
 import { migrateLocalWorkspaces } from "./lib/migrate";
-import { CURRENT_PLAN, LIMITS, canAddItem, canAddTab, onPlanChange, type Plan } from "./lib/plan";
+import { CURRENT_PLAN, LIMITS, canAddItem, canAddTab, onPlanChange, type LimitKind, type Plan } from "./lib/plan";
+import LimitSheet, { PricePrefetch } from "./components/LimitSheet";
+import { itemsLimitText, type LimitSubject } from "./lib/limitText";
+import { purchasesAvailable } from "./lib/purchases";
+import { reportUnfinishedPurchase } from "./lib/purchaseLog";
 import { syncPlanFromServer } from "./lib/entitlement";
 import { businessPlan, deleteMyAccount, pull, refreshOwnerPlan } from "./lib/cloud";
 import { businessList, listWorkspaces } from "./lib/storage";
@@ -92,8 +96,6 @@ import { clearStored, usePersistedState } from "./lib/storage";
 
 
 /** Açık olan ekran. Tüm sekmeler (müşteriler, tedarikçiler, özel sekmeler) ana ekranda açılır. */
-type LimitKind = "businesses" | "tabs" | "items" | "team";
-
 type View =
   | { name: "home" }
   | { name: "kasa"; account?: AccountId; back?: View }
@@ -276,6 +278,14 @@ export default function App() {
   // Paket sınırı uyarısı: hangi sınırın dolduğu ve paketler sayfasında gösterilecek neden
   const [limitNotice, setLimitNotice] = useState<LimitKind | null>(null);
   const [planReason, setPlanReason] = useState<LimitKind | null>(null);
+  // Kayıt sınırında listenin türü: uyarı "10 müşteri / tedarikçi / ürün / gider kalemi" diye yazılır
+  const [limitSubject, setLimitSubject] = useState<LimitSubject>("record");
+  // Sınır penceresinde Premium seçeneğine basıldıysa paketler sayfası o seçenekle ödemeyi kendisi başlatır
+  const [planAutoBuy, setPlanAutoBuy] = useState<"yearly" | "monthly" | null>(null);
+  // Önceki açılışta sonucu kaydedilemeyen satın alma denemesi varsa bir kez kaydedilir
+  useEffect(() => {
+    reportUnfinishedPurchase();
+  }, []);
   // Telefon numarası doğrulanmamış hesaplara doğrulama ekranı; "Şimdilik vazgeç" bugün için kapatır (günde bir kez)
   const [phonePrompt, setPhonePrompt] = useState(false);
   useEffect(() => {
@@ -906,6 +916,13 @@ export default function App() {
   /** Gider sekmelerindeki kalemler: satış/alış grafiklerine ve raporlarına karışmaz */
   const expenseIds = expensePartyIds(groups, parties);
   const expenseActive = isExpenseGroup(groups, currentTab);
+  /** Listenin kayıt türü (sınır metinleri için): özel sekmelerde genel "kayıt" kalır */
+  const subjectOf = (kind: PartyKind): LimitSubject =>
+    kind === "customer" ? "customer" : kind === "supplier" ? "supplier" : isExpenseGroup(groups, kind) ? "expense" : "record";
+  const tabSubject: LimitSubject = stockActive ? "product" : subjectOf(currentTab);
+  // Sınıra üç kayıt kala (kullanım notu görünür olunca) Premium fiyatları önceden istenir: sınır penceresi açılınca hazır olur.
+  // (Bu noktadan önce erken dönüşler olduğu için kanca burada değil, PricePrefetch bileşeninde çalışır.)
+  const prefetchPrices = showUsage && !memberBusinessId && CURRENT_PLAN === "free" && purchasesAvailable();
   const nonExpenseParties = parties.filter((p) => !expenseIds.has(p.id));
   const nonExpenseGroups = groups.filter((g) => g.type !== "expense");
   const tabs: TabInfo[] = [
@@ -1162,6 +1179,8 @@ export default function App() {
     // Ana ekrandan çıkarken son hâli saklanır; geri kaydırmada arkada görünsün
     if (view.name === "home") captureHome();
     setAddedId(null);
+    // Sınır penceresinden gelen "ödemeyi başlat" isteği yalnızca o anki paketler sayfası için geçerlidir
+    if (!(next.name === "menu" && next.page === "plans")) setPlanAutoBuy(null);
     setView(next);
   }
 
@@ -1175,7 +1194,7 @@ export default function App() {
    * Paket sınırı dolunca: sahip paketler sayfasına gider. Ekip üyesi paket alsa da işe yaramaz
    * (sınır yetkilinin paketine bağlı), bu yüzden üyeye durum anlatılır.
    */
-  function limitReached(kind: LimitKind = "items") {
+  function limitReached(kind: LimitKind = "items", subject: LimitSubject = tabSubject) {
     if (memberBusinessId) {
       window.alert(t("Bu işletmenin paket sınırına ulaşıldı. Daha fazlası için işletme yetkilisinin Premium'a geçmesi gerekir."));
       return;
@@ -1184,7 +1203,16 @@ export default function App() {
     if (kind !== "team") metaLimitReached();
     // Ürün ölçümü: uyarının kaç kez ve hangi sınırda gösterildiği (dokunma kaydı yalnızca basılan düğmeyi tutar)
     trackEvent("paket_siniri", `goster:${kind}`);
+    setLimitSubject(subject);
     setLimitNotice(kind);
+  }
+
+  /** Paketler sayfasını açar; sınır penceresinde Premium seçeneğine basıldıysa ödeme orada kendiliğinden başlar */
+  function openPlans(reason: LimitKind | null, autoBuy: "yearly" | "monthly" | null = null) {
+    setPlanReason(reason);
+    setLimitNotice(null);
+    go({ name: "menu", page: "plans" });
+    setPlanAutoBuy(autoBuy);
   }
 
   /** Hangi sınıra ulaşıldığını anlatan metin (uyarı penceresi ve paketler sayfasının üstünde aynı metin) */
@@ -1197,7 +1225,7 @@ export default function App() {
       case "tabs":
         return t("{n} sekme hakkınızı doldurdunuz. Sınırsız sekme için Premium'a geçin.", { n: n(p.tabs) });
       case "items":
-        return t("Sekme başına {n} kayıt hakkınızı doldurdunuz. Sınırsız kayıt için Premium'a geçin.", { n: n(p.itemsPerTab) });
+        return itemsLimitText(limitSubject, n(p.itemsPerTab));
       case "team":
         return t("Ekip kurmak için Premium'a geçin.");
     }
@@ -1314,7 +1342,7 @@ export default function App() {
           onDeleteMove={deleteMove}
           onQuickAddParty={(kind, name) => {
             if (!canAddItem(allOf(kind).length, limitPlan)) {
-              limitReached();
+              limitReached("items", subjectOf(kind));
               return null;
             }
             const party: Customer = { id: `${kind === "customer" ? "c" : "s"}${Date.now()}${Math.random().toString(36).slice(2, 6)}`, kind, name };
@@ -1437,7 +1465,7 @@ export default function App() {
               // Arşivden geri alınan kayıt da listedeki kayıt sınırına sayılır
               const kind = parties.find((p) => p.id === id)?.kind;
               if (kind && !canAddItem(allOf(kind).length, limitPlan)) {
-                limitReached();
+                limitReached("items", subjectOf(kind));
                 return;
               }
               setArchived(id, false);
@@ -1456,7 +1484,7 @@ export default function App() {
             onOpenParty={openParty}
             onNewParty={(kind) => {
               if (!canAddItem(allOf(kind).length, limitPlan)) {
-                limitReached();
+                limitReached("items", subjectOf(kind));
                 return;
               }
               setActiveTab(kind);
@@ -1520,6 +1548,7 @@ export default function App() {
               toHome();
             }}
             reason={planReason ? limitText(planReason) : null}
+            autoBuy={planAutoBuy}
             onPrivacy={() => go({ name: "menu", page: "privacy" })}
             onTerms={() => go({ name: "menu", page: "terms" })}
           />
@@ -1543,7 +1572,12 @@ export default function App() {
             businessId={effMembership?.role === "owner" ? effMembership.businessId : null}
             isMember={!!memberBusinessId}
             onOpen={setTeamPerson}
-            onPlans={() => limitReached("team")}
+            onPlans={() => {
+              // "Paketlere geç" düğmesi: paketler sayfası doğrudan açılır (üstte "Ekip kurmak için Premium'a geçin" yazar).
+              // Önceden sınır penceresi bu sayfada görünmüyor, kişi düğmeye tekrar tekrar basıyordu.
+              trackEvent("paket_siniri", "goster:team");
+              openPlans("team");
+            }}
             onBack={toHome}
           />
         ) : null;
@@ -1621,35 +1655,18 @@ export default function App() {
     <>
     {welcome === "plans" && (
       <div className="welcome-wrap">
-        <PlansPage onBack={() => setWelcome("off")} onPrivacy={() => undefined} onTerms={() => undefined} />
+        {/* Yasal bağlantılar Apple kuralı gereği çalışmalı: sayfa açılır, "Geri" ile bu karşılama ekranına dönülür */}
+        <PlansPage
+          onBack={() => setWelcome("off")}
+          onPrivacy={() => go({ name: "menu", page: "privacy" })}
+          onTerms={() => go({ name: "menu", page: "terms" })}
+        />
         <div className="welcome-bar">
           <button type="button" className="welcome-free" onClick={() => setWelcome("off")}>{t("Ücretsiz olarak devam et")}</button>
         </div>
       </div>
     )}
-    {limitNotice && (
-      <div className="action-backdrop phone-prompt-backdrop" onClick={() => setLimitNotice(null)}>
-        <div className="action-sheet is-centered phone-prompt-sheet" onClick={(e) => e.stopPropagation()}>
-          <h2 className="sheet-title">{t("Paket sınırına ulaştınız")}</h2>
-          <p className="sheet-note">{limitText(limitNotice)}</p>
-          <button
-            type="button"
-            className="limit-cta action-btn"
-            data-track={`limit-cta-${limitNotice}`}
-            onClick={() => {
-              setPlanReason(limitNotice);
-              setLimitNotice(null);
-              go({ name: "menu", page: "plans" });
-            }}
-          >
-            {t("Premium'u incele")}
-          </button>
-          <button type="button" className="help-link" data-track={`limit-vazgec-${limitNotice}`} onClick={() => setLimitNotice(null)}>
-            {t("Vazgeç")}
-          </button>
-        </div>
-      </div>
-    )}
+    <PricePrefetch active={prefetchPrices} />
     {phonePrompt && session && (
       <PhonePrompt
         session={session}
@@ -1729,10 +1746,11 @@ export default function App() {
           ? {
               used: tabUsed,
               max: tabMax,
+              subject: tabSubject,
               onOpen: () => {
-                // Hak tamamen dolduysa paketler sayfasının üstünde nedeni de yazar
-                setPlanReason(tabUsed >= tabMax ? "items" : null);
-                go({ name: "menu", page: "plans" });
+                // Hak tamamen dolduysa paketler sayfasının üstünde nedeni de yazar ("10 müşteri hakkınızı doldurdunuz…")
+                setLimitSubject(tabSubject);
+                openPlans(tabUsed >= tabMax ? "items" : null);
               },
             }
           : undefined
@@ -1745,9 +1763,10 @@ export default function App() {
         canCreateBusiness={canCreateBusiness}
         onNavigate={(page) => {
           setDrawerOpen(false);
-          // Menüden işletme eklenirken sınır dolmuşsa uyarı penceresi açılır
+          // Menüden işletme eklenirken sınır dolmuşsa uyarı penceresi açılır (ana ekrandaki gibi ölçülür)
           if ((page as string) === "limit:businesses") {
             metaLimitReached();
+            trackEvent("paket_siniri", "goster:businesses");
             setLimitNotice("businesses");
             return;
           }
@@ -1762,11 +1781,40 @@ export default function App() {
   );
   })();
 
-  if (!desktop) return screen;
+  // Paket sınırı penceresi her ekranın üstünde açılır: ana ekranın yanında Kişiler, Arşiv ve ürün sayfalarından da
+  // (önceden yalnızca ana ekranda çiziliyordu; diğer sayfalarda sınır dolunca hiçbir şey görünmüyordu)
+  const limitSheet = limitNotice ? (
+    <LimitSheet
+      key={limitNotice}
+      kind={limitNotice}
+      text={limitText(limitNotice)}
+      offer={limitNotice !== "team" && !memberBusinessId && CURRENT_PLAN === "free" && purchasesAvailable()}
+      onPlans={() => openPlans(limitNotice)}
+      onBuy={(option) => openPlans(limitNotice, option)}
+      onPrivacy={() => {
+        setLimitNotice(null);
+        go({ name: "menu", page: "privacy" });
+      }}
+      onTerms={() => {
+        setLimitNotice(null);
+        go({ name: "menu", page: "terms" });
+      }}
+      onClose={() => setLimitNotice(null)}
+    />
+  ) : null;
+
+  if (!desktop)
+    return (
+      <>
+        {screen}
+        {limitSheet}
+      </>
+    );
   // Geniş ekran: menü telefondaki gibi soldan açılır (sabit değil); ekranlar geniş düzende
   return (
     <div className="desk-shell">
       <main className="desk-main">{screen}</main>
+      {limitSheet}
     </div>
   );
 }

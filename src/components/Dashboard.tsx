@@ -15,6 +15,7 @@ import {
 import { money } from "../lib/format";
 import { findMatch, type MatchRange } from "../lib/search";
 import { BRAND, locale, t } from "../lib/i18n";
+import { usageText, type LimitSubject } from "../lib/limitText";
 import StatsCarousel from "./StatsCarousel";
 import Highlight from "./Highlight";
 import { PartyActionSheet, PartyRow } from "./PartyRow";
@@ -138,8 +139,8 @@ export default function Dashboard({
 }: {
   /** "Müşterilerinizi ekleyin" kartı (az müşterisi olan işletme sahibine); verilmezse gösterilmez */
   nextStep?: { onAdd: () => void; onDismiss: () => void };
-  /** Ücretsiz kullanım notu: etkin sekmede kullanılan ve toplam kayıt hakkı; verilmezse gösterilmez */
-  usage?: { used: number; max: number; onOpen: () => void };
+  /** Ücretsiz kullanım notu: etkin sekmede kullanılan ve toplam kayıt hakkı, listenin türü (metinde "müşteri", "ürün"… yazar); verilmezse gösterilmez */
+  usage?: { used: number; max: number; subject: LimitSubject; onOpen: () => void };
   /** Etkin sekme bir stok sekmesi mi */
   stockActive?: boolean;
   /** Etkin sekme bir gider sekmesi mi */
@@ -637,7 +638,7 @@ export default function Dashboard({
               usage.onOpen();
             }}
           >
-            <span>{t("Bu sekmede {max} kayıt hakkınızdan {n} tanesini kullandınız.", { max: usage.max, n: usage.used })}</span>
+            <span>{usageText(usage.subject, usage.used, usage.max)}</span>
             <b>{t("Premium'u incele")}</b>
           </button>
         )}

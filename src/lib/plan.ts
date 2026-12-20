@@ -39,6 +39,9 @@ export function onPlanChange(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
+/** Dolabilecek sınır türleri (uyarı penceresi ve paketler sayfasının üstündeki neden) */
+export type LimitKind = "businesses" | "tabs" | "items" | "team";
+
 /** Plan sınırları. Infinity = sınırsız. */
 export const LIMITS: Record<
   Plan,

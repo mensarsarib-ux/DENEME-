@@ -4,15 +4,17 @@ import { haptic } from "../lib/haptics";
 
 /**
  * "Neden vazgeçtiniz?" penceresi: Apple / Google ödeme penceresinde vazgeçen kişiye bir kez sorulur.
- * Hazır "pahalı" ya da "sonra" seçeneği bilerek yoktur: kolay bahane olup sonucu yanıltır. Fiyatı gerçekten
- * pahalı bulan kişi "Diğer"e kendisi yazar. Soru zorunlu değildir (✕ ile kapanır). İlk üç seçeneğin sırası
- * her açılışta karışır, "Diğer" hep en alttadır.
+ * Hazır "sonra" seçeneği bilerek yoktur: kolay bahane olup sonucu yanıltır. "Fiyat yüksek geldi" seçeneği
+ * vardır: olmadığında fiyatı pahalı bulan kişi "Önce denemek istiyorum"u seçiyor, bu da yanlışlıkla deneme
+ * talebi gibi okunuyordu. Soru zorunlu değildir (✕ ile kapanır). Hazır seçeneklerin sırası her açılışta
+ * karışır, "Diğer" hep en alttadır.
  */
-export type WhyReason = "denemek" | "odeme_yontemi" | "yanlislikla" | "diger";
+export type WhyReason = "denemek" | "odeme_yontemi" | "yanlislikla" | "fiyat" | "diger";
 
 const OPTIONS: { id: Exclude<WhyReason, "diger">; label: string }[] = [
   { id: "denemek", label: "Önce denemek istiyorum" },
   { id: "odeme_yontemi", label: "Ödeme yöntemim yok (kart vb.)" },
+  { id: "fiyat", label: "Fiyat yüksek geldi" },
   { id: "yanlislikla", label: "Yanlışlıkla bastım" },
 ];
 
