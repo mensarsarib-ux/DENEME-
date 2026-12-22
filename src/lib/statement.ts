@@ -36,6 +36,10 @@ export interface StatementInput {
   transactions: Transaction[];
   /** Dönem: YYYY-MM-DD ya da YYYY-MM-DDTHH:mm; ikisi de boşsa tüm hareketler. Bitiş dakikası dahildir. */
   range?: { from?: string; to?: string };
+  /** false: tarihlerin yanında saat yazılmaz (varsayılan: yazılır) */
+  showTime?: boolean;
+  /** Toplamın altına yazılan serbest not (satır sonları korunur); boşsa yazılmaz */
+  footnote?: string;
 }
 
 export interface StatementRow {
@@ -59,8 +63,8 @@ export interface StatementData {
   period: string;
 }
 
-/** İşlem tarihi, dilin kısa biçimiyle: Türkçede "22.10.26 13:15", İngilizcede "10/22/26, 13:15" */
-const dateText = (iso: string) => {
+/** İşlem tarihi, dilin kısa biçimiyle: Türkçede "22.10.26 13:15", İngilizcede "10/22/26, 13:15"; withTime false ise saatsiz */
+const dateText = (iso: string, withTime: boolean) => {
   const date = new Date(iso);
   // Yılı başa yazan dillerde (Japonca, Korece, Çince) iki haneli yıl gün sanılabilir: "26/07/24". Bu dillerde yıl dört hanelidir.
   let yearFirst = false;
@@ -70,9 +74,12 @@ const dateText = (iso: string) => {
   } catch {
     /* varsayılan: iki haneli yıl */
   }
-  return date
-    .toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: yearFirst ? "numeric" : "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    .replace(BIDI_MARKS, "");
+  const day = { day: "2-digit", month: "2-digit", year: yearFirst ? "numeric" : "2-digit" } as const;
+  return (
+    withTime
+      ? date.toLocaleString(locale(), { ...day, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      : date.toLocaleDateString(locale(), day)
+  ).replace(BIDI_MARKS, "");
 };
 
 /** Yön işaretleri (LRM, RLM, ALM): Arapça tarihlerde gelir; soldan sağa çizilen tabloda rakamların sırasını bozar */
@@ -95,11 +102,11 @@ const plain = (value: number) => {
  * Dönem sınırının ekrandaki yazısı: "01.12.2026" ya da saat seçildiyse "01.12.2026 09:30".
  * Başlangıçta 00:00, bitişte 23:59 günün tamamı demektir; saat yazılmaz.
  */
-const dayText = (stamp: string, edge: "from" | "to") => {
+const dayText = (stamp: string, edge: "from" | "to", withTime: boolean) => {
   const [day, time] = stamp.split("T");
   const [y, m, d] = day.split("-").map(Number);
   const date = new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "2-digit", month: "2-digit", year: "numeric" });
-  const whole = !time || (edge === "from" ? time === "00:00" : time === "23:59");
+  const whole = !withTime || !time || (edge === "from" ? time === "00:00" : time === "23:59");
   return whole ? date : `${date} ${time}`;
 };
 
@@ -117,7 +124,7 @@ const edgeTime = (stamp: string, edge: "from" | "to") => {
 
 /** Hareketleri tarih sırasıyla, yürüyen bakiyeyle hesaplar. Borç: satış ve ödeme (+), alacak: tahsilat ve alış (−). */
 
-export function buildStatement({ party, accounts, transactions, range }: StatementInput): StatementData {
+export function buildStatement({ party, accounts, transactions, range, showTime = true }: StatementInput): StatementData {
   const from = range?.from ? edgeTime(range.from, "from") : null;
   const to = range?.to ? edgeTime(range.to, "to") : null;
   const all = transactionsOf(transactions, party.id);
@@ -146,7 +153,7 @@ export function buildStatement({ party, accounts, transactions, range }: Stateme
     if (sign > 0) totalDebit += tx.amount;
     else totalCredit += tx.amount;
     rows.push({
-      date: dateText(tx.date),
+      date: dateText(tx.date, showTime),
       type: t(kindOf(tx)),
       account: tx.account ? t(accounts.find((a) => a.id === tx.account)?.name ?? "") : "",
       description: tx.description,
@@ -160,10 +167,10 @@ export function buildStatement({ party, accounts, transactions, range }: Stateme
     from === null && to === null
       ? t("Tüm hareketler")
       : from !== null && to === null
-        ? t("{date} tarihinden itibaren", { date: dayText(range!.from!, "from") })
+        ? t("{date} tarihinden itibaren", { date: dayText(range!.from!, "from", showTime) })
         : from === null && to !== null
-          ? t("{date} tarihine kadar", { date: dayText(range!.to!, "to") })
-          : `${dayText(range!.from!, "from")} – ${dayText(range!.to!, "to")}`;
+          ? t("{date} tarihine kadar", { date: dayText(range!.to!, "to", showTime) })
+          : `${dayText(range!.from!, "from", showTime)} – ${dayText(range!.to!, "to", showTime)}`;
 
   return { rows, totalDebit, totalCredit, balance, period };
 }
@@ -229,6 +236,36 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLin
     const kept = lines.slice(0, maxLines);
     kept[maxLines - 1] = kept[maxLines - 1].replace(/.{0,2}$/, "…");
     return kept;
+  }
+  return lines;
+}
+
+/**
+ * Serbest notu satırlara böler: kullanıcının satır sonları korunur. Satıra sığmayan uzun kelime (IBAN, bağlantı) ve
+ * boşluksuz yazılan diller (Japonca, Çince) harf harf bölünür, hiçbir harf atılmaz.
+ */
+function wrapNote(ctx: CanvasRenderingContext2D, note: string, width: number): string[] {
+  const fits = (s: string) => ctx.measureText(s).width <= width;
+  const lines: string[] = [];
+  for (const paragraph of note.split(/\r?\n/)) {
+    let line = "";
+    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+      const next = line ? `${line} ${word}` : word;
+      if (fits(next)) {
+        line = next;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = "";
+      for (const ch of word) {
+        if (line && !fits(line + ch)) {
+          lines.push(line);
+          line = "";
+        }
+        line += ch;
+      }
+    }
+    lines.push(line);
   }
   return lines;
 }
@@ -348,6 +385,26 @@ export async function renderStatement(input: StatementInput, links: PageLink[] =
   text(`${plain(data.totalDebit)}${data.totalCredit ? `  -${plain(data.totalCredit)}` : ""}`, miktarR, baseT, 19, INK, "600", "right");
   text(plain(data.balance), toplamR, baseT + 1, 25, data.balance < 0 ? "#c0392b" : INK, "600", "right");
   y += 60;
+
+  // Kullanıcının alt notu: toplamın altında; sayfaya sığmayan satırlar yeni sayfada sürer
+  const footnote = (input.footnote ?? "").trim();
+  if (footnote) {
+    const rtl = startsRtl(footnote);
+    const x = rtl ? W - M - 14 : col.date;
+    const lineH = 28;
+    ctx.font = `400 19px ${FONT}`;
+    const lines = wrapNote(ctx, footnote, W - 2 * M - 28);
+    // Başlık tek başına sayfa sonunda kalmasın: en az iki satırla birlikte sığmalı
+    if (y + 40 + lineH * Math.min(2, lines.length) > H - M - 40) newPageFn();
+    y += 34;
+    text(t("Not"), x, y, 19, INK, "600", rtl ? "right" : "left");
+    for (const line of lines) {
+      if (y + lineH > H - M - 40) newPageFn();
+      y += lineH;
+      if (line) text(line, x, y, 19, INK, "400", rtl ? "right" : "left");
+    }
+    y += 10;
+  }
 
   // Alt bilgi: toplam satırının altında, verilerden biraz uzakta; kayıt arttıkça onunla birlikte aşağı kayar.
   // Sayfaya sığmazsa yeni sayfanın başına geçer. Solda iki satır yazı, sağda QR kod.

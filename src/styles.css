@@ -2592,7 +2592,12 @@ a.action-btn {
 .crop-zoom input { flex: 1; accent-color: var(--blue); }
 
 /* Ekstre PDF penceresi */
-.statement-sheet { max-height: 90dvh; display: flex; flex-direction: column; gap: 10px; }
+/* Küçük telefonda içerik sığmazsa pencere kayar; ana düğme altta görünür kalır */
+.statement-sheet { max-height: 90dvh; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
+.statement-sheet > :not(.statement-preview) { flex: none; }
+/* Gölge, düğmenin altından kayan içeriği pencere rengiyle örter */
+.statement-sheet > .primary-btn { position: sticky; bottom: -4px; z-index: 2; box-shadow: 0 10px 0 #1b222b; }
+:root[data-theme="light"] .statement-sheet > .primary-btn { box-shadow: 0 10px 0 #fff; }
 .statement-preview {
   display: flex;
   flex-direction: column;
@@ -2605,6 +2610,15 @@ a.action-btn {
   background: #0d1117;
 }
 .statement-preview img { width: 100%; height: auto; border-radius: 4px; background: #fff; }
+.statement-options { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; }
+.statement-options > * { padding: 11px 14px; }
+.statement-options strong { font-size: 0.95rem; font-weight: 600; }
+.statement-note-btn { display: flex; flex-direction: column; gap: 2px; min-width: 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; text-align: start; }
+.statement-note-btn strong { color: var(--blue); }
+.statement-note-btn small { color: var(--muted); font-size: 0.82rem; }
+.statement-note-btn small.is-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statement-note { gap: 10px; }
+.statement-note textarea { resize: none; }
 .statement-actions { display: flex; gap: 8px; }
 .statement-actions .action-btn { flex: 1; justify-content: center; }
 
