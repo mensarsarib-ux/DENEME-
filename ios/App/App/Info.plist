@@ -54,7 +54,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSContactsUsageDescription</key>
-	<string>Hesabım lets you pick a contact to fill in customer, supplier or invite details. Only the contact you choose is used.</string>
+	<string>Hesabım lets you pick contacts to add as customers or suppliers, or to invite to your team. Only the contacts you choose are used.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Hesabım uses Face ID to unlock the app.</string>
 	<key>LSRequiresIPhoneOS</key>

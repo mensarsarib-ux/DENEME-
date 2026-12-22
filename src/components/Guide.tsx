@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { t } from "../lib/i18n";
 import { haptic } from "../lib/haptics";
 import { metaGuideDone } from "../lib/metaEvents";
+import { contactPickerAvailable } from "../lib/contacts";
 
 /**
  * İlk müşteri rehberi: yeni hesap açan kişiye ilk müşteriyi ve bir satışı adım adım gösterir.
@@ -12,9 +13,14 @@ import { metaGuideDone } from "../lib/metaEvents";
  * Atlanınca ya da bitince bir daha gösterilmez.
  */
 
-/** Rehberin durumu: aktif → bakiye (İLERİ'ye basıldı) → bitti */
+/**
+ * Rehberin durumu: aktif → bakiye (İLERİ'ye basıldı) → bitti. Uygulamada son adım yerine "kisiler" gelir:
+ * App, diğer müşterilerin rehberden seçildiği pencereyi açar ve kapanınca endGuide() ile rehberi bitirir.
+ */
 export const GUIDE_KEY = "hesabim:rehber";
-type GuideState = "aktif" | "bakiye" | "bitti";
+export type GuideState = "aktif" | "bakiye" | "kisiler" | "bitti";
+/** Rehber adımları bitti, sıra rehberden müşteri seçmede (App bu olayla pencereyi açar) */
+export const GUIDE_CONTACTS_EVENT = "hesabim:rehber-kisiler";
 
 function readState(): GuideState | null {
   try {
@@ -29,6 +35,12 @@ function writeState(s: GuideState) {
   } catch {
     /* depolama yoksa rehber bu oturumda kapanır */
   }
+}
+
+/** Rehberden müşteri seçme penceresi kapandı: rehber tamamen biter */
+export function endGuide() {
+  writeState("bitti");
+  window.dispatchEvent(new Event("hesabim:rehber-bitti"));
 }
 
 /** Yeni hesap açılınca rehberi başlatır; olay ile açık ekrandaki rehber de hemen başlar */
@@ -72,6 +84,8 @@ interface Step {
   radius?: number;
   /** Aydınlık alanın içinde ayrıca vurgulanan öğe (tutar yazılırken EKLE gibi) */
   focus?: Target;
+  /** "Rehberi atla" gösterilmez: ilk müşteri eklenene kadar (bir ad yazmak yeterlidir) */
+  noSkip?: boolean;
 }
 
 const q = (sel: string) => document.querySelector(sel);
@@ -121,14 +135,14 @@ function currentStep(finish: () => void): Step | null {
     const input = q("#customer-name") as HTMLInputElement | null;
     if (!input?.value.trim()) {
       return {
-        id: "ad", stage: 1, noTap: true, pad: 8,
+        id: "ad", stage: 1, noTap: true, pad: 8, noSkip: true,
         title: t("Müşterinizin adını yazın"),
         text: t("Örneğin bir firma ya da kişi adı. Telefon ve adres sonra da eklenebilir."),
         targets: [() => input?.closest(".field") ?? input],
       };
     }
     return {
-      id: "ekle-musteri", stage: 1, pad: 4, radius: 22, avoid: "#customer-name",
+      id: "ekle-musteri", stage: 1, noSkip: true, pad: 4, radius: 22, avoid: "#customer-name",
       title: t("Kaydetmek için {btn} düğmesine dokunun", { btn: t("EKLE") }),
       text: t("Müşteriniz ana sayfadaki listeye eklenecek."),
       targets: [".header-add"],
@@ -137,7 +151,7 @@ function currentStep(finish: () => void): Step | null {
 
   if (home && !cust) {
     return {
-      id: "arti", stage: 1, pad: 4, radius: 22,
+      id: "arti", stage: 1, noSkip: true, pad: 4, radius: 22,
       title: t("İlk müşterinizi ekleyin"),
       text: rich("{plus} düğmesine dokunun.", { plus: "+" }),
       targets: ['button[aria-label="' + t("Yeni müşteri ekle") + '"]'],
@@ -243,7 +257,7 @@ export default function Guide() {
   // Ekran ve kayıtlar değiştikçe adım yeniden hesaplanır (yalnızca rehber açıkken)
   useEffect(() => {
     // Rehber bittiyse (ya da atlandıysa) hiçbir şey izlenmez
-    if (state === "bitti") return;
+    if (state === "bitti" || state === "kisiler") return;
     const timer = window.setInterval(() => {
       const s = readState();
       if (s !== state) setStateRaw(s);
@@ -252,9 +266,22 @@ export default function Guide() {
     return () => window.clearInterval(timer);
   }, [state]);
 
-  if (!active || !state) return null;
-  const step = currentStep(() => finish(true));
-  if (!step) return null;
+  const step = active && state ? currentStep(() => finish(true)) : null;
+  // Uygulamada son adım: tebrik balonu yerine diğer müşterilerin rehberden seçildiği pencere açılır
+  const toContacts = step?.id === "bitis" && contactPickerAvailable();
+  useEffect(() => {
+    if (!toContacts) return;
+    // Önce müşterinin bakiyesi listede görünsün
+    const timer = window.setTimeout(() => {
+      metaGuideDone();
+      setState("kisiler");
+      window.dispatchEvent(new Event(GUIDE_CONTACTS_EVENT));
+    }, 700);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toContacts]);
+
+  if (!step || toContacts) return null;
   const rect = measure(step.targets);
   if (!rect) return null;
 
@@ -335,9 +362,11 @@ export default function Guide() {
         <h3 className="guide-title">{step.title}</h3>
         <p className="guide-text">{step.text}</p>
         <div className="guide-foot">
-          <button type="button" className="guide-skip" onClick={() => finish()}>
-            {t("Rehberi atla")}
-          </button>
+          {!step.noSkip && (
+            <button type="button" className="guide-skip" onClick={() => finish()}>
+              {t("Rehberi atla")}
+            </button>
+          )}
           {step.action && (
             <button
               type="button"

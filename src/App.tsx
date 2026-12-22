@@ -40,6 +40,7 @@ import TermsPage from "./components/TermsPage";
 import ArchivePage from "./components/ArchivePage";
 import NewBusinessPage from "./components/NewBusinessPage";
 import { trackEvent } from "./lib/tapTrack";
+import { haptic } from "./lib/haptics";
 import JoinBusinessPage from "./components/JoinBusinessPage";
 import TeamPage from "./components/TeamPage";
 import TeamMemberPage from "./components/TeamMemberPage";
@@ -83,7 +84,10 @@ import { getLanguage, locale, setLanguage, t, type Language } from "./lib/i18n";
 import { setDarkHeader } from "./lib/theme";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
 import IntroSlides, { introDone } from "./components/IntroSlides";
-import { GUIDE_KEY, startGuide } from "./components/Guide";
+import { endGuide, GUIDE_CONTACTS_EVENT, GUIDE_KEY, startGuide } from "./components/Guide";
+import { AddPartyChoice, ContactsResult, ContactsTrim, GuideContacts, type ContactsOutcome } from "./components/AddPartySheet";
+import { contactPickerAvailable, pickContacts } from "./lib/contacts";
+import { contactsToParties } from "./lib/bulkContacts";
 import { metaActive, metaLimitReached, metaRegistered } from "./lib/metaEvents";
 import { AD_ATTRIBUTION_KEY, adAttributionSupported, appleAdToken } from "./lib/adAttribution";
 import { sendAdAttribution } from "./lib/cloud";
@@ -102,7 +106,7 @@ type View =
   | { name: "menu"; page: MenuPage }
   | { name: "edit"; id: string; back: View }
   | { name: "party"; id: string; back?: View }
-  | { name: "new"; kind: PartyKind; pick?: boolean }
+  | { name: "new"; kind: PartyKind }
   | { name: "product"; id: string; back?: View }
   | { name: "newProduct"; tabId: string }
   | { name: "editProduct"; id: string; back: View };
@@ -223,6 +227,20 @@ export default function App() {
     const onGuideEnd = () => setGuideOver(true);
     window.addEventListener("hesabim:rehber-bitti", onGuideEnd);
     return () => window.removeEventListener("hesabim:rehber-bitti", onGuideEnd);
+  }, []);
+  // Rehberden toplu ekleme: + düğmesindeki seçim, ilk müşteri rehberinin son ekranı ve sonuç penceresi
+  const [addChoice, setAddChoice] = useState<PartyKind | null>(null);
+  const [guideContacts, setGuideContacts] = useState(() => readFlag(GUIDE_KEY) === "kisiler");
+  const [picking, setPicking] = useState(false);
+  const [contactsOutcome, setContactsOutcome] = useState<ContactsOutcome | null>(null);
+  /** Kalan haktan fazla kişi seçildi: hangilerinin ekleneceği sorulur */
+  const [contactsTrim, setContactsTrim] = useState<{ kind: PartyKind; people: Customer[]; duplicates: number; inGuide: boolean } | null>(null);
+  /** "Hepsini ekle" için Premium'a gidildiğinde kalan kişiler: bu oturumda Premium alınırsa kendiliğinden eklenir */
+  const [waitingContacts, setWaitingContacts] = useState<Customer[]>([]);
+  useEffect(() => {
+    const onContacts = () => setGuideContacts(true);
+    window.addEventListener(GUIDE_CONTACTS_EVENT, onContacts);
+    return () => window.removeEventListener(GUIDE_CONTACTS_EVENT, onContacts);
   }, []);
   // Önceki sürümlerden gelen oturumda telefondaki verinin sahibi bu hesaptır
   if (session && !dataOwner()) setDataOwner(session.userId);
@@ -412,6 +430,17 @@ export default function App() {
   // Paket değişince (satın alma, geri yükleme, sunucudan okuma) menü ve sınırlar hemen güncellenir
   const [, setPlanTick] = useState(0);
   useEffect(() => onPlanChange(() => setPlanTick((n) => n + 1)), []);
+  // Rehberden seçilip sınıra takılan kişiler, Premium alınınca listeye eklenir
+  const planNow = CURRENT_PLAN;
+  useEffect(() => {
+    if (planNow !== "premium" || waitingContacts.length === 0) return;
+    setParties((prev) => {
+      // Beklerken elle eklenmiş olan kişi ikinci kez yazılmaz
+      const known = new Set(prev.flatMap((p) => [p.id, `${p.kind}:${p.name}`]));
+      return [...prev, ...waitingContacts.filter((p) => !known.has(p.id) && !known.has(`${p.kind}:${p.name}`))];
+    });
+    setWaitingContacts([]);
+  }, [planNow, waitingContacts]);
   // Ortak işletmede (üye olarak) liste ve sekme sınırları işletme sahibinin paketine göre uygulanır
   const [ownerPlan, setOwnerPlan] = useState<Plan | null>(null);
   const memberBusinessId = effMembership?.role === "member" ? effMembership.businessId : null;
@@ -896,7 +925,7 @@ export default function App() {
   // İlk müşteri rehberi şu an ekranda mı (rehber sürerken ana sayfaya başka yönlendirme konmaz)
   const guideRunning = (() => {
     const s = readFlag(GUIDE_KEY);
-    return s === "aktif" || s === "bakiye";
+    return s === "aktif" || s === "bakiye" || s === "kisiler";
   })();
   // "Müşterilerinizi ekleyin" kartı: işletme sahibinin Müşteriler sekmesinde üçten az müşteri varken görünür
   const showNextStep =
@@ -1207,6 +1236,47 @@ export default function App() {
     setLimitNotice(kind);
   }
 
+  /** Sekmede kalan kayıt hakkı (Premium'da sonsuz) */
+  const roomIn = (kind: PartyKind) => Math.max(0, LIMITS[limitPlan ?? CURRENT_PLAN].itemsPerTab - allOf(kind).length);
+
+  /**
+   * Rehberden kişi seçtirir. Kalan haktan fazlası seçildiyse hiçbiri kendiliğinden atılmaz: hangilerinin
+   * ekleneceğini kullanıcı seçer. Seçimden vazgeçilirse açık pencere olduğu gibi kalır.
+   */
+  async function addFromContacts(kind: PartyKind, inGuide = false) {
+    if (picking) return;
+    setPicking(true);
+    const picked = await pickContacts();
+    setPicking(false);
+    if (!picked) return;
+    const { fresh, duplicates } = contactsToParties(picked, kind, allOf(kind));
+    setAddChoice(null);
+    // Ürün ölçümü: yalnızca sayı; ad ya da numara gönderilmez
+    trackEvent(inGuide ? "rehberden_tanitim" : "rehberden", `secilen:${picked.length}_yeni:${fresh.length}`);
+    if (fresh.length > roomIn(kind)) {
+      if (!memberBusinessId) metaLimitReached();
+      setContactsTrim({ kind, people: fresh, duplicates, inGuide });
+      return;
+    }
+    saveContacts(kind, fresh, duplicates, inGuide);
+  }
+
+  function saveContacts(kind: PartyKind, people: Customer[], duplicates: number, inGuide: boolean) {
+    if (people.length) {
+      setParties((prev) => [...prev, ...people]);
+      setActiveTab(kind);
+      haptic("success");
+    }
+    trackEvent(inGuide ? "rehberden_tanitim" : "rehberden", `eklenen:${people.length}`);
+    if (inGuide || duplicates || !people.length) setContactsOutcome({ added: people.length, duplicates });
+  }
+
+  /** Rehberin son ekranı kapandı: rehber biter (hesapsız denemede ardından telefon doğrulaması gelir) */
+  function finishGuideContacts() {
+    setGuideContacts(false);
+    endGuide();
+  }
+
   /** Paketler sayfasını açar; sınır penceresinde Premium seçeneğine basıldıysa ödeme orada kendiliğinden başlar */
   function openPlans(reason: LimitKind | null, autoBuy: "yearly" | "monthly" | null = null) {
     setPlanReason(reason);
@@ -1371,7 +1441,6 @@ export default function App() {
         accounts={accounts}
         groupName={t(group?.name ?? "")}
         existingNames={membersOf(kind).map((p) => p.name)}
-        autoPick={view.pick}
         onBack={() => setView({ name: "home" })}
         onSave={(party) => {
           setParties((prev) => [...prev, party]);
@@ -1724,6 +1793,11 @@ export default function App() {
           limitReached();
           return;
         }
+        // Cari hesapta (gider hariç) uygulamada iki seçenek sorulur; ilk müşteri rehberi sürerken doğrudan form açılır
+        if (!expenseActive && !guideRunning && contactPickerAvailable()) {
+          setAddChoice(currentTab);
+          return;
+        }
         go({ name: "new", kind: currentTab });
       }}
       onSelectTab={openTab}
@@ -1733,7 +1807,10 @@ export default function App() {
       nextStep={
         showNextStep
           ? {
-              onAdd: () => go({ name: "new", kind: "customer", pick: true }),
+              onAdd: () => {
+                if (contactPickerAvailable()) void addFromContacts("customer");
+                else go({ name: "new", kind: "customer" });
+              },
               onDismiss: () => {
                 writeFlag(NEXT_STEP_KEY, "1");
                 setNextStepHidden(true);
@@ -1803,11 +1880,68 @@ export default function App() {
     />
   ) : null;
 
+  const addSheets = (
+    <>
+      {addChoice && !limitNotice && (
+        <AddPartyChoice
+          title={addChoice === "customer" ? t("Yeni müşteri") : addChoice === "supplier" ? t("Yeni tedarikçi") : t("Yeni kayıt")}
+          busy={picking}
+          room={roomIn(addChoice)}
+          onContacts={() => void addFromContacts(addChoice)}
+          onManual={() => {
+            const kind = addChoice;
+            setAddChoice(null);
+            go({ name: "new", kind });
+          }}
+          onClose={() => setAddChoice(null)}
+        />
+      )}
+      {guideContacts && !contactsOutcome && !contactsTrim && (
+        <GuideContacts busy={picking} room={roomIn("customer")} onContacts={() => void addFromContacts("customer", true)} onLater={finishGuideContacts} />
+      )}
+      {contactsTrim && (
+        <ContactsTrim
+          people={contactsTrim.people}
+          room={roomIn(contactsTrim.kind)}
+          onAdd={(chosen) => {
+            setContactsTrim(null);
+            saveContacts(contactsTrim.kind, chosen, contactsTrim.duplicates, contactsTrim.inGuide);
+          }}
+          onPlans={
+            memberBusinessId || (cloudEnabled && !session)
+              ? undefined
+              : (chosen) => {
+                  // İşaretli kişiler şimdi eklenir, kalanlar Premium alınınca eklenir
+                  setParties((prev) => [...prev, ...chosen]);
+                  setActiveTab(contactsTrim.kind);
+                  setWaitingContacts(contactsTrim.people.filter((p) => !chosen.includes(p)));
+                  setContactsTrim(null);
+                  if (guideContacts) finishGuideContacts();
+                  setLimitSubject(subjectOf(contactsTrim.kind));
+                  openPlans("items");
+                }
+          }
+          onClose={() => setContactsTrim(null)}
+        />
+      )}
+      {contactsOutcome && (
+        <ContactsResult
+          outcome={contactsOutcome}
+          onClose={() => {
+            setContactsOutcome(null);
+            if (guideContacts) finishGuideContacts();
+          }}
+        />
+      )}
+    </>
+  );
+
   if (!desktop)
     return (
       <>
         {screen}
         {limitSheet}
+        {addSheets}
       </>
     );
   // Geniş ekran: menü telefondaki gibi soldan açılır (sabit değil); ekranlar geniş düzende
@@ -1815,6 +1949,7 @@ export default function App() {
     <div className="desk-shell">
       <main className="desk-main">{screen}</main>
       {limitSheet}
+      {addSheets}
     </div>
   );
 }

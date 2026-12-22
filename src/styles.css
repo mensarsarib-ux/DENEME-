@@ -2663,6 +2663,40 @@ a.action-btn {
   cursor: pointer;
 }
 
+/* Cari hesapta + düğmesi ve ilk müşteri rehberinin sonu: rehberden toplu ekleme */
+.add-party { gap: 12px; padding: 8px 18px calc(18px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; }
+.add-party > * { flex: none; }
+.add-party .sheet-title { margin: 4px 0 0; padding: 0; font-size: 1.3rem; line-height: 1.3; text-align: center; }
+.add-party .sheet-note { margin: 0 0 4px; padding: 0; font-size: 1rem; line-height: 1.45; text-align: center; }
+.add-party-mark { align-self: center; display: grid; place-items: center; width: 56px; height: 56px; margin-top: 6px; border-radius: 50%; background: color-mix(in srgb, #2fb67c 22%, transparent); }
+.add-party-mark svg { width: 30px; height: 30px; fill: none; stroke: #2fb67c; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.add-party-option {
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface-head); color: var(--text); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.add-party-option svg { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.add-party-option span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.add-party-option strong { font-size: 1.12rem; font-weight: 600; }
+.add-party-option small { font-size: 0.92rem; line-height: 1.35; opacity: 0.86; }
+.add-party-option.is-primary, .add-party-main { border-color: transparent; background: #2f7fc9; color: #fff; }
+.add-party-option:active, .add-party-main:active { filter: brightness(0.92); }
+.add-party-option:disabled { opacity: 0.6; }
+.add-party-main { width: 100%; min-height: 52px; padding: 13px 18px; border: 0; border-radius: 16px; font: inherit; font-size: 1.08rem; font-weight: 600; cursor: pointer; }
+.add-party-main.is-plain { border: 1px solid var(--line); background: transparent; color: var(--text); }
+.add-party-main:disabled { opacity: 0.5; }
+.add-party-list { flex: 0 1 auto !important; min-height: 120px; max-height: 44dvh; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; border: 1px solid var(--line); border-radius: 16px; }
+.add-party-list li + li { border-top: 1px solid var(--line); }
+.add-party-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 16px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 1.05rem; text-align: start; cursor: pointer; }
+.add-party-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.add-party-row i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 50%; box-sizing: border-box; }
+.add-party-row.is-on i { border-color: #2f7fc9; background: #2f7fc9; }
+.add-party-row i svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.add-party-row.is-locked { opacity: 0.5; }
+.add-party-count { margin: 0; color: var(--muted); font-size: 0.98rem; text-align: center; }
+.add-party-count.is-nudge { color: #e0a13c; }
+.add-party-link { width: 100%; padding: 8px; border: 0; background: transparent; color: var(--blue); font: inherit; font-size: 1.02rem; cursor: pointer; }
+.add-party-later { width: 100%; padding: 12px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 1.05rem; cursor: pointer; }
+
 /* Giriş / kayıt ekranı */
 /* Durum çubuğu alanı: içerik sayfanın üst kenarına taşmasın (viewport-fit=cover ile) */
 /* Kök alan ekranın tamamını sabit kaplar; iOS ana ekran uygulamasında alt boşluk kalmaz */

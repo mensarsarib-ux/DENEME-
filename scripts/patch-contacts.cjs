@@ -2,55 +2,114 @@
 // - Rehber izni istemeden Apple'ın kişi seçicisi açılır (seçici, yalnızca seçilen kişiyi uygulamaya verir).
 // - Seçilen kişiden yalnızca ad, şirket, telefonlar ve e-postalar okunur (okunmayan alana erişip çökmesin).
 // - Vazgeçilirse istek "cancelled" hatasıyla biter (aksi hâlde uygulama yanıt beklerken takılı kalır).
+// - "multiple" verilirse seçici çoklu seçimle açılır ve işaretlenen tüm kişiler "contacts" listesinde döner (izin yine istenmez).
 // npm install sonrasında çalışır; zaten değiştirildiyse dokunmaz.
 const fs = require("fs");
 const path = require("path");
+
+// Android: sistemin telefon numarası seçicisi açılır. Seçici, yalnızca seçilen numaranın satırını okuma hakkı verir;
+// rehber izni (READ_CONTACTS) gerekmez. Vazgeçilirse istek "cancelled" ile biter. Android'in seçicisi tek kişi verir.
+const javaPath = path.join(__dirname, "..", "node_modules", "@capacitor-community", "contacts", "android", "src", "main", "java", "getcapacitor", "community", "contacts", "ContactsPlugin.java");
+if (fs.existsSync(javaPath)) {
+  let java = fs.readFileSync(javaPath, "utf8");
+  if (!java.includes("HESABIM_PICKER")) {
+    const from = java.indexOf("    @PluginMethod\n    public void pickContact(PluginCall call) {");
+    const to = java.indexOf("    private void rejectCall(");
+    if (from < 0 || to < from) throw new Error("contacts: Android pickContact bulunamadı");
+    java =
+      java.slice(0, from) +
+      `    // HESABIM_PICKER: izin istemeyen kişi seçici
+    @PluginMethod
+    public void pickContact(PluginCall call) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+            startActivityForResult(call, intent, "pickContactResult");
+        } catch (Exception exception) {
+            rejectCall(call, exception);
+        }
+    }
+
+    @ActivityCallback
+    private void pickContactResult(PluginCall call, ActivityResult activityResult) {
+        if (call == null) return;
+        Uri uri = activityResult.getData() == null ? null : activityResult.getData().getData();
+        if (activityResult.getResultCode() != Activity.RESULT_OK || uri == null) {
+            call.reject("cancelled");
+            return;
+        }
+        String[] columns = new String[] {
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+            ContactsContract.CommonDataKinds.Phone.NUMBER
+        };
+        try (android.database.Cursor cursor = getContext().getContentResolver().query(uri, columns, null, null, null)) {
+            if (cursor == null || !cursor.moveToFirst()) {
+                call.reject("Contact not found.");
+                return;
+            }
+            String displayName = cursor.getString(0);
+            String number = cursor.getString(1);
+            JSObject name = new JSObject();
+            name.put("given", displayName == null ? "" : displayName);
+            JSObject phone = new JSObject();
+            phone.put("number", number == null ? "" : number);
+            com.getcapacitor.JSArray phones = new com.getcapacitor.JSArray();
+            phones.put(phone);
+            JSObject contact = new JSObject();
+            contact.put("name", name);
+            contact.put("phones", phones);
+            JSObject result = new JSObject();
+            result.put("contact", contact);
+            call.resolve(result);
+        } catch (Exception exception) {
+            rejectCall(call, exception);
+        }
+    }
+
+` +
+      java.slice(to);
+    fs.writeFileSync(javaPath, java);
+  }
+}
 
 const swiftPath = path.join(__dirname, "..", "node_modules", "@capacitor-community", "contacts", "ios", "Plugin", "ContactsPlugin.swift");
 if (!fs.existsSync(swiftPath)) process.exit(0);
 
 let swift = fs.readFileSync(swiftPath, "utf8");
-if (swift.includes("HESABIM_PICKER")) process.exit(0);
+if (swift.includes("HESABIM_PICKER_2")) process.exit(0);
 
 const start = swift.indexOf("    @objc func pickContact(_ call: CAPPluginCall) {");
-const end = swift.lastIndexOf("}");
-if (start < 0 || end < start) throw new Error("contacts: pickContact bulunamadı");
+if (start < 0) throw new Error("contacts: pickContact bulunamadı");
 
-const replacement = `    // HESABIM_PICKER: izin istemeyen kişi seçici
+const replacement = `    // HESABIM_PICKER_2: izin istemeyen kişi seçici (tek ya da çoklu)
     @objc func pickContact(_ call: CAPPluginCall) {
+        let multiple = call.getBool("multiple") ?? false
         DispatchQueue.main.async {
             self.bridge?.saveCall(call)
             self.pickContactCallbackId = call.callbackId
             let contactPicker = CNContactPickerViewController()
-            contactPicker.delegate = self
+            if multiple {
+                // Seçici, yalnızca çoklu seçim metodunu bilen bir temsilciyle açılınca onay kutuları gösterir
+                let delegate = HesabimMultiContactPicker { [weak self] contacts in
+                    guard let self = self, let saved = self.bridge?.savedCall(withID: self.pickContactCallbackId ?? "") else { return }
+                    if let contacts = contacts, !contacts.isEmpty {
+                        saved.resolve(["contacts": contacts.map { hesabimContactPayload($0) }])
+                    } else {
+                        saved.reject("cancelled")
+                    }
+                    self.bridge?.releaseCall(saved)
+                }
+                hesabimPickerDelegate = delegate
+                contactPicker.delegate = delegate
+            } else {
+                contactPicker.delegate = self
+            }
             self.bridge?.viewController?.present(contactPicker, animated: true)
         }
     }
 
     public func contactPicker(_ picker: CNContactPickerViewController, didSelect selectedContact: CNContact) {
         guard let call = self.bridge?.savedCall(withID: self.pickContactCallbackId ?? "") else { return }
-        var given = ""
-        var family = ""
-        var organization = ""
-        var phones: [String] = []
-        var emails: [String] = []
-        if selectedContact.isKeyAvailable(CNContactGivenNameKey) { given = selectedContact.givenName }
-        if selectedContact.isKeyAvailable(CNContactFamilyNameKey) { family = selectedContact.familyName }
-        if selectedContact.isKeyAvailable(CNContactOrganizationNameKey) { organization = selectedContact.organizationName }
-        if selectedContact.isKeyAvailable(CNContactPhoneNumbersKey) {
-            phones = selectedContact.phoneNumbers.map { $0.value.stringValue }
-        }
-        if selectedContact.isKeyAvailable(CNContactEmailAddressesKey) {
-            emails = selectedContact.emailAddresses.map { String($0.value) }
-        }
-        call.resolve([
-            "contact": [
-                "name": ["given": given, "family": family],
-                "organization": ["company": organization],
-                "phones": phones.map { ["number": $0] },
-                "emails": emails.map { ["address": $0] }
-            ]
-        ])
+        call.resolve(["contact": hesabimContactPayload(selectedContact)])
         self.bridge?.releaseCall(call)
     }
 
@@ -59,7 +118,54 @@ const replacement = `    // HESABIM_PICKER: izin istemeyen kişi seçici
         call.reject("cancelled")
         self.bridge?.releaseCall(call)
     }
+}
+
+/// Seçici temsilciyi zayıf tutar; pencere açıkken silinmesin diye burada saklanır
+private var hesabimPickerDelegate: HesabimMultiContactPicker?
+
+private class HesabimMultiContactPicker: NSObject, CNContactPickerDelegate {
+    private let done: ([CNContact]?) -> Void
+
+    init(done: @escaping ([CNContact]?) -> Void) {
+        self.done = done
+    }
+
+    func contactPicker(_ picker: CNContactPickerViewController, didSelect contacts: [CNContact]) {
+        done(contacts)
+        hesabimPickerDelegate = nil
+    }
+
+    func contactPickerDidCancel(_ picker: CNContactPickerViewController) {
+        done(nil)
+        hesabimPickerDelegate = nil
+    }
+}
+
+/// Seçilen kişiden yalnızca ad, şirket, telefonlar ve e-postalar okunur
+private func hesabimContactPayload(_ contact: CNContact) -> [String: Any] {
+    var given = ""
+    var family = ""
+    var organization = ""
+    var phones: [String] = []
+    var emails: [String] = []
+    if contact.isKeyAvailable(CNContactGivenNameKey) { given = contact.givenName }
+    if contact.isKeyAvailable(CNContactFamilyNameKey) { family = contact.familyName }
+    if contact.isKeyAvailable(CNContactOrganizationNameKey) { organization = contact.organizationName }
+    if contact.isKeyAvailable(CNContactPhoneNumbersKey) {
+        phones = contact.phoneNumbers.map { $0.value.stringValue }
+    }
+    if contact.isKeyAvailable(CNContactEmailAddressesKey) {
+        emails = contact.emailAddresses.map { String($0.value) }
+    }
+    return [
+        "name": ["given": given, "family": family],
+        "organization": ["company": organization],
+        "phones": phones.map { ["number": $0] },
+        "emails": emails.map { ["address": $0] }
+    ]
+}
 `;
 
-swift = swift.slice(0, start) + replacement + swift.slice(end);
+// Metot, dosyanın son metodudur; sınıfın kapanışı yeni metnin içindedir (yardımcılar sınıfın dışında durur)
+swift = swift.slice(0, start) + replacement;
 fs.writeFileSync(swiftPath, swift);
