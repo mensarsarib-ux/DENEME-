@@ -3,6 +3,7 @@ import { noteStatementShared } from "../lib/review";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { saveViaViewer } from "../lib/saveFile";
+import { shareNativeFile } from "../lib/shareFile";
 import WheelDate, { stampText, todayIso } from "./WheelDate";
 import { createStatementPdf, type StatementInput, type StatementPdf } from "../lib/statement";
 
@@ -108,12 +109,15 @@ export default function StatementSheet({
   const canShareFile = !!file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
 
   /**
-   * Paylaş / Kaydet: önce Claude'un dosya kaydetme penceresi (iOS uygulamasında paylaşım sayfası),
+   * Paylaş / Kaydet: telefon uygulamasında yerel paylaşım penceresi. Tarayıcıda önce Claude'un dosya kaydetme penceresi,
    * olmazsa tarayıcının paylaşımı, o da olmazsa indirme bağlantısı.
    */
   async function share() {
     if (!file || !pdf || !url) return;
     haptic("light");
+    const native = await shareNativeFile(pdf.filename, pdf.blob, input.party.name);
+    if (native === "shared") noteStatementShared();
+    if (native !== "unavailable") return;
     const viewer = await saveViaViewer(pdf.filename, pdf.blob);
     if (viewer !== "unavailable") return;
     if (canShareFile) {
