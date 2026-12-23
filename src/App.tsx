@@ -85,6 +85,7 @@ import { setDarkHeader } from "./lib/theme";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
 import IntroSlides, { introDone } from "./components/IntroSlides";
 import { endGuide, GUIDE_CONTACTS_EVENT, GUIDE_KEY, startGuide } from "./components/Guide";
+import { funnelDone, funnelStep } from "./lib/funnel";
 import { AddPartyChoice, ContactsResult, ContactsTrim, GuideContacts, type ContactsOutcome } from "./components/AddPartySheet";
 import { contactPickerAvailable, pickContacts, readContacts, type ContactBook, type PickedContact } from "./lib/contacts";
 import { contactsToParties, listedIn } from "./lib/bulkContacts";
@@ -840,6 +841,8 @@ export default function App() {
           window.history.replaceState(null, "", window.location.pathname);
         }}
         onSession={(next, info) => {
+          // Ölçüm: ilk kurulum üyelikle ya da mevcut hesaba girişle tamamlandı (yalnızca adım adı gönderilir)
+          funnelDone(info?.isNew ? "uye_oldu" : "giris_yapildi");
           // Oturum süresi dolduğu için çıkış yapılmadan giriş ekranına dönülmüş olabilir: telefondaki veri
           // başka bir hesaba aitse silinir ve uygulama temiz açılır (oturum kayıtlı kalır)
           if (dataOwner() && dataOwner() !== next.userId) {
@@ -1293,6 +1296,7 @@ export default function App() {
   /** Rehberin son ekranı kapandı: rehber biter (hesapsız denemede ardından telefon doğrulaması gelir) */
   function finishGuideContacts() {
     setGuideContacts(false);
+    funnelStep("rehber_bitti:kisiler", false);
     endGuide();
   }
 

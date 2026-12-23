@@ -98,8 +98,9 @@ function schedule() {
 /**
  * Dokunma dışı bir olay kaydı (ör. SMS hatası): ekran adı ve kısa bir açıklama. Kişisel veri yazılmaz;
  * çağıran taraf telefon numarası gibi bilgileri ayıklayıp gönderir.
+ * urgent: kayıt beklemeden gönderilir (uygulamadan çıkılmak üzereyken kaybolmaması gereken adımlar için).
  */
-export function trackEvent(screen: string, element: string) {
+export function trackEvent(screen: string, element: string, urgent = false) {
   if (!URL_BASE || !ANON) return;
   try {
     let version = "web";
@@ -117,7 +118,8 @@ export function trackEvent(screen: string, element: string) {
       viewport_w: Math.min(4000, Math.max(1, Math.round(window.innerWidth || 1))),
       app_version: version.slice(0, 20),
     });
-    schedule();
+    if (urgent) void flush();
+    else schedule();
   } catch {
     /* kayıt hatası uygulamayı etkilemesin */
   }

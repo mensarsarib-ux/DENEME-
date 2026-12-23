@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { funnelStart, funnelStep } from "../lib/funnel";
 import { getLanguage, LANGUAGES, t } from "../lib/i18n";
 
 /** Tanıtım tamamlandı işareti (cihaz başına; ilk açılışta bir kez gösterilir) */
@@ -89,12 +90,21 @@ export default function IntroSlides({ onDone }: { onDone: (signin?: boolean) => 
   const startX = useRef<number | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
+  // Ölçüm: tanıtım açıldı ve kaçıncı karta gelindi (kurulum başına birer kez; kişisel veri gönderilmez)
+  useEffect(() => {
+    funnelStart();
+  }, []);
+  useEffect(() => {
+    if (index > 0) funnelStep(`tanitim_kart:${index + 1}`, false);
+  }, [index]);
+
   function go(next: number) {
     if (next < 0 || next >= SLIDES.length) return;
     setIndex(next);
   }
 
   function finish(signin = false) {
+    funnelStep(signin ? "tanitim_bitti:giris" : last ? "tanitim_bitti:basla" : "tanitim_bitti:atla", false);
     markIntroDone();
     onDone(signin);
   }

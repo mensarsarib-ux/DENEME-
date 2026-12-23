@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { funnelStep } from "../lib/funnel";
 import { t } from "../lib/i18n";
 import { haptic } from "../lib/haptics";
 import { metaGuideDone } from "../lib/metaEvents";
@@ -237,9 +238,12 @@ export default function Guide() {
     writeState(s);
     setStateRaw(s);
   };
+  // Ölçüm için: ekrandaki son rehber adımı (rehber atlanınca hangi adımda bırakıldığı kaydedilir)
+  const stepId = useRef<string | null>(null);
   /** Rehber biter: completed yalnızca son adımdaki İLERİ ile gelindiyse true (atlanınca false) */
   const finish = (completed = false) => {
     haptic("light");
+    funnelStep(completed ? "rehber_bitti:tamam" : `rehber_bitti:atla:${stepId.current ?? ""}`, false);
     setState("bitti");
     if (completed) metaGuideDone();
     // Açılış kartı (App) bu olayla çıkar
@@ -267,6 +271,13 @@ export default function Guide() {
   }, [state]);
 
   const step = active && state ? currentStep(() => finish(true)) : null;
+  // Ölçüm: ilk kurulumda rehberin hangi adımına gelindi (kurulum başına birer kez; kişisel veri gönderilmez)
+  const shownStep = step?.id ?? null;
+  useEffect(() => {
+    if (!shownStep) return;
+    stepId.current = shownStep;
+    funnelStep(`rehber:${shownStep}`);
+  }, [shownStep]);
   // Uygulamada son adım: tebrik balonu yerine diğer müşterilerin rehberden seçildiği pencere açılır
   const toContacts = step?.id === "bitis" && contactPickerAvailable();
   useEffect(() => {
@@ -274,6 +285,7 @@ export default function Guide() {
     // Önce müşterinin bakiyesi listede görünsün
     const timer = window.setTimeout(() => {
       metaGuideDone();
+      funnelStep("rehber_kisiler");
       setState("kisiler");
       window.dispatchEvent(new Event(GUIDE_CONTACTS_EVENT));
     }, 700);

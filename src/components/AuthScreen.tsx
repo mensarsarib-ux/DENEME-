@@ -25,7 +25,8 @@ import {
 import { haptic } from "../lib/haptics";
 import { getLanguage, t } from "../lib/i18n";
 import { legalBase } from "../lib/platform";
-import { codeBySms, confirmSmsCode, hasPendingCode, resendWait, sendSmsCode, smsErrorText } from "../lib/phoneVerify";
+import { funnelStep } from "../lib/funnel";
+import { codeBySms, codeChannel, confirmSmsCode, hasPendingCode, resendWait, sendSmsCode, SmsError, smsErrorText } from "../lib/phoneVerify";
 import { Svg } from "./Icon";
 import PhoneField from "./PhoneField";
 import { DEVICE_LIMIT_NOTICE_KEY } from "../lib/cloud";
@@ -231,6 +232,27 @@ export default function AuthScreen({
   const forgotPhone = normalizePhone(forgotPhoneInput) ?? "";
   const strongEnough = password.length >= 6;
 
+  // Ölçüm: ilk kurulumda hangi hesap ekranına gelindi (kurulum başına birer kez; kişisel veri gönderilmez)
+  useEffect(() => {
+    funnelStep(
+      screen === "biz-first"
+        ? "isletme_adi"
+        : screen === "login"
+          ? mode === "verify"
+            ? "telefon"
+            : "telefon_kayit"
+          : screen === "signin-phone"
+            ? "giris_telefon"
+            : screen === "login-sms"
+              ? "kod_ekrani"
+              : screen === "invite"
+                ? "davet"
+                : screen === "reg-business"
+                  ? "isletme_adi_son"
+                  : `ekran:${screen}`,
+    );
+  }, [screen, mode]);
+
   function go(next: Screen) {
     haptic("light");
     // Giriş yap ekranlarından gelindiyse SMS kodu ekranının geri düğmesi oraya döner
@@ -400,6 +422,8 @@ export default function AuthScreen({
 
   /** Telefon adımı: aynı numaraya kod az önce gittiyse yeniden gönderilmez, kod ekranına dönülür */
   async function startSms(to: string, codeScreen: SmsScreen) {
+    const measured = codeScreen === "login-sms";
+    if (measured) funnelStep("telefon_gonder", false);
     if (smsTo === to && resendIn > 0) {
       go(codeScreen);
       return;
@@ -417,6 +441,7 @@ export default function AuthScreen({
     if (codeScreen === "forgot-sms") setResetPhoneToken(null);
     if ((smsFails[to] ?? 0) >= 2) {
       haptic("warning");
+      if (measured) funnelStep("kod_hata:cok_deneme", false);
       setError(t("Bu numaraya şu an kod gönderilemiyor. Birkaç dakika sonra tekrar deneyin."));
       return;
     }
@@ -424,8 +449,10 @@ export default function AuthScreen({
     setError(null);
     try {
       await sendSms(to, codeScreen);
+      if (measured) funnelStep(`kod_istendi:${codeChannel() === "firebase" ? "firebase" : codeBySms() ? "sms" : "wa"}`, false);
     } catch (e) {
       haptic("warning");
+      if (measured) funnelStep(`kod_hata:${e instanceof SmsError ? e.code : "bilinmeyen"}`, false);
       setSmsFails((m) => ({ ...m, [to]: (m[to] ?? 0) + 1 }));
       setError(smsErrorText(e));
     } finally {
@@ -582,6 +609,7 @@ export default function AuthScreen({
       case "biz-first":
         if (!business.trim()) return;
         haptic("success");
+        funnelStep("isletme_adi_yazildi", false);
         onTrial?.(business.trim());
         return;
       case "reg-business":
@@ -598,10 +626,14 @@ export default function AuthScreen({
         const codeScreen = screen;
         setBusy(true);
         setError(null);
+        if (codeScreen === "login-sms") funnelStep("kod_yazildi", false);
         try {
           await smsVerified(await confirmSmsCode(code), codeScreen);
         } catch (e) {
           haptic("warning");
+          if (codeScreen === "login-sms") {
+            funnelStep(`kod_yanlis:${e instanceof CloudError || e instanceof SmsError ? e.code : "bilinmeyen"}`, false);
+          }
           setError(e instanceof CloudError ? describe(e) : smsErrorText(e));
         } finally {
           setBusy(false);
@@ -616,6 +648,7 @@ export default function AuthScreen({
     if (resendIn > 0) return;
     if (isSmsScreen(screen)) {
       if (!smsTo || busy) return;
+      if (screen === "login-sms") funnelStep("kod_tekrar", false);
       setBusy(true);
       setError(null);
       try {

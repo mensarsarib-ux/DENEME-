@@ -9,12 +9,15 @@ import { applyTheme } from "./lib/theme";
 import { initLanguage } from "./lib/i18n";
 import { keepAppFixedWhileKeyboard } from "./lib/keepScroll";
 import { initTapTrack } from "./lib/tapTrack";
+import { initFunnel } from "./lib/funnel";
 import { initInstall } from "./lib/install";
 
 // Tema ilk çizimden önce uygulanır ki ekran bir an yanlış renkte görünmesin
 applyTheme();
 keepAppFixedWhileKeyboard();
 initTapTrack();
+// İlk kurulum adımlarının ölçümü (yalnızca yeni kurulumlarda kayıt gönderir)
+initFunnel();
 // Bilgisayarda "uygulama olarak yükle" (yalnızca web)
 initInstall();
 
