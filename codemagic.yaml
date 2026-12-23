@@ -358,7 +358,10 @@ workflows:
     scripts:
       - name: Python paketleri
         script: python3 -m pip install --quiet pyjwt cryptography || python3 -m pip install --quiet --break-system-packages pyjwt cryptography
-      - name: Sürüm sayfası (YENI_SURUM verildiyse yoksa açılır)
+      - name: İncelemedeki sürümü geri çek (yalnızca GERI_CEK=1 ise)
+        script: |
+          if [ "$GERI_CEK" = "1" ]; then python3 scripts/asc_inceleme.py geri-cek; else echo "GERI_CEK verilmedi; atlandı."; fi
+      - name: Sürüm sayfası (YENI_SURUM verildiyse açılır ya da numarası değiştirilir)
         script: python3 scripts/asc_inceleme.py surum-ac
       - name: Mağaza metinleri ve yenilikler
         script: python3 scripts/asc_metadata.py yukle
