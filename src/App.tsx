@@ -86,8 +86,9 @@ import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
 import IntroSlides, { introDone } from "./components/IntroSlides";
 import { endGuide, GUIDE_CONTACTS_EVENT, GUIDE_KEY, startGuide } from "./components/Guide";
 import { AddPartyChoice, ContactsResult, ContactsTrim, GuideContacts, type ContactsOutcome } from "./components/AddPartySheet";
-import { contactPickerAvailable, pickContacts } from "./lib/contacts";
-import { contactsToParties } from "./lib/bulkContacts";
+import { contactPickerAvailable, pickContacts, readContacts, type ContactBook, type PickedContact } from "./lib/contacts";
+import { contactsToParties, listedIn } from "./lib/bulkContacts";
+import ContactList from "./components/ContactList";
 import { metaActive, metaLimitReached, metaRegistered } from "./lib/metaEvents";
 import { AD_ATTRIBUTION_KEY, adAttributionSupported, appleAdToken } from "./lib/adAttribution";
 import { sendAdAttribution } from "./lib/cloud";
@@ -232,6 +233,8 @@ export default function App() {
   const [addChoice, setAddChoice] = useState<PartyKind | null>(null);
   const [guideContacts, setGuideContacts] = useState(() => readFlag(GUIDE_KEY) === "kisiler");
   const [picking, setPicking] = useState(false);
+  /** iPhone'da rehber izni varsa açılan aramalı liste */
+  const [contactBook, setContactBook] = useState<(ContactBook & { kind: PartyKind; inGuide: boolean }) | null>(null);
   const [contactsOutcome, setContactsOutcome] = useState<ContactsOutcome | null>(null);
   /** Kalan haktan fazla kişi seçildi: hangilerinin ekleneceği sorulur */
   const [contactsTrim, setContactsTrim] = useState<{ kind: PartyKind; people: Customer[]; duplicates: number; inGuide: boolean } | null>(null);
@@ -1240,15 +1243,31 @@ export default function App() {
   const roomIn = (kind: PartyKind) => Math.max(0, LIMITS[limitPlan ?? CURRENT_PLAN].itemsPerTab - allOf(kind).length);
 
   /**
-   * Rehberden kişi seçtirir. Kalan haktan fazlası seçildiyse hiçbiri kendiliğinden atılmaz: hangilerinin
-   * ekleneceğini kullanıcı seçer. Seçimden vazgeçilirse açık pencere olduğu gibi kalır.
+   * Rehberden kişi seçtirir. iPhone'da izin varsa aramalı liste açılır (sınırdan fazlası orada işaretlenemez);
+   * izin yoksa ve Android'de sistemin kişi seçicisi açılır. Seçimden vazgeçilirse açık pencere olduğu gibi kalır.
    */
-  async function addFromContacts(kind: PartyKind, inGuide = false) {
+  async function addFromContacts(kind: PartyKind, inGuide = false, systemPicker = false) {
     if (picking) return;
     setPicking(true);
+    const book = systemPicker ? null : await readContacts();
+    if (book) {
+      setPicking(false);
+      // Ürün ölçümü: yalnızca liste açıldı mı; rehberden hiçbir bilgi gönderilmez
+      trackEvent(inGuide ? "rehberden_tanitim" : "rehberden", `liste:${book.access}`);
+      setContactBook({ ...book, kind, inGuide });
+      return;
+    }
     const picked = await pickContacts();
     setPicking(false);
-    if (!picked) return;
+    if (picked) takeContacts(picked, kind, inGuide);
+  }
+
+  /**
+   * Seçilen kişileri kayda çevirir. Kalan haktan fazlası seçildiyse (sistemin seçicisi sınır koyamaz) hiçbiri
+   * kendiliğinden atılmaz: hangilerinin ekleneceğini kullanıcı seçer.
+   */
+  function takeContacts(picked: PickedContact[], kind: PartyKind, inGuide: boolean) {
+    setContactBook(null);
     const { fresh, duplicates } = contactsToParties(picked, kind, allOf(kind));
     setAddChoice(null);
     // Ürün ölçümü: yalnızca sayı; ad ya da numara gönderilmez
@@ -1898,6 +1917,48 @@ export default function App() {
       )}
       {guideContacts && !contactsOutcome && !contactsTrim && (
         <GuideContacts busy={picking} room={roomIn("customer")} onContacts={() => void addFromContacts("customer", true)} onLater={finishGuideContacts} />
+      )}
+      {contactBook && (
+        <ContactList
+          title={t("Rehberden ekle")}
+          book={contactBook}
+          room={roomIn(contactBook.kind)}
+          listed={listedIn(allOf(contactBook.kind))}
+          busy={picking}
+          limitText={
+            memberBusinessId
+              ? t("Bu işletmenin paket sınırına ulaşıldı. Daha fazlası için işletme yetkilisinin Premium'a geçmesi gerekir.")
+              : itemsLimitText(subjectOf(contactBook.kind), String(LIMITS[limitPlan ?? CURRENT_PLAN].itemsPerTab))
+          }
+          onAdd={(chosen) => takeContacts(chosen, contactBook.kind, contactBook.inGuide)}
+          onLimit={() => {
+            if (!memberBusinessId) metaLimitReached();
+            trackEvent("rehberden", "sinir");
+          }}
+          onPlans={
+            memberBusinessId || (cloudEnabled && !session)
+              ? undefined
+              : (chosen, blocked) => {
+                  // İşaretli kişiler şimdi eklenir; sınıra takılan kişi Premium alınınca eklenir
+                  const { kind } = contactBook;
+                  const { fresh } = contactsToParties([...chosen, blocked], kind, allOf(kind));
+                  const now = fresh.slice(0, roomIn(kind));
+                  setContactBook(null);
+                  setAddChoice(null);
+                  if (now.length) {
+                    setParties((prev) => [...prev, ...now]);
+                    trackEvent("rehberden", `eklenen:${now.length}`);
+                  }
+                  setActiveTab(kind);
+                  setWaitingContacts(fresh.slice(now.length));
+                  if (guideContacts) finishGuideContacts();
+                  setLimitSubject(subjectOf(kind));
+                  openPlans("items");
+                }
+          }
+          onSystemPicker={() => void addFromContacts(contactBook.kind, contactBook.inGuide, true)}
+          onClose={() => setContactBook(null)}
+        />
       )}
       {contactsTrim && (
         <ContactsTrim

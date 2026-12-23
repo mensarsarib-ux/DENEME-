@@ -1,5 +1,7 @@
 // @capacitor-community/contacts eklentisinin "rehberden seç" metodunu iOS'ta değiştirir:
 // - Rehber izni istemeden Apple'ın kişi seçicisi açılır (seçici, yalnızca seçilen kişiyi uygulamaya verir).
+//   İzin verilmişse uygulama kendi aramalı listesini kullanır (getContacts); bu seçici izinsiz yol olarak kalır.
+// - Kullanıcı yalnızca bazı kişileri paylaştıysa (iOS 18 "limited") rehber okunabilir ve durum "limited" olarak bildirilir.
 // - Seçilen kişiden yalnızca ad, şirket, telefonlar ve e-postalar okunur (okunmayan alana erişip çökmesin).
 // - Vazgeçilirse istek "cancelled" hatasıyla biter (aksi hâlde uygulama yanıt beklerken takılı kalır).
 // - "multiple" verilirse seçici çoklu seçimle açılır ve işaretlenen tüm kişiler "contacts" listesinde döner (izin yine istenmez).
@@ -75,12 +77,37 @@ const swiftPath = path.join(__dirname, "..", "node_modules", "@capacitor-communi
 if (!fs.existsSync(swiftPath)) process.exit(0);
 
 let swift = fs.readFileSync(swiftPath, "utf8");
-if (swift.includes("HESABIM_PICKER_2")) process.exit(0);
+if (swift.includes("HESABIM_PICKER_3")) process.exit(0);
+if (swift.includes("HESABIM_PICKER")) throw new Error("contacts: eski yama bulundu; node_modules/@capacitor-community/contacts silinip yeniden kurulmalı");
+
+// iOS 18 "limited" izni (değeri 4): eklentinin bu sürümü tanımıyor, reddedilmiş sayıyordu
+const LIMITED = "CNContactStore.authorizationStatus(for: .contacts).rawValue == 4";
+for (const [from, to] of [
+  [
+    `            permissionState = "granted"
+        @unknown default:
+            permissionState = "prompt"`,
+    `            permissionState = "granted"
+        default:
+            permissionState = ${LIMITED} ? "limited" : "prompt"`,
+  ],
+  [
+    `            return true
+        @unknown default:
+            return false`,
+    `            return true
+        default:
+            return ${LIMITED}`,
+  ],
+]) {
+  if (swift.split(from).length !== 2) throw new Error("contacts: izin durumu bölümü bulunamadı");
+  swift = swift.replace(from, to);
+}
 
 const start = swift.indexOf("    @objc func pickContact(_ call: CAPPluginCall) {");
 if (start < 0) throw new Error("contacts: pickContact bulunamadı");
 
-const replacement = `    // HESABIM_PICKER_2: izin istemeyen kişi seçici (tek ya da çoklu)
+const replacement = `    // HESABIM_PICKER_3: izin istemeyen kişi seçici (tek ya da çoklu)
     @objc func pickContact(_ call: CAPPluginCall) {
         let multiple = call.getBool("multiple") ?? false
         DispatchQueue.main.async {

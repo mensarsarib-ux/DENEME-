@@ -1,3 +1,3 @@
 /* Face ID izin penceresinde görünen açıklama */
 "NSFaceIDUsageDescription" = "Hesabım usa Face ID para desbloquear la app.";
-"NSContactsUsageDescription" = "Hesabım usa el contacto que elijas para completar los datos de cliente, proveedor o invitación. Solo se usa ese contacto.";
+"NSContactsUsageDescription" = "Para que puedas buscar en tus contactos y añadir personas como clientes o proveedores. Tus contactos se quedan en tu teléfono y solo se guardan las personas que elijas.";

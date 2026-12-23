@@ -1,3 +1,3 @@
 /* Face ID izin penceresinde görünen açıklama */
 "NSFaceIDUsageDescription" = "O Hesabım usa o Face ID para desbloquear o app.";
-"NSContactsUsageDescription" = "O Hesabım usa o contato escolhido para preencher dados de cliente, fornecedor ou convite. Apenas esse contato é usado.";
+"NSContactsUsageDescription" = "Para você buscar nos seus contatos e adicionar pessoas como clientes ou fornecedores. Seus contatos ficam no telefone, e só as pessoas escolhidas são salvas.";

@@ -13,7 +13,10 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Hesabım Muhasebe" />
   <meta property="og:description" content="Veresiye, cari hesap ve kasa tek uygulamada. iPhone'da ücretsiz." />
-  <meta property="og:url" content="https://hesabimmuhasebe.com/indir.html" />
+  <meta property="og:url" content="https://hesabimmuhasebe.com/indir" />
+  <meta property="og:image" content="https://hesabimmuhasebe.com/site/paylasim.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <link rel="icon" href="/logo.svg" />
   <style>
     :root {
@@ -42,6 +45,12 @@
     .get a { display: inline-block; line-height: 0; }
     .get img { height: 40px; width: auto; display: block; }
     .get .note { font-size: 13px; color: var(--secondary); }
+    /* Android'de App Store bağlantısı açılmaz; yerine sürüm durumu yazar */
+    .android .get { display: none; }
+    .soon { display: none; margin: 24px 0 8px; padding: 14px 16px; border-radius: 12px; background: var(--card); text-align: center; }
+    .soon strong { display: block; font-size: 17px; }
+    .soon span { display: block; margin-top: 4px; font-size: 15px; color: var(--secondary); }
+    .android .soon { display: block; }
 
     .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: -.08px; color: var(--secondary); margin: 28px 16px 6px; }
     .group { background: var(--card); border-radius: 10px; overflow: hidden; }
@@ -80,6 +89,9 @@
     .footer a { color: var(--accent); text-decoration: none; margin: 0 6px; }
     a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
   </style>
+  <script>
+    if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("android");
+  </script>
 </head>
 <body>
   <main>
@@ -94,6 +106,10 @@
         </a>
         <span class="hint">Rozete dokunun, uygulama App Store'da açılır</span>
         <span class="note">Ücretsiz · iPhone için</span>
+      </div>
+      <div class="soon">
+        <strong>Android sürümü hazırlanıyor</strong>
+        <span>Çok yakında Google Play'de. Şu an iPhone'da App Store'dan indirebilirsiniz.</span>
       </div>
     </header>
 
@@ -136,12 +152,19 @@
     </details>
     <details class="group">
       <summary>Android'de var mı?</summary>
-      <p class="answer">Şu an yalnızca iPhone'da.</p>
+      <p class="answer">Android sürümü hazırlanıyor ve çok yakında Google Play'de olacak. Şu an iPhone'da App Store'dan indirebilirsiniz.</p>
     </details>
 
     <footer class="footer">
       <a href="/destek">Destek</a> · <a href="/gizlilik">Gizlilik</a> · <a href="/kullanim-kosullari">Koşullar</a> · <a href="/kvkk">KVKK</a>
     </footer>
   </main>
+  <script>
+    // Uygulama mağazası bağlantısı (itms-apps) yalnızca Apple cihazlarında açılır; bilgisayarda web sayfası açılsın
+    if (!/iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent)) {
+      var a = document.querySelector(".get a");
+      if (a) a.href = "https://apps.apple.com/tr/app/id6826814944";
+    }
+  </script>
 </body>
 </html>

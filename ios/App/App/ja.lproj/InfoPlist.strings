@@ -1,3 +1,3 @@
 /* Face ID izin penceresinde görünen açıklama */
 "NSFaceIDUsageDescription" = "Hesabım はアプリのロック解除に Face ID を使用します。";
-"NSContactsUsageDescription" = "Hesabım は選択した連絡先を使って顧客・仕入先・招待の情報を入力します。選択した連絡先だけが使われます。";
+"NSContactsUsageDescription" = "連絡先を検索し、顧客や仕入先として追加する人を選ぶために使います。連絡先は端末に残り、選んだ人だけが保存されます。";

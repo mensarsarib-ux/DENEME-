@@ -6,6 +6,9 @@ import { haptic } from "../lib/haptics";
 import { MENU_ITEMS, SUPPORT_ICON, type MenuPage } from "../lib/menu";
 import { CURRENT_PLAN, LIMITS, PLAN_NAME, canAddBusiness, canUseTeam, planName, switchLabel } from "../lib/plan";
 
+/** "Esnaf arkadaşına öner" simgesi: paylaş */
+const RECOMMEND_ICON = "M12 15V4M8 7.5L12 3.5l4 4M7 11H5.5v9h13v-9H17";
+
 /** Sabit menüdeki "Ana sayfa" simgesi */
 const HOME_ICON = "M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10";
 
@@ -17,6 +20,7 @@ import { activeWorkspace, switchWorkspace } from "../lib/storage";
 import { STORE_ICON } from "./BusinessPlus";
 import { appVersion } from "../lib/version";
 import { canInstall, onInstallChange, promptInstall } from "../lib/install";
+import { recommendApp } from "../lib/recommend";
 
 /**
  * Soldan açılan yarı genişlikte menü penceresi. Seçenekler: işletme profili, hesaplarım, raporlar,
@@ -55,6 +59,8 @@ export default function MenuDrawer({
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const [bizOpen, setBizOpen] = useState(false);
+  /** Paylaşım penceresi açılamadığında öneri mesajı panoya kopyalandı */
+  const [copied, setCopied] = useState(false);
   const currentId = activeWorkspace();
   const [closing, setClosing] = useState(false);
   // Bilgisayarda tarayıcı izin verdiyse "Uygulamayı bilgisayara yükle" satırı görünür
@@ -230,6 +236,21 @@ export default function MenuDrawer({
               <span className="drawer-label">{t("Uygulamayı bilgisayara yükle")}</span>
             </button>
           )}
+          <button
+            type="button"
+            className="drawer-item"
+            data-track="oner"
+            onClick={() => {
+              haptic("light");
+              setCopied(false);
+              void recommendApp().then((r) => setCopied(r === "copied"));
+            }}
+          >
+            <Svg d={RECOMMEND_ICON} />
+            <span className="drawer-label">{t("Esnaf arkadaşına öner")}</span>
+            <span className="drawer-chevron" aria-hidden="true">›</span>
+          </button>
+          {copied && <p className="drawer-note" role="status">{t("Mesaj kopyalandı.")}</p>}
           <button type="button" className="drawer-item" onClick={() => open("support")}>
             <Svg d={SUPPORT_ICON} />
             <span className="drawer-label">{t("Destek al")}</span>

@@ -1,3 +1,3 @@
 /* Face ID izin penceresinde görünen açıklama */
 "NSFaceIDUsageDescription" = "Hesabım ऐप अनलॉक करने के लिए Face ID का उपयोग करता है।";
-"NSContactsUsageDescription" = "Hesabım ग्राहक, आपूर्तिकर्ता या आमंत्रण की जानकारी भरने के लिए आपका चुना हुआ संपर्क उपयोग करता है। केवल वही संपर्क उपयोग होता है।";
+"NSContactsUsageDescription" = "ताकि आप अपने संपर्कों में खोजकर लोगों को ग्राहक या आपूर्तिकर्ता के रूप में जोड़ सकें। संपर्क फ़ोन में ही रहते हैं, केवल चुने हुए लोग सहेजे जाते हैं।";

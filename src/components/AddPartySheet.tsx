@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { t } from "../lib/i18n";
 import { haptic } from "../lib/haptics";
-import { multiContactPicker } from "../lib/contacts";
+import { contactsDenied, multiContactPicker, openAppSettings } from "../lib/contacts";
 import type { Customer } from "../data/mock";
 
 function Svg({ d }: { d: string }) {
@@ -26,29 +26,50 @@ function Sheet({ label, onClose, children }: { label: string; onClose?: () => vo
   );
 }
 
-/** room: sekmede kalan kayıt hakkı (Premium'da sonsuz); baştan söylenir ki kişi fazlasını seçmesin */
+/**
+ * room: sekmede kalan kayıt hakkı (Premium'da sonsuz); baştan söylenir ki kişi fazlasını seçmesin.
+ * Rehber izni reddedildiyse seçim Apple'ın aramasız listesiyle yine çalışır; altında izni açma bağlantısı çıkar.
+ */
 function ContactsButton({ busy, room, onClick }: { busy: boolean; room: number; onClick: () => void }) {
+  const [denied, setDenied] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void contactsDenied().then((d) => {
+      if (alive) setDenied(d);
+    });
+    return () => {
+      alive = false;
+    };
+    // İzin penceresi seçim başlarken açılır; seçim bitince durum yeniden okunur
+  }, [busy]);
   return (
-    <button
-      type="button"
-      className="add-party-option is-primary"
-      data-track="rehberden-ekle"
-      disabled={busy}
-      onClick={() => {
-        haptic("light");
-        onClick();
-      }}
-    >
-      <Svg d={CONTACTS_ICON} />
-      <span>
-        <strong>{t("Rehberden ekle")}</strong>
-        {multiContactPicker() && (
-          <small>
-            {Number.isFinite(room) ? t("En fazla {n} kişi seçebilirsiniz.", { n: room }) : t("Birden fazla kişi seçebilirsiniz.")}
-          </small>
-        )}
-      </span>
-    </button>
+    <>
+      <button
+        type="button"
+        className="add-party-option is-primary"
+        data-track="rehberden-ekle"
+        disabled={busy}
+        onClick={() => {
+          haptic("light");
+          onClick();
+        }}
+      >
+        <Svg d={CONTACTS_ICON} />
+        <span>
+          <strong>{t("Rehberden ekle")}</strong>
+          {multiContactPicker() && (
+            <small>
+              {Number.isFinite(room) ? t("En fazla {n} kişi seçebilirsiniz.", { n: room }) : t("Birden fazla kişi seçebilirsiniz.")}
+            </small>
+          )}
+        </span>
+      </button>
+      {denied && (
+        <button type="button" className="add-party-link" data-track="rehber-izin-ac" onClick={openAppSettings}>
+          {t("Rehberde arama yapmak için Kişiler iznini açın")}
+        </button>
+      )}
+    </>
   );
 }
 

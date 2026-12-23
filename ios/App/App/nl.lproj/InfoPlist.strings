@@ -1,3 +1,3 @@
 /* Face ID izin penceresinde görünen açıklama */
 "NSFaceIDUsageDescription" = "Hesabım gebruikt Face ID om de app te ontgrendelen.";
-"NSContactsUsageDescription" = "Hesabım gebruikt het gekozen contact om klant-, leverancier- of uitnodigingsgegevens in te vullen. Alleen dat contact wordt gebruikt.";
+"NSContactsUsageDescription" = "Zodat je in je contacten kunt zoeken en mensen als klant of leverancier kunt toevoegen. Je contacten blijven op je telefoon, alleen de gekozen personen worden opgeslagen.";

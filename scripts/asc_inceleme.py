@@ -69,6 +69,14 @@ def main(mode):
         d = detail["attributes"]
         print(f"İnceleme bilgisi: iletişim {'var' if d.get('contactEmail') else 'YOK'} · demo hesap gerekli={d.get('demoAccountRequired')} · "
               f"demo kullanıcı {'var' if d.get('demoAccountName') else 'yok'} · not {'var' if d.get('notes') else 'yok'}")
+        # INCELEME_NOTU verildiyse inceleme ekibine not olarak eklenir (mevcut notun sonuna; zaten varsa yazılmaz)
+        extra = os.environ.get("INCELEME_NOTU", "").strip()
+        if mode == "gonder" and extra and extra not in (d.get("notes") or ""):
+            notes = ((d.get("notes") or "").rstrip() + "\n\n" + extra).strip()
+            if len(notes) > 4000:
+                raise SystemExit("İnceleme notu 4000 karakteri aşıyor; gönderilmedi.")
+            api.call("PATCH", f"/appStoreReviewDetails/{detail['id']}", {"data": {"type": "appStoreReviewDetails", "id": detail["id"], "attributes": {"notes": notes}}})
+            print("✓ İnceleme notu eklendi")
     else:
         print("İnceleme bilgisi: YOK")
     if mode == "geri-cek":
