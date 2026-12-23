@@ -12,6 +12,13 @@ const PHONE_NUMBER_ID = "1481441048382966";
 
 const enc = new TextEncoder();
 
+/** Mesajdaki bu düğmeye basana bir kez otomatik yanıt gider (gizli değer: WA_ACCESS_TOKEN) */
+const ASK_BUTTON = "Soru sor";
+const ASK_REPLY = "Merhaba, sorunuzu buraya yazabilirsiniz. Gün içinde yanıtlayacağız.\n\nHesabım Muhasebe";
+
+// Secret değerleri panoya yapıştırılırken başta/sonda boşluk ya da satır sonu kalabilir: kırpılır
+const env = (k: string) => (Deno.env.get(k) ?? "").trim();
+
 async function validSignature(raw: ArrayBuffer, header: string | null, secret: string): Promise<boolean> {
   if (!header?.startsWith("sha256=")) return false;
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -59,11 +66,26 @@ function textOf(m: WaMessage): string | null {
   );
 }
 
+/** Otomatik yanıt; hata olursa yalnızca günlüğe yazılır, bildirimin işlenmesini etkilemez */
+async function sendAskReply(to: string) {
+  try {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${PHONE_NUMBER_ID}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env("WA_ACCESS_TOKEN")}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: ASK_REPLY } }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.log(`wa-webhook: otomatik yanit gonderilemedi ${r.status}`);
+  } catch (e) {
+    console.log(`wa-webhook: otomatik yanit hatasi ${(e as Error).name}`);
+  }
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
 
   if (req.method === "GET") {
-    const token = Deno.env.get("WA_VERIFY_TOKEN");
+    const token = env("WA_VERIFY_TOKEN");
     if (
       token &&
       url.searchParams.get("hub.mode") === "subscribe" &&
@@ -76,7 +98,7 @@ Deno.serve(async (req) => {
 
   if (req.method !== "POST") return new Response("method", { status: 405 });
 
-  const secret = Deno.env.get("WA_APP_SECRET");
+  const secret = env("WA_APP_SECRET");
   const raw = await req.arrayBuffer();
   if (!secret || !(await validSignature(raw, req.headers.get("x-hub-signature-256"), secret))) {
     console.log("wa-webhook: imza gecersiz ya da WA_APP_SECRET yok");
@@ -127,6 +149,8 @@ Deno.serve(async (req) => {
     const { error } = await admin.from("wa_messages").insert(row);
     // 23505: Meta aynı mesajı tekrar iletti, zaten kayıtlı
     if (error && error.code !== "23505") console.log(`wa-webhook: kayit hatasi ${error.message}`);
+    // Yalnızca yeni kaydedilen düğme basışına yanıt verilir (Meta aynı bildirimi tekrar iletirse yeniden gitmez)
+    if (!error && row.direction === "in" && row.type === "button" && row.body === ASK_BUTTON && row.wa_from) await sendAskReply(String(row.wa_from));
   }
 
   // Meta tekrar denemesin diye her zaman 200
