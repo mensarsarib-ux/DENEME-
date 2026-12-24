@@ -6123,7 +6123,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   padding: 10px 0 calc(env(safe-area-inset-bottom, 0px) + 21px);
   border-radius: 28px 28px 0 0;
   /* Renkler uygulamanın temasından gelir (koyu, açık ve renkli temalarda uyumlu) */
-  background: var(--surface-head);
+  background: var(--surface);
   box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.45);
   color: var(--text);
   animation: calc-up 0.24s cubic-bezier(0.2, 0.9, 0.25, 1) both;
@@ -6175,7 +6175,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 999px;
   color: var(--text);
   font: inherit;
   font-size: 34px;
@@ -6193,8 +6193,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   animation: calc-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
   animation-delay: calc(var(--i) * 9ms);
 }
-.calc-key.is-num { background: color-mix(in srgb, var(--text) 10%, var(--surface-head)); }
-.calc-key.is-fn { background: color-mix(in srgb, var(--text) 24%, var(--surface-head)); font-size: 35px; }
+.calc-key.is-num { background: color-mix(in srgb, var(--text) 5%, var(--surface-head)); }
+.calc-key.is-fn { background: color-mix(in srgb, var(--text) 12%, var(--surface-head)); font-size: 35px; }
 .calc-key.is-op { background: var(--accent-fill, var(--blue)); color: #fff; }
 .calc-key.is-num.is-down { background: color-mix(in srgb, var(--text) 34%, var(--surface-head)); transition-duration: 0s; }
 .calc-key.is-fn.is-down { background: color-mix(in srgb, var(--text) 48%, var(--surface-head)); transition-duration: 0s; }
