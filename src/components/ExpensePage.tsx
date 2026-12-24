@@ -7,6 +7,7 @@ import { ACCENT } from "../lib/accents";
 import { haptic } from "../lib/haptics";
 import { locale, t } from "../lib/i18n";
 import { Svg } from "./Icon";
+import Calculator, { CalcButton } from "./Calculator";
 import { isRecurring, nextDate } from "../data/recurring";
 import { formatYmd, recurText } from "./NewCustomerPage";
 import { parseAmount } from "../lib/amount";
@@ -92,6 +93,9 @@ export default function ExpensePage({
 }) {
   const [kind, setKind] = useState<ExpenseKind>("GİDER");
   const [amount, setAmount] = useState("");
+  // Hesap makinesi: toplam satırının altındaki yuvarlak düğmeyle açılır
+  const [calcOpen, setCalcOpen] = useState(false);
+  const descRef = useRef<HTMLTextAreaElement>(null);
   const [keypadOpen, setKeypadOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   useEffect(() => {
@@ -491,13 +495,35 @@ export default function ExpensePage({
         {entries.length === 0 && <li className="tx-empty">{t("Henüz gider yok. Tutarı yazıp EKLE'ye dokunun.")}</li>}
       </ul>
 
-      <div className="tx-total expense-total">
+      <div className="tx-total expense-total has-calc">
         <span>{t("TOPLAM GİDER")}</span>
         <strong>{money.format(allTotal)}</strong>
         {unpaid > 0 && (
           <span className="expense-unpaid">{t("Ödenecek {amount}", { amount: money.format(unpaid) })}</span>
         )}
+        <CalcButton onOpen={() => setCalcOpen(true)} />
       </div>
+      {calcOpen && (
+        <Calculator
+          // Giderde türler ÖDENDİ ve ÖDENECEK'tir; bir kayıt düzenlenirken türü değişmez
+          options={(editing ? [kind] : KINDS).map((k) => ({ id: k, label: t(KIND_LABEL[k]), color: KIND_ACCENT[k].color }))}
+          initial={kind}
+          groupLabel={t("İşlem türü")}
+          onUse={(result, id) => {
+            const digits = currencyDecimals();
+            const rounded = Math.round(result * 10 ** digits) / 10 ** digits;
+            if (!editing) setKind(id as ExpenseKind);
+            setAmount(String(rounded).replace(".", ","));
+            setCalcOpen(false);
+            // Dokunuş bittikten sonra giriş paneli açılır ve açıklama alanı seçilir
+            window.setTimeout(() => {
+              setKeypadOpen(true);
+              requestAnimationFrame(() => requestAnimationFrame(() => descRef.current?.focus()));
+            }, 220);
+          }}
+          onClose={() => setCalcOpen(false)}
+        />
+      )}
 
       <div ref={entryRef} className={`entry-dock ${keypadOpen ? "is-keypad-open" : ""} ${typing ? "is-typing" : ""}`}>
         {undo && (
@@ -569,6 +595,7 @@ export default function ExpensePage({
               )}
               <div className="entry-desc">
                 <textarea
+                  ref={descRef}
                   placeholder={t("Açıklama")}
                   aria-label={t("Açıklama")}
                   rows={2}

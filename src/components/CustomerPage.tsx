@@ -19,7 +19,7 @@ import {
 } from "../data/mock";
 import { amountText, currencyDecimals, formatDateTime, money } from "../lib/format";
 import { ACCENT } from "../lib/accents";
-import Calculator from "./Calculator";
+import Calculator, { CalcButton } from "./Calculator";
 import { haptic } from "../lib/haptics";
 import { BRAND, t } from "../lib/i18n";
 import { Svg } from "./Icon";
@@ -519,25 +519,13 @@ export default function CustomerPage({
       <div className="tx-total has-calc">
         <span>{t("TOPLAM")}</span>
         <strong>{money.format(balanceOf(transactions, customer.id))}</strong>
-        <button
-          type="button"
-          className="calc-open"
-          data-track="hesap-makinesi"
-          aria-label={t("Hesap makinesi")}
-          onClick={() => {
-            haptic("light");
-            (document.activeElement as HTMLElement | null)?.blur();
-            setCalcOpen(true);
-          }}
-        >
-          <Svg d="M6 3h12v18H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 15h.01M12 15h.01M15 15h.01M9 18h.01M12 18h.01M15 18h.01" />
-        </button>
+        <CalcButton onOpen={() => setCalcOpen(true)} />
       </div>
       {calcOpen && (
         <Calculator
-          kinds={ENTRY_KINDS}
-          initialKind={txType}
-          accent={(k) => ACCENT[k as EntryKind].color}
+          options={ENTRY_KINDS.map((k) => ({ id: k, label: t(k), color: ACCENT[k].color }))}
+          initial={txType}
+          groupLabel={t("İşlem türü")}
           onUse={applyCalculated}
           onClose={() => setCalcOpen(false)}
         />

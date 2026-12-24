@@ -56,20 +56,50 @@ function evaluate(nums: number[], ops: Op[]): number {
  * devam eder. Sonuç çıkınca üstte işlem türleri ve EKLE belirir: seçilen türle sonuç kayıt formuna tutar olarak
  * aktarılır. Üstteki boş alana dokununca kapanır.
  */
+/** Sonucun aktarılabileceği yer: kayıt türü (SATIŞ, ALIŞ …) ya da formdaki alan (Miktar, Birim fiyat) */
+export interface CalcOption {
+  id: string;
+  /** Ekranda görünen ad (çevrilmiş) */
+  label: string;
+  /** Seçiliyken kullanılan renk */
+  color: string;
+}
+
+/** Sayfalardaki yuvarlak "hesap makinesi" düğmesi (toplam satırının altında durur) */
+export function CalcButton({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      className="calc-open"
+      data-track="hesap-makinesi"
+      aria-label={t("Hesap makinesi")}
+      onClick={() => {
+        haptic("light");
+        (document.activeElement as HTMLElement | null)?.blur();
+        onOpen();
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 3h12v18H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 15h.01M12 15h.01M15 15h.01M9 18h.01M12 18h.01M15 18h.01" />
+      </svg>
+    </button>
+  );
+}
+
 export default function Calculator({
-  kinds,
-  initialKind,
-  accent,
+  options,
+  initial,
+  groupLabel,
   onUse,
   onClose,
 }: {
-  /** Kayıt türleri (SATIŞ, TAHSİLAT, ALIŞ, ÖDEME …) */
-  kinds: readonly string[];
-  initialKind: string;
-  /** Türün rengi (seçili sekmede kullanılır) */
-  accent: (kind: string) => string;
-  /** EKLE: sonuç ve seçilen tür kayıt formuna aktarılır */
-  onUse: (amount: number, kind: string) => void;
+  /** Sayfaya göre değişir: müşteride kayıt türleri, giderde ÖDENDİ/ÖDENECEK, stokta Miktar/Birim fiyat */
+  options: readonly CalcOption[];
+  initial: string;
+  /** Seçenek grubunun ekran okuyucu adı */
+  groupLabel: string;
+  /** EKLE: sonuç ve seçilen seçenek kayıt formuna aktarılır */
+  onUse: (amount: number, id: string) => void;
   onClose: () => void;
 }) {
   // Tamamlanan sayılar ve aralarındaki işlemler; yazılmakta olan sayı ayrı tutulur
@@ -79,7 +109,7 @@ export default function Calculator({
   // "=" ile bulunan sonuç ve üstte gri yazılan işlem
   const [result, setResult] = useState<number | null>(null);
   const [history, setHistory] = useState("");
-  const [kind, setKind] = useState(initialKind);
+  const [kind, setKind] = useState(options.some((o) => o.id === initial) ? initial : (options[0]?.id ?? ""));
   const [down, setDown] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const downAt = useRef(0);
@@ -248,21 +278,21 @@ export default function Calculator({
       <div className="calc-panel">
         {usable && (
           <div className="calc-use">
-            <div className="calc-kinds" role="tablist" aria-label={t("İşlem türü")}>
-              {kinds.map((k) => (
+            <div className="calc-kinds" role="tablist" aria-label={groupLabel}>
+              {options.map((o) => (
                 <button
-                  key={k}
+                  key={o.id}
                   type="button"
                   role="tab"
-                  aria-selected={kind === k}
-                  className={kind === k ? "is-active" : ""}
-                  style={{ "--tab-accent": accent(k) } as CSSProperties}
+                  aria-selected={kind === o.id}
+                  className={kind === o.id ? "is-active" : ""}
+                  style={{ "--tab-accent": o.color } as CSSProperties}
                   onClick={() => {
                     haptic("light");
-                    setKind(k);
+                    setKind(o.id);
                   }}
                 >
-                  {t(k)}
+                  {o.label}
                 </button>
               ))}
             </div>

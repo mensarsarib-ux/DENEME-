@@ -28,6 +28,7 @@ import { useKeyboardLift } from "../lib/useKeyboardLift";
 import Keypad from "./Keypad";
 import { BOX_ICON } from "./NewProductPage";
 import { Svg } from "./Icon";
+import Calculator, { CalcButton } from "./Calculator";
 
 /**
  * Stok hareketlerinin renkleri. Stok ekranında renk stoğun yönünü anlatır: artıranlar yeşil/turkuaz/mor,
@@ -119,6 +120,8 @@ export default function ProductPage({
   // Stoku düzelt (sayım) penceresi: eldeki gerçek miktar
   const [countText, setCountText] = useState<string | null>(null);
   const [keypadOpen, setKeypadOpen] = useState(false);
+  // Hesap makinesi: STOK satırının altındaki yuvarlak düğmeyle açılır
+  const [calcOpen, setCalcOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const [dateValue, setDateValue] = useState<string | null>(null);
   // Açıklama ürünün adıyla dolu gelir; kullanıcı yeniden yazmak zorunda kalmaz, isterse değiştirir
@@ -438,12 +441,39 @@ export default function ProductPage({
         {history.length === 0 && <li className="tx-empty">{t("Henüz stok hareketi yok.")}</li>}
       </ul>
 
-      <div className="tx-total">
+      <div className="tx-total has-calc">
         <span>{t("STOK")}</span>
         <strong className={critical ? "is-critical" : ""}>
           {formatQty(stock)} {unit}
         </strong>
+        <CalcButton onOpen={() => setCalcOpen(true)} />
       </div>
+      {calcOpen && (
+        <Calculator
+          // Stokta tür yerine alan seçilir: sonuç miktara ya da (fiyatlı hareketlerde) birim fiyata yazılır
+          options={[
+            { id: "qty", label: t("Miktar ({u})", { u: unit }), color: STOCK_ACCENT[kind].color },
+            ...(withPrice ? [{ id: "price", label: `${t("Birim fiyat")} (${currencySymbol()})`, color: "#3c8fd9" }] : []),
+          ]}
+          initial={field}
+          groupLabel={t("Hesap makinesi")}
+          onUse={(result, id) => {
+            const digits = id === "qty" ? 2 : currencyDecimals();
+            const rounded = Math.round(result * 10 ** digits) / 10 ** digits;
+            const text = String(rounded).replace(".", ",");
+            if (id === "qty") setQty(text);
+            else {
+              setPrice(text);
+              setPriceTouched(true);
+            }
+            setField(id as "qty" | "price");
+            setCalcOpen(false);
+            // Dokunuş bittikten sonra giriş paneli açılır; kalan alan tuş takımıyla yazılır
+            window.setTimeout(() => setKeypadOpen(true), 220);
+          }}
+          onClose={() => setCalcOpen(false)}
+        />
+      )}
 
       <div ref={entryRef} className={`entry-dock ${keypadOpen ? "is-keypad-open" : ""} ${typing ? "is-typing" : ""}`}>
         <section
