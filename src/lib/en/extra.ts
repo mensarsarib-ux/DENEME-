@@ -809,6 +809,8 @@ export const extra: Record<string, string> = {
   "Rehberde arama yapmak için Kişiler iznini açın": "Allow access to Contacts to search them",
   "Esnaf arkadaşına öner": "Recommend to a friend",
   "Müşterilerimin hesabını telefonda Hesabım Muhasebe ile tutuyorum. Kimin ne kadar borcu olduğunu hemen görüyorum, ekstreyi WhatsApp'tan gönderiyorum. Ücretsiz başlayabilirsin: {url}": "I keep my customer accounts on my phone with Hesabım Muhasebe. I can see right away who owes how much, and I send statements on WhatsApp. You can start for free: {url}",
+  "Hesap makinesi": "Calculator",
+  "Temizle": "Clear",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "This product has stock movements; its unit cannot be changed.",
   "Ekstrede saat görünsün": "Show times on the statement",
   "Alt not ekle": "Add a footnote",

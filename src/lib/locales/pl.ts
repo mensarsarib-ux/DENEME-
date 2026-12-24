@@ -1062,6 +1062,8 @@ const dict: Record<string, string> = {
   "Rehberde arama yapmak için Kişiler iznini açın": "Zezwól na dostęp do kontaktów, aby w nich szukać",
   "Esnaf arkadaşına öner": "Poleć znajomemu",
   "Müşterilerimin hesabını telefonda Hesabım Muhasebe ile tutuyorum. Kimin ne kadar borcu olduğunu hemen görüyorum, ekstreyi WhatsApp'tan gönderiyorum. Ücretsiz başlayabilirsin: {url}": "Prowadzę rozliczenia z klientami w telefonie w aplikacji Hesabım Muhasebe. Od razu widzę, kto ile jest winien, i wysyłam zestawienia przez WhatsApp. Możesz zacząć za darmo: {url}",
+  "Hesap makinesi": "Kalkulator",
+  "Temizle": "Wyczyść",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "Ten produkt ma ruchy magazynowe; nie można zmienić jednostki.",
   "Ekstrede saat görünsün": "Pokaż godzinę na wyciągu",
   "Alt not ekle": "Dodaj przypis",

@@ -1062,6 +1062,8 @@ const dict: Record<string, string> = {
   "Rehberde arama yapmak için Kişiler iznini açın": "允许访问通讯录以便搜索",
   "Esnaf arkadaşına öner": "推荐给朋友",
   "Müşterilerimin hesabını telefonda Hesabım Muhasebe ile tutuyorum. Kimin ne kadar borcu olduğunu hemen görüyorum, ekstreyi WhatsApp'tan gönderiyorum. Ücretsiz başlayabilirsin: {url}": "我用手机上的 Hesabım Muhasebe 管理客户账目，谁欠多少一目了然，对账单用 WhatsApp 发送。可以免费开始使用：{url}",
+  "Hesap makinesi": "计算器",
+  "Temizle": "清除",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "该商品已有库存变动，无法更改单位。",
   "Ekstrede saat görünsün": "对账单中显示时间",
   "Alt not ekle": "添加备注",

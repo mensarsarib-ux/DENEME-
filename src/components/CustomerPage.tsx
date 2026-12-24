@@ -19,6 +19,7 @@ import {
 } from "../data/mock";
 import { amountText, currencyDecimals, formatDateTime, money } from "../lib/format";
 import { ACCENT } from "../lib/accents";
+import Calculator from "./Calculator";
 import { haptic } from "../lib/haptics";
 import { BRAND, t } from "../lib/i18n";
 import { Svg } from "./Icon";
@@ -82,6 +83,24 @@ export default function CustomerPage({
   const [extraDir, setExtraDir] = useState<"SATIŞ" | "ALIŞ" | null>(null);
   const extraKind = isExtra(txType) ? txType : null;
   const [amount, setAmount] = useState("");
+  // Hesap makinesi: TOPLAM satırının altındaki yuvarlak düğmeyle açılır
+  const [calcOpen, setCalcOpen] = useState(false);
+  const descRef = useRef<HTMLTextAreaElement>(null);
+  /** Hesap makinesindeki sonuç seçilen türle forma aktarılır; kullanıcıya yalnızca açıklama kalır */
+  function applyCalculated(result: number, kind: string) {
+    const digits = currencyDecimals();
+    const rounded = Math.round(result * 10 ** digits) / 10 ** digits;
+    if (kind !== txType) setExtraDir(null);
+    setTxType(kind as EntryKind);
+    setAmount(String(rounded).replace(".", ","));
+    setCalcOpen(false);
+    // Dokunuş bittikten sonra giriş paneli açılır (açıklama alanı yalnızca panel açıkken çizilir) ve açıklama
+    // alanı seçilir; hemen yapılırsa sayfanın "dışarı dokununca paneli kapat" davranışı paneli geri kapatır
+    window.setTimeout(() => {
+      setKeypadOpen(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => descRef.current?.focus()));
+    }, 220);
+  }
   // Tuş takımı sayfa yerleştikten kısa süre sonra yumuşakça açılır; kayıttan sonra kapanmaz
   const [keypadOpen, setKeypadOpen] = useState(false);
   // Açıklama yazılırken tuş takımı kapanır ve yazı klavyesi açılır; tarih ve açıklama görünür kalır
@@ -497,10 +516,32 @@ export default function CustomerPage({
         {history.length === 0 && <li className="tx-empty">{t("Henüz hareket yok.")}</li>}
       </ul>
 
-      <div className="tx-total">
+      <div className="tx-total has-calc">
         <span>{t("TOPLAM")}</span>
         <strong>{money.format(balanceOf(transactions, customer.id))}</strong>
+        <button
+          type="button"
+          className="calc-open"
+          data-track="hesap-makinesi"
+          aria-label={t("Hesap makinesi")}
+          onClick={() => {
+            haptic("light");
+            (document.activeElement as HTMLElement | null)?.blur();
+            setCalcOpen(true);
+          }}
+        >
+          <Svg d="M6 3h12v18H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 15h.01M12 15h.01M15 15h.01M9 18h.01M12 18h.01M15 18h.01" />
+        </button>
       </div>
+      {calcOpen && (
+        <Calculator
+          kinds={ENTRY_KINDS}
+          initialKind={txType}
+          accent={(k) => ACCENT[k as EntryKind].color}
+          onUse={applyCalculated}
+          onClose={() => setCalcOpen(false)}
+        />
+      )}
 
       {/* Alt bölüm: işlem girişi ve tuş takımı */}
       <div ref={entryRef} className={`entry-dock ${keypadOpen ? "is-keypad-open" : ""} ${typing ? "is-typing" : ""}`}>
@@ -566,6 +607,7 @@ export default function CustomerPage({
 
             <div className="entry-desc">
               <textarea
+                ref={descRef}
                 placeholder={t("Açıklama")}
                 aria-label={t("Açıklama")}
                 rows={2}
