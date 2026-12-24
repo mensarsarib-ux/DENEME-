@@ -1,0 +1,47 @@
+# Hesabım Muhasebe
+
+> Esnaf ve küçük işletmeler için veresiye defteri ve ön muhasebe uygulaması (iPhone): cari hesap, borç alacak takibi, stok, gider, kasa, PDF ekstre ve WhatsApp'tan borç hatırlatma. Resmî muhasebe programı değildir.
+
+- Uygulama: https://apps.apple.com/tr/app/id6826814944
+- Web sitesi: https://hesabimmuhasebe.com/
+- Destek: destek@hesabimmuhasebe.com
+- Dil: Türkçe (uygulama 17 dilde)
+
+## Ürün
+
+- [Özellikler: cari, stok, gider ve kasa takibi](https://hesabimmuhasebe.com/ozellikler/): Hesabım Muhasebe'nin özellikleri: veresiye ve cari hesap, stok takibi, gider takibi, kasa ve raporlar, PDF ekstre ve WhatsApp hatırlatma, ekiple kullanım.
+- [Nasıl çalışır? Üç adımda başlayın](https://hesabimmuhasebe.com/nasil-calisir): Hesabım Muhasebe'ye üç adımda başlayın: uygulamayı indirin, telefon numaranızla girin, ilk 4 müşterinizi ekleyin.
+- [Fiyatlar: ücretsiz başlangıç ve Premium](https://hesabimmuhasebe.com/fiyatlar): Başlangıç planı süresiz ücretsiz. Premium yıllık 1.999,99 ₺ (ayda 166,67 ₺) ya da aylık 299,99 ₺: sınırsız işletme, kayıt ve ekip üyesi.
+- [Güvenlik ve gizlilik](https://hesabimmuhasebe.com/guvenlik): Bulutta yedek, Face ID ve parmak iziyle uygulama kilidi, App Store üzerinden güvenli ödeme ve KVKK uyumu. Verileriniz satılmaz.
+- [Sık sorulan sorular](https://hesabimmuhasebe.com/sss): Hesabım Muhasebe hakkında sık sorulan sorular: veri yedeği, ekip, PDF ekstre, stok ve gider, internet olmadan kullanım, Premium ve iptal.
+- [Hakkımızda](https://hesabimmuhasebe.com/hakkimizda): Hesabım Muhasebe kimdir, ne yapar: esnaf ve küçük işletmeler için veresiye defteri, cari hesap, stok ve gider takibi uygulaması.
+
+## Özellikler
+
+- [Veresiye defteri ve cari hesap takip programı](https://hesabimmuhasebe.com/ozellikler/cari-hesap): Müşteri ve tedarikçi cari hesaplarını telefonda tutun: satış, tahsilat, alış, ödeme, devir, iade ve indirim. Bakiye kendiliğinden hesaplanır.
+- [Stok takip programı ve uygulaması](https://hesabimmuhasebe.com/ozellikler/stok-takibi): Ürünlerinizi 20 farklı birimle ekleyin; alış, satış, giriş ve çıkışla stok her an güncel. Satış müşterinin, alış tedarikçinin hesabına işlenir.
+- [Gider takip programı: işletme giderleri](https://hesabimmuhasebe.com/ozellikler/gider-takibi): Kira, fatura ve maaş gibi işletme giderlerini ayrı sekmede tutun. Ödenen ve ödenecek giderleri vadesiyle görün, raporlarda satış − alış − gider farkını izleyin.
+- [Kasa takibi, nakit akışı ve raporlar](https://hesabimmuhasebe.com/ozellikler/kasa-ve-raporlar): Nakit ve banka bakiyeniz, aylık giren ve çıkan para, geciken alacaklar ve dönem raporları tek uygulamada.
+- [Cari hesap ekstresi (PDF) ve borç hatırlatma](https://hesabimmuhasebe.com/ozellikler/pdf-ekstre-ve-hatirlatma): Cari hesap ekstresini PDF olarak oluşturup WhatsApp, e-posta ya da mesajla gönderin. Borcu olan müşteriye kibar hatırlatma mesajı tek dokunuşla hazırlanır.
+- [Ekiple birlikte kullanım: ortak defter](https://hesabimmuhasebe.com/ozellikler/ekip): Çalışanınızı ya da ortağınızı ekibe davet edin; herkes kendi telefonundan aynı işletmenin hesaplarını görsün, kayıtlar anında eşitlensin.
+
+## Sektörler
+
+- [Tekstil ve kumaşçılar için cari hesap ve stok takibi](https://hesabimmuhasebe.com/sektorler/tekstil): Metre, top ve kilogramla stok tutun; butiklere satışlar müşterinin, toptancıdan aldığınız kumaş tedarikçinin hesabına kendiliğinden işlensin.
+- [Toptancılar için cari hesap ve tahsilat takibi](https://hesabimmuhasebe.com/sektorler/toptanci): Bayilerinize ve perakendecilere yaptığınız vadeli satışları, tahsilatları ve tedarikçi borçlarınızı tek uygulamada izleyin; alacağınız her an önünüzde.
+- [Bakkal ve marketler için veresiye defteri uygulaması](https://hesabimmuhasebe.com/sektorler/bakkal-market): Kâğıt defterdeki veresiyeleri telefona taşıyın. Tutarı yazıp EKLE'ye dokunun; kimin ne kadar borcu var saniyede görün, hatırlatmayı WhatsApp'tan gönderin.
+- [Nalbur ve hırdavatçılar için stok ve cari takibi](https://hesabimmuhasebe.com/sektorler/nalbur): Ustalara ve müteahhitlere yaptığınız veresiye satışları, binlerce kalem malzemenin stoğunu ve tedarikçi borçlarınızı tek uygulamada tutun.
+- [Oto tamir ve servisler için cari hesap takibi](https://hesabimmuhasebe.com/sektorler/oto-tamir): Yaptığınız işin tutarını müşterinin hesabına yazın, parçacıya borcunuzu tedarikçi olarak izleyin; nakit ve kartla gelen tahsilatlar kasanıza işlensin.
+- [Kafe ve restoranlar için tedarikçi ve gider takibi](https://hesabimmuhasebe.com/sektorler/kafe-restoran): Toptancılardan yaptığınız alışları ve ödemeleri, ödenecek faturaları vadesiyle, kurumsal müşterilerinizin hesabını tek uygulamada izleyin.
+- [Mobilyacılar için kaporalı satış ve cari hesap takibi](https://hesabimmuhasebe.com/sektorler/mobilya): Satışın tamamını müşterinin hesabına yazın, kaporayı ve sonraki ödemeleri tahsilat olarak girin; kalan tutar her an görünsün.
+- [Kırtasiyeler için stok ve kurum hesabı takibi](https://hesabimmuhasebe.com/sektorler/kirtasiye): Okullara ve kurumlara yaptığınız toplu satışları, sezon öncesi yaptığınız stok alımlarını ve tedarikçi borçlarınızı tek uygulamada tutun.
+
+## Rehber
+
+- [Veresiye Defteri Nasıl Tutulur? Örnekli Anlatım](https://hesabimmuhasebe.com/rehber/veresiye-defteri-nasil-tutulur): Veresiye defteri nasıl tutulur, hangi bilgiler yazılır, sık yapılan hatalar nelerdir? Örnek tablo ve kâğıt defterden telefona geçiş adımlarıyla anlatım.
+- [Borç Hatırlatma Mesajı Örnekleri: 12 Kibar Metin](https://hesabimmuhasebe.com/rehber/borc-hatirlatma-mesaji-ornekleri): Müşteriye borcunu kırmadan hatırlatmak için 12 hazır mesaj örneği: ilk hatırlatma, vadesi geçen borç, esnaf ve toptancı için WhatsApp metinleri.
+- [Cari Hesap Nedir, Nasıl Takip Edilir?](https://hesabimmuhasebe.com/rehber/cari-hesap-nedir): Cari hesap nedir, borç ve alacak nasıl işler, bakiye nasıl hesaplanır? Müşteri ve tedarikçi cari hesabını defter, Excel ve uygulamayla takip etmenin yolları.
+- [Cari Hesap Ekstresi Nedir, Nasıl Hazırlanır?](https://hesabimmuhasebe.com/rehber/cari-hesap-ekstresi-nedir): Cari hesap ekstresi nedir, içinde neler olur, müşteriye nasıl gönderilir? Örnek ekstre, mutabakat ve PDF olarak WhatsApp'tan gönderme adımları.
+- [Stok Takibi Nasıl Yapılır? Küçük İşletme Rehberi](https://hesabimmuhasebe.com/rehber/stok-takibi-nasil-yapilir): Küçük işletmelerde stok takibi nasıl yapılır? Giriş, çıkış, sayım, kritik stok ve ortalama maliyet; defter, Excel ve telefon uygulamasıyla stok tutma.
+- [İşletme Giderleri Nasıl Takip Edilir?](https://hesabimmuhasebe.com/rehber/isletme-giderleri-nasil-takip-edilir): Kira, fatura, maaş ve diğer işletme giderleri nasıl takip edilir? Sabit ve değişken gider, ödenecek faturalar, vade ve ay sonu kâr hesabı.
+- [Ön Muhasebe Nedir? Muhasebeden Farkı Ne?](https://hesabimmuhasebe.com/rehber/on-muhasebe-nedir): Ön muhasebe nedir, neleri kapsar, genel muhasebeden farkı nedir? Küçük işletmelerde cari, kasa, stok ve gider takibinin günlük düzeni.

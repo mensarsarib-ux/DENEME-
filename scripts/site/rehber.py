@@ -427,7 +427,7 @@ REHBER = [
 
 <h2>Ön muhasebe ile genel muhasebenin farkı</h2>
 <div class="tablo"><table>
-<thead><tr><th></th><th>Ön muhasebe</th><th>Genel (resmî) muhasebe</th></tr></thead>
+<thead><tr><th>Konu</th><th>Ön muhasebe</th><th>Genel (resmî) muhasebe</th></tr></thead>
 <tbody>
 <tr><td><b>Amaç</b></td><td>Günlük işi yönetmek</td><td>Yasal yükümlülükleri yerine getirmek</td></tr>
 <tr><td><b>Kim yapar</b></td><td>İşletme sahibi ya da çalışanı</td><td>Mali müşavir</td></tr>

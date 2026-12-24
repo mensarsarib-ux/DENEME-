@@ -9,6 +9,10 @@ hesabimmuhasebe.com tanıtım sitesinin sayfalarını üretir.
   - public/sitemap.xml
 Ortak görünüm public/site/site.css, ortak davranış public/site/site.js dosyasındadır.
 Cloudflare Pages: /fiyatlar -> fiyatlar.html, /ozellikler/ -> ozellikler/index.html olarak sunulur.
+
+DİKKAT (24 Aralık 2026): yayındaki sayfalarda bu betiğe işlenmemiş elle düzeltmeler var (ana sayfa metinleri,
+fiyat sayfası, erişilebilirlik etiketleri, başlık ve açıklama kısaltmaları, Hakkımızda sayfası, llms.txt).
+Betiği çalıştırmadan önce `git diff` ile farkı inceleyin; aksi halde bu düzeltmeler geri alınır.
 """
 import json
 import os
