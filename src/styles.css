@@ -6087,25 +6087,26 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .is-landscape-phone .desk-main .party-tab { min-width: 150px; }
 
 /* Hesap makinesi: TOPLAM satırının altındaki yuvarlak düğme ve alttan açılan yuvarlak tuşlar */
-.tx-total.has-calc { flex-wrap: wrap; }
-.calc-open {
+/* Hesap makinesi düğmesi giriş çerçevesinin hemen üstünde, kendi satırında durur (toplam satırını örtmez) */
+.entry-dock > .calc-open {
   flex: none;
-  order: 3;
-  width: 46px;
-  height: 46px;
-  margin-top: 2px;
-  margin-right: auto;
+  align-self: flex-start;
+  width: 48px;
+  height: 48px;
+  margin: 8px 14px 8px;
+  padding: 0;
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  background: #333a45;
-  color: #fff;
-  transition: background 0.25s ease, transform 0.15s ease;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #f4f4f6, #c9c9ce);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
+.entry-dock > .calc-open svg { width: 38px; height: 38px; fill: none; stroke: none; }
+.entry-dock > .calc-open:active { transform: scale(0.92); filter: brightness(0.9); }
 .calc-open svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .calc-open:active { background: #59616d; transform: scale(0.94); transition-duration: 0s; }
-.tx-total.has-calc::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
 
 .calc {
   position: fixed;
@@ -6120,8 +6121,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .calc-panel {
   padding: 10px 0 calc(env(safe-area-inset-bottom, 0px) + 21px);
   border-radius: 28px 28px 0 0;
-  background: #000;
-  box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.6);
+  background: #1d232c;
+  box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.45);
   color: #fff;
   animation: calc-up 0.24s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
@@ -6136,7 +6137,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   padding: 0 14px;
   border: 1.5px solid transparent;
   border-radius: 999px;
-  background: #1c1c1e;
+  background: #2c323b;
   color: #d1d1d6;
   font: inherit;
   font-size: 13px;
@@ -6190,8 +6191,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   animation: calc-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
   animation-delay: calc(var(--i) * 9ms);
 }
-.calc-key.is-num { background: #333333; }
-.calc-key.is-fn { background: #5c5c5f; font-size: 35px; }
+.calc-key.is-num { background: #3a4049; }
+.calc-key.is-fn { background: #667080; font-size: 35px; }
 .calc-key.is-op { background: #f09a37; }
 .calc-key.is-num.is-down { background: #737373; transition-duration: 0s; }
 .calc-key.is-fn.is-down { background: #a5a5a8; transition-duration: 0s; }
@@ -6214,3 +6215,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 @media (prefers-reduced-motion: reduce) {
   .calc-panel, .calc-key, .calc-use { animation: none; }
 }
+
+/* Toplam satırı listenin hemen altında durur (ekranın altına yapışmaz); liste uzunsa kendi içinde kayar */
+/* Liste içerik kadar yer tutar; yer daralınca önce liste küçülür (kayar), giriş çerçevesi tam kalır */
+.cust-page.is-ledger > .tx-list { flex: 0 9999 auto; min-height: 0; }
+.cust-page.is-ledger > .tx-total { position: static; padding-bottom: 14px; }

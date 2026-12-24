@@ -79,8 +79,22 @@ export function CalcButton({ onOpen }: { onOpen: () => void }) {
         onOpen();
       }}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 3h12v18H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 15h.01M12 15h.01M15 15h.01M9 18h.01M12 18h.01M15 18h.01" />
+      {/* Renkli simge: koyu gövde, ekran, gri sayı ve turuncu işlem tuşları — bakınca hesap makinesi olduğu anlaşılır */}
+      <svg viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="4" y="2" width="22" height="26" rx="5" fill="#1c1c1e" />
+        <rect x="6.6" y="4.8" width="16.8" height="5.2" rx="1.6" fill="#6b6b70" />
+        <circle cx="8.4" cy="13.2" r="1.55" fill="#d6d6d8" />
+        <circle cx="12.8" cy="13.2" r="1.55" fill="#d6d6d8" />
+        <circle cx="17.2" cy="13.2" r="1.55" fill="#d6d6d8" />
+        <circle cx="21.6" cy="13.2" r="1.55" fill="#f09a37" />
+        <circle cx="8.4" cy="17.6" r="1.55" fill="#d6d6d8" />
+        <circle cx="12.8" cy="17.6" r="1.55" fill="#d6d6d8" />
+        <circle cx="17.2" cy="17.6" r="1.55" fill="#d6d6d8" />
+        <circle cx="21.6" cy="17.6" r="1.55" fill="#f09a37" />
+        <circle cx="8.4" cy="22" r="1.55" fill="#d6d6d8" />
+        <circle cx="12.8" cy="22" r="1.55" fill="#d6d6d8" />
+        <circle cx="17.2" cy="22" r="1.55" fill="#d6d6d8" />
+        <circle cx="21.6" cy="22" r="1.55" fill="#f09a37" />
       </svg>
     </button>
   );

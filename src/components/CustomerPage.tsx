@@ -516,10 +516,9 @@ export default function CustomerPage({
         {history.length === 0 && <li className="tx-empty">{t("Henüz hareket yok.")}</li>}
       </ul>
 
-      <div className="tx-total has-calc">
+      <div className="tx-total">
         <span>{t("TOPLAM")}</span>
         <strong>{money.format(balanceOf(transactions, customer.id))}</strong>
-        <CalcButton onOpen={() => setCalcOpen(true)} />
       </div>
       {calcOpen && (
         <Calculator
@@ -533,6 +532,8 @@ export default function CustomerPage({
 
       {/* Alt bölüm: işlem girişi ve tuş takımı */}
       <div ref={entryRef} className={`entry-dock ${keypadOpen ? "is-keypad-open" : ""} ${typing ? "is-typing" : ""}`}>
+        {/* Hesap makinesi: giriş çerçevesinin hemen üstünde, sağda durur */}
+        <CalcButton onOpen={() => setCalcOpen(true)} />
         {undoTx && (
           <div className="toast" role="status">
             <span>{t("İşlem silindi")}</span>

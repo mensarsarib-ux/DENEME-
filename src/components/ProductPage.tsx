@@ -441,12 +441,11 @@ export default function ProductPage({
         {history.length === 0 && <li className="tx-empty">{t("Henüz stok hareketi yok.")}</li>}
       </ul>
 
-      <div className="tx-total has-calc">
+      <div className="tx-total">
         <span>{t("STOK")}</span>
         <strong className={critical ? "is-critical" : ""}>
           {formatQty(stock)} {unit}
         </strong>
-        <CalcButton onOpen={() => setCalcOpen(true)} />
       </div>
       {calcOpen && (
         <Calculator
@@ -476,6 +475,8 @@ export default function ProductPage({
       )}
 
       <div ref={entryRef} className={`entry-dock ${keypadOpen ? "is-keypad-open" : ""} ${typing ? "is-typing" : ""}`}>
+        {/* Hesap makinesi: giriş çerçevesinin hemen üstünde, sağda durur */}
+        <CalcButton onOpen={() => setCalcOpen(true)} />
         <section
           className="entry"
           style={{ "--accent": accent.color, "--accent-fill": accent.fill } as CSSProperties}

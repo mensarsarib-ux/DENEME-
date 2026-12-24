@@ -495,13 +495,12 @@ export default function ExpensePage({
         {entries.length === 0 && <li className="tx-empty">{t("Henüz gider yok. Tutarı yazıp EKLE'ye dokunun.")}</li>}
       </ul>
 
-      <div className="tx-total expense-total has-calc">
+      <div className="tx-total expense-total">
         <span>{t("TOPLAM GİDER")}</span>
         <strong>{money.format(allTotal)}</strong>
         {unpaid > 0 && (
           <span className="expense-unpaid">{t("Ödenecek {amount}", { amount: money.format(unpaid) })}</span>
         )}
-        <CalcButton onOpen={() => setCalcOpen(true)} />
       </div>
       {calcOpen && (
         <Calculator
@@ -526,6 +525,8 @@ export default function ExpensePage({
       )}
 
       <div ref={entryRef} className={`entry-dock ${keypadOpen ? "is-keypad-open" : ""} ${typing ? "is-typing" : ""}`}>
+        {/* Hesap makinesi: giriş çerçevesinin hemen üstünde, sağda durur */}
+        <CalcButton onOpen={() => setCalcOpen(true)} />
         {undo && (
           <div className="toast" role="status">
             <span>{t("İşlem silindi")}</span>
