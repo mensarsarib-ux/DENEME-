@@ -6144,7 +6144,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   font-weight: 600;
   letter-spacing: 0.03em;
 }
-.calc-kinds button.is-active { border-color: var(--tab-accent); color: var(--tab-accent); background: #101012; }
+.calc-kinds button.is-active { border-color: var(--tab-accent); color: var(--tab-accent); background: color-mix(in srgb, var(--tab-accent) 14%, var(--surface)); }
 .calc-add {
   flex: none;
   height: 42px;
@@ -6220,3 +6220,20 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 /* Liste içerik kadar yer tutar; yer daralınca önce liste küçülür (kayar), giriş çerçevesi tam kalır */
 .cust-page.is-ledger > .tx-list { flex: 0 9999 auto; min-height: 0; }
 .cust-page.is-ledger > .tx-total { position: static; padding-bottom: 14px; }
+
+/* Kısa ekranda (ör. iPhone SE) sayı klavyesi açıkken düğme kendi satırını tutmaz: toplam satırının
+   başına yerleşir, böylece liste ve giriş çerçevesi yer kaybetmez */
+@supports selector(:has(*)) {
+  @media (max-height: 700px) {
+    .cust-page:has(.keypad-wrap.is-open) > .entry-dock > .calc-open {
+      position: absolute;
+      top: -41px;
+      inset-inline-start: 0;
+      z-index: 1;
+      width: 32px;
+      height: 32px;
+      margin: 0 12px;
+    }
+    .cust-page:has(.keypad-wrap.is-open) > .tx-total { padding-inline-start: 54px; }
+  }
+}
