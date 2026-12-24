@@ -26,6 +26,8 @@ workflows:
         script: npm ci
       - name: Web uygulamasını derle
         script: npm run build
+      - name: Tanıtım sitesini uygulama paketinden çıkar
+        script: node scripts/native-prune.cjs
       - name: Capacitor ile iOS projesine kopyala
         script: npx cap sync ios
       - name: CocoaPods bağımlılıklarını kur
@@ -64,6 +66,8 @@ workflows:
         script: npm ci
       - name: Web uygulamasını derle
         script: npm run build
+      - name: Tanıtım sitesini uygulama paketinden çıkar
+        script: node scripts/native-prune.cjs
       - name: Capacitor ile Android projesine kopyala
         script: npx cap sync android
       - name: Release AAB üret
@@ -89,6 +93,8 @@ workflows:
         script: npm ci
       - name: Web uygulamasını derle
         script: npm run build
+      - name: Tanıtım sitesini uygulama paketinden çıkar
+        script: node scripts/native-prune.cjs
       - name: Capacitor ile Android projesine kopyala
         script: npx cap sync android
       - name: Release AAB üret
