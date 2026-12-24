@@ -3,6 +3,7 @@ import { funnelStep } from "../lib/funnel";
 import { t } from "../lib/i18n";
 import { haptic } from "../lib/haptics";
 import { metaGuideDone } from "../lib/metaEvents";
+import { NATIVE_APP } from "../lib/appFlow";
 
 /**
  * İlk müşteri rehberi: yeni hesap açan kişiye ilk müşteriyi ve bir satışı adım adım gösterir.
@@ -158,6 +159,17 @@ function currentStep(finish: () => void): Step | null {
     };
   }
   if (!cust) return null;
+
+  // Uygulamada rehber müşteri eklenince serbest bırakır: ana sayfada yönlendirme yapılmaz. Kullanıcı müşterinin
+  // sayfasını kendisi açarsa ilk satış anlatılır; satış girilince rehber sessizce biter.
+  if (NATIVE_APP) {
+    if (hasSale) {
+      // Çizim sırasında durum değiştirilmez: bitiş bir sonraki tura bırakılır
+      window.setTimeout(finish, 0);
+      return null;
+    }
+    if (home) return null;
+  }
 
   if (home && hasSale) {
     return {
