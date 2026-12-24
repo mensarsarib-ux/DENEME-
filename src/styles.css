@@ -6099,8 +6099,9 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   place-items: center;
   border: 0;
   border-radius: 13px;
-  background: linear-gradient(180deg, #f4f4f6, #c9c9ce);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: var(--accent-fill, var(--blue));
+  color: var(--accent-fill, var(--blue));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 .entry-dock > .calc-open svg { width: 38px; height: 38px; fill: none; stroke: none; }
@@ -6121,9 +6122,10 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .calc-panel {
   padding: 10px 0 calc(env(safe-area-inset-bottom, 0px) + 21px);
   border-radius: 28px 28px 0 0;
-  background: #1d232c;
+  /* Renkler uygulamanın temasından gelir (koyu, açık ve renkli temalarda uyumlu) */
+  background: var(--surface-head);
   box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.45);
-  color: #fff;
+  color: var(--text);
   animation: calc-up 0.24s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
 .calc.is-closing .calc-panel { animation: calc-down 0.18s ease-in both; }
@@ -6137,8 +6139,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   padding: 0 14px;
   border: 1.5px solid transparent;
   border-radius: 999px;
-  background: #2c323b;
-  color: #d1d1d6;
+  background: color-mix(in srgb, var(--text) 9%, var(--surface-head));
+  color: var(--text);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -6161,7 +6163,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .calc-add:active { filter: brightness(1.25); }
 /* Ölçüler 393 pt genişliğindeki iPhone'a göredir: tuş 85×80, aralık 7,7, kenar 14,5; sonuç 66 pt, işlem 29 pt */
 .calc-display { direction: ltr; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 122px; padding: 4px 15px 16px; }
-.calc-history { color: #98989f; font-size: 29px; line-height: 1.2; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.calc-history { color: var(--muted); font-size: 29px; line-height: 1.2; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%; overflow: hidden; }
 .calc-display strong { font-size: 66px; line-height: 1.12; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .calc-display strong.is-mid { font-size: 52px; }
 .calc-display strong.is-long { font-size: 38px; }
@@ -6173,8 +6175,8 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 999px;
-  color: #fff;
+  border-radius: 20px;
+  color: var(--text);
   font: inherit;
   font-size: 34px;
   line-height: 1;
@@ -6191,13 +6193,13 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
   animation: calc-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
   animation-delay: calc(var(--i) * 9ms);
 }
-.calc-key.is-num { background: #3a4049; }
-.calc-key.is-fn { background: #667080; font-size: 35px; }
-.calc-key.is-op { background: #f09a37; }
-.calc-key.is-num.is-down { background: #737373; transition-duration: 0s; }
-.calc-key.is-fn.is-down { background: #a5a5a8; transition-duration: 0s; }
-.calc-key.is-op.is-down { background: #f7c78f; transition-duration: 0s; }
-.calc-key.is-op.is-armed { background: #fff; color: #f09a37; }
+.calc-key.is-num { background: color-mix(in srgb, var(--text) 10%, var(--surface-head)); }
+.calc-key.is-fn { background: color-mix(in srgb, var(--text) 24%, var(--surface-head)); font-size: 35px; }
+.calc-key.is-op { background: var(--accent-fill, var(--blue)); color: #fff; }
+.calc-key.is-num.is-down { background: color-mix(in srgb, var(--text) 34%, var(--surface-head)); transition-duration: 0s; }
+.calc-key.is-fn.is-down { background: color-mix(in srgb, var(--text) 48%, var(--surface-head)); transition-duration: 0s; }
+.calc-key.is-op.is-down { background: color-mix(in srgb, #fff 45%, var(--accent-fill, var(--blue))); transition-duration: 0s; }
+.calc-key.is-op.is-armed { background: var(--text); color: var(--accent-fill, var(--blue)); }
 .calc-ic { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .calc-ic .is-dot { fill: currentColor; stroke: none; }
 .calc-ic.is-back { width: 36px; height: 28px; stroke-width: 2.1; }

@@ -79,22 +79,22 @@ export function CalcButton({ onOpen }: { onOpen: () => void }) {
         onOpen();
       }}
     >
-      {/* Renkli simge: koyu gövde, ekran, gri sayı ve turuncu işlem tuşları — bakınca hesap makinesi olduğu anlaşılır */}
+      {/* Tema renginde simge: beyaz gövde, ekran ve tuşlar — bakınca hesap makinesi olduğu anlaşılır */}
       <svg viewBox="0 0 30 30" aria-hidden="true">
-        <rect x="4" y="2" width="22" height="26" rx="5" fill="#1c1c1e" />
-        <rect x="6.6" y="4.8" width="16.8" height="5.2" rx="1.6" fill="#6b6b70" />
-        <circle cx="8.4" cy="13.2" r="1.55" fill="#d6d6d8" />
-        <circle cx="12.8" cy="13.2" r="1.55" fill="#d6d6d8" />
-        <circle cx="17.2" cy="13.2" r="1.55" fill="#d6d6d8" />
-        <circle cx="21.6" cy="13.2" r="1.55" fill="#f09a37" />
-        <circle cx="8.4" cy="17.6" r="1.55" fill="#d6d6d8" />
-        <circle cx="12.8" cy="17.6" r="1.55" fill="#d6d6d8" />
-        <circle cx="17.2" cy="17.6" r="1.55" fill="#d6d6d8" />
-        <circle cx="21.6" cy="17.6" r="1.55" fill="#f09a37" />
-        <circle cx="8.4" cy="22" r="1.55" fill="#d6d6d8" />
-        <circle cx="12.8" cy="22" r="1.55" fill="#d6d6d8" />
-        <circle cx="17.2" cy="22" r="1.55" fill="#d6d6d8" />
-        <circle cx="21.6" cy="22" r="1.55" fill="#f09a37" />
+        <rect x="4" y="2" width="22" height="26" rx="5" fill="#fff" />
+        <rect x="6.6" y="4.8" width="16.8" height="5.2" rx="1.6" fill="currentColor" />
+        <circle cx="8.4" cy="13.2" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="12.8" cy="13.2" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="17.2" cy="13.2" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="21.6" cy="13.2" r="1.55" fill="currentColor" />
+        <circle cx="8.4" cy="17.6" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="12.8" cy="17.6" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="17.2" cy="17.6" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="21.6" cy="17.6" r="1.55" fill="currentColor" />
+        <circle cx="8.4" cy="22" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="12.8" cy="22" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="17.2" cy="22" r="1.55" fill="currentColor" opacity="0.45" />
+        <circle cx="21.6" cy="22" r="1.55" fill="currentColor" />
       </svg>
     </button>
   );
