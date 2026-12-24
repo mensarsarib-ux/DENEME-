@@ -27,6 +27,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         // Apple'ın verdiği jeton Firebase'e iletilir (geliştirme ya da yayın ortamını Firebase kendisi anlar)
         Auth.auth().setAPNSToken(deviceToken, type: .unknown)
+        // Aynı jeton bildirim eklentisine de iletilir (Firebase Messaging bildirim jetonunu bundan üretir)
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
     }
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
@@ -35,6 +41,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             completionHandler(.noData)
             return
         }
+        // Diğer bildirimler bildirim eklentisine iletilir (uygulama açıkken web tarafı haberdar olur)
+        NotificationCenter.default.post(name: Notification.Name("didReceiveRemoteNotification"), object: nil, userInfo: userInfo)
         completionHandler(.noData)
     }
 

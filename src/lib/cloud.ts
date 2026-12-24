@@ -1268,3 +1268,42 @@ export async function deleteMyAccount(session: Session): Promise<true | "expired
   if (!res.ok) throw new CloudError("unknown", String(res.status));
   return true;
 }
+
+/** Bu telefonun bildirim jetonunu hesaba kaydeder (aynı telefonda hesap değişirse jeton yeni hesaba geçer) */
+export async function registerPushToken(
+  session: Session,
+  token: string,
+  platform: "ios" | "android",
+  lang: string,
+  version: string,
+): Promise<boolean | "expired"> {
+  const s = await fresh(session);
+  if (!s) return "expired";
+  const res = await call("/rest/v1/rpc/register_push_token", {
+    method: "POST",
+    token: s.accessToken,
+    body: JSON.stringify({ p_token: token, p_platform: platform, p_lang: lang, p_app_version: version }),
+  });
+  if (res.status === 401) return "expired";
+  return res.ok;
+}
+
+/** Çıkışta bu telefonun bildirim jetonunu hesaptan siler (çıkış yapılan hesabın bildirimi bu telefona gelmesin) */
+export async function removePushToken(session: Session, token: string): Promise<boolean> {
+  const s = await fresh(session);
+  if (!s) return false;
+  const res = await call(`/rest/v1/push_tokens?token=eq.${encodeURIComponent(token)}`, {
+    method: "DELETE",
+    token: s.accessToken,
+  });
+  return res.ok;
+}
+
+/** Uygulama ayarı: zorunlu en düşük derleme numarası ve uygulama içi duyuru (oturum gerekmez) */
+export async function fetchAppConfigData(): Promise<unknown> {
+  if (!cloudEnabled) return null;
+  const res = await call("/rest/v1/app_config?select=data&id=eq.1");
+  if (!res.ok) return null;
+  const rows = (await res.json().catch(() => null)) as { data?: unknown }[] | null;
+  return Array.isArray(rows) && rows[0] ? (rows[0].data ?? null) : null;
+}

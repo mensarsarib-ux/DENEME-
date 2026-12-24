@@ -13,6 +13,8 @@ const config: CapacitorConfig = {
     Keyboard: { resize: "none" },
     // Telefon numarasını SMS koduyla doğrulamak için (Firebase); yalnızca telefon sağlayıcısı yüklenir
     FirebaseAuthentication: { skipNativeAuth: false, providers: ["phone"] },
+    // Bildirimler: uygulama açıkken gelen bildirim de ekranda gösterilir
+    FirebaseMessaging: { presentationOptions: ["badge", "sound", "alert"] },
   },
 };
 

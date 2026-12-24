@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
+import { announcementSeen, cachedAppConfig, loadAppConfig, markAnnouncementSeen, updateRequired, type AppConfig } from "./lib/appConfig";
+import { answerPushAsk, forgetPushToken, pushAvailable, shouldAskPush, syncPushToken } from "./lib/push";
+import NoticeSheet, { BellIcon, SparkIcon } from "./components/NoticeSheet";
+import UpdateRequired from "./components/UpdateRequired";
 import Dashboard from "./components/Dashboard";
 import CustomerPage from "./components/CustomerPage";
 import ExpensePage from "./components/ExpensePage";
@@ -333,6 +337,50 @@ export default function App() {
   useEffect(() => {
     if (session && cariCount >= 3) metaActive();
   }, [session, cariCount]);
+  // Uygulama ayarı (zorunlu sürüm ve duyuru): açılışta ve uygulama her öne geldiğinde sunucudan yenilenir
+  const [appConfig, setAppConfig] = useState<AppConfig>(cachedAppConfig);
+  useEffect(() => {
+    if (!cloudEnabled) return;
+    let alive = true;
+    const load = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadAppConfig().then((c) => {
+        if (alive && c) setAppConfig(c);
+      });
+    };
+    load();
+    document.addEventListener("visibilitychange", load);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", load);
+    };
+  }, []);
+  // Bildirim izni verilmişse cihazın jetonu her açılışta hesaba kaydedilir
+  useEffect(() => {
+    if (session && cloudEnabled) void syncPushToken(session);
+  }, [session]);
+  // Bildirim izni sorusu: numarasını doğrulamış ve ilk müşterisini eklemiş kişiye, ana ekranda, rehber bittikten sonra
+  const [pushAsk, setPushAsk] = useState(false);
+  useEffect(() => {
+    if (!session || !cloudEnabled || !pushAvailable()) return;
+    if (cariCount < 1 || welcome !== "off" || phonePrompt || view.name !== "home") return;
+    let alive = true;
+    const timer = window.setTimeout(() => {
+      const guide = readFlag(GUIDE_KEY);
+      if (guide === "aktif" || guide === "bakiye" || guide === "kisiler") return;
+      Promise.all([shouldAskPush(), ownerInfo(session)])
+        .then(([ask, owner]) => {
+          if (alive && ask && owner !== "expired" && owner.hasPhone) setPushAsk(true);
+        })
+        .catch(() => undefined);
+    }, 1500);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [session, cariCount, welcome, phonePrompt, view.name]);
+  // Uygulama içi duyuru: kapatılınca bu telefonda bir daha gösterilmez
+  const [announcementClosed, setAnnouncementClosed] = useState<string | null>(null);
   // Açık cihazı sunucuya bildirir: açılışta, sonra dakikada bir ve uygulama öne gelince
   useEffect(() => {
     if (!session) return;
@@ -654,6 +702,8 @@ export default function App() {
       return;
     }
     setSyncPaused(false);
+    // Çıkış yapılan hesabın bildirimleri bu telefona gelmesin (oturum kapanmadan önce silinir)
+    if (session) await forgetPushToken(session);
     signOut();
     clearAccountData();
     emptyWorkspace("");
@@ -809,6 +859,9 @@ export default function App() {
     };
   }, [session]);
 
+
+  // Zorunlu güncelleme: sunucudaki en düşük derlemeden eski telefon uygulaması yalnızca bu ekranı gösterir
+  if (updateRequired(appConfig)) return <UpdateRequired />;
 
   // İlk açılışta kısa tanıtım (bir kez); giriş ekranından önce gösterilir
   if (!introSeen) {
@@ -1771,6 +1824,47 @@ export default function App() {
         }}
       />
     )}
+    {pushAsk && session && !phonePrompt && (
+      <NoticeSheet
+        track="bildirim-izni"
+        icon={BellIcon}
+        title={t("Bildirimleri açın")}
+        body={t("Yeni özellikleri ve önemli hatırlatmaları kaçırmayın. İstediğiniz zaman telefonun ayarlarından kapatabilirsiniz.")}
+        primary={t("Bildirimleri aç")}
+        secondary={t("Şimdi değil")}
+        onPrimary={() => {
+          setPushAsk(false);
+          void answerPushAsk(true, session);
+        }}
+        onSecondary={() => {
+          setPushAsk(false);
+          void answerPushAsk(false, session);
+        }}
+      />
+    )}
+    {session &&
+      appConfig.announcement &&
+      !pushAsk &&
+      !phonePrompt &&
+      welcome === "off" &&
+      !guideRunning &&
+      !drawerOpen &&
+      announcementClosed !== appConfig.announcement.id &&
+      !announcementSeen(appConfig.announcement.id) && (
+        <NoticeSheet
+          track="duyuru"
+          icon={SparkIcon}
+          title={appConfig.announcement.title}
+          body={appConfig.announcement.body}
+          primary={t("Tamam")}
+          onPrimary={() => {
+            const id = appConfig.announcement?.id;
+            if (!id) return;
+            markAnnouncementSeen(id);
+            setAnnouncementClosed(id);
+          }}
+        />
+      )}
     {/* Numaraya gelen ekip daveti (Menü açıkken gösterilmez) */}
     {session && !drawerOpen && <InviteCard session={session} />}
     <Dashboard
