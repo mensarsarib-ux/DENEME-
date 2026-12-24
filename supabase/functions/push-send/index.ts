@@ -57,6 +57,19 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
   return body.access_token as string;
 }
 
+/** Yapıştırırken baştaki süslü parantez ya da görünmez karakter kaybolduysa tamamlanır */
+function parseAccount(raw: string): ServiceAccount {
+  const text = raw.replace(/^\uFEFF/, "").trim();
+  try {
+    return JSON.parse(text);
+  } catch {
+    const from = text.indexOf("{");
+    if (from > 0) return JSON.parse(text.slice(from));
+    if (from < 0 || text.startsWith('"')) return JSON.parse("{" + text.replace(/^[^"]*/, ""));
+    throw new Error("not_json");
+  }
+}
+
 type Texts = Record<string, { title?: string; body?: string }>;
 const pick = (texts: Texts, lang: string | null) => {
   const base = (lang ?? "").split("-")[0];
@@ -69,10 +82,31 @@ Deno.serve(async () => {
   if (!raw) return json({ error: "no_service_account" }, 503);
   let sa: ServiceAccount;
   try {
-    sa = JSON.parse(raw);
+    sa = parseAccount(raw);
     if (!sa.project_id || !sa.client_email || !sa.private_key) throw new Error("fields");
-  } catch {
-    return json({ error: "bad_service_account" }, 503);
+  } catch (e) {
+    // Teşhis: anahtarın kendisi asla döndürülmez; yalnızca biçimi (uzunluk, ilk/son karakter, alan adları)
+    const text = raw.trim();
+    let fields: string[] = [];
+    try {
+      fields = Object.keys(JSON.parse(text));
+    } catch {
+      /* JSON değil */
+    }
+    return json(
+      {
+        error: "bad_service_account",
+        reason: e instanceof Error && e.message === "fields" ? "missing_fields" : "not_json",
+        length: text.length,
+        // İlk 12 karakter anahtar içermez (dosya {"type": ... ile başlar); nerede kesildiğini gösterir
+        head: text.slice(0, 12),
+        starts_with_brace: text.startsWith("{"),
+        ends_with_brace: text.endsWith("}"),
+        curly_quotes: /[\u201C\u201D\u2018\u2019]/.test(text),
+        fields,
+      },
+      503,
+    );
   }
 
   // Bekleyen işler bu çağrıya ayrılır (aynı iş iki kez gönderilmesin)
