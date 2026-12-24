@@ -1062,6 +1062,7 @@ const dict: Record<string, string> = {
   "Rehberde arama yapmak için Kişiler iznini açın": "연락처를 검색하려면 접근을 허용하세요",
   "Esnaf arkadaşına öner": "친구에게 추천하기",
   "Müşterilerimin hesabını telefonda Hesabım Muhasebe ile tutuyorum. Kimin ne kadar borcu olduğunu hemen görüyorum, ekstreyi WhatsApp'tan gönderiyorum. Ücretsiz başlayabilirsin: {url}": "고객 외상 장부를 휴대폰의 Hesabım Muhasebe로 관리하고 있어요. 누가 얼마를 갚아야 하는지 바로 보이고, 거래 내역서는 WhatsApp으로 보내요. 무료로 시작할 수 있어요: {url}",
+  "Ücretsizdir, kart bilgisi istenmez. Kayıtlarınız hesabınızda saklanır ve her cihazda açılır. Kodu WhatsApp ile göndereceğiz.": "무료이며 카드 정보는 필요 없습니다. 기록은 계정에 보관되어 모든 기기에서 열립니다. 코드는 WhatsApp으로 보내 드립니다.",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "이 상품에는 재고 이동 기록이 있어 단위를 변경할 수 없습니다.",
   "Ekstrede saat görünsün": "명세서에 시간 표시",
   "Alt not ekle": "하단 메모 추가",

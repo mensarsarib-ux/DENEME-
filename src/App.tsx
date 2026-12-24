@@ -82,10 +82,11 @@ import { useSwipeBack } from "./lib/useSwipeBack";
 import { setCurrency } from "./lib/format";
 import { getLanguage, locale, setLanguage, t, type Language } from "./lib/i18n";
 import { setDarkHeader } from "./lib/theme";
+import WelcomeSheet from "./components/WelcomeSheet";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
-import IntroSlides, { introDone } from "./components/IntroSlides";
-import { endGuide, GUIDE_CONTACTS_EVENT, GUIDE_KEY, startGuide } from "./components/Guide";
-import { funnelDone, funnelStep } from "./lib/funnel";
+import { introDone, markIntroDone } from "./components/IntroSlides";
+import { endGuide, GUIDE_KEY, startGuide } from "./components/Guide";
+import { funnelDone, funnelStep, funnelStart } from "./lib/funnel";
 import { AddPartyChoice, ContactsResult, ContactsTrim, GuideContacts, type ContactsOutcome } from "./components/AddPartySheet";
 import { contactPickerAvailable, pickContacts, readContacts, type ContactBook, type PickedContact } from "./lib/contacts";
 import { contactsToParties, listedIn } from "./lib/bulkContacts";
@@ -118,6 +119,8 @@ type View =
  * aksi halde yeni kurulan telefonda örnek veriler hesaba ve ekibe yazılabilirdi.
  */
 const SAMPLE_DATA = !cloudEnabled;
+/** İlk açılış panelinin arkasında gösterilen örnek müşteri ve tedarikçiler */
+const SAMPLE_PARTIES = [...initialCustomers, ...initialSuppliers];
 
 /**
  * Hesapsız deneme: yeni kullanıcı işletme adını yazınca uygulama hesap açılmadan kullanılır ve ilk müşteri
@@ -166,20 +169,20 @@ export default function App() {
   // Ana ekranda hangi sekmenin listesi gösteriliyor; sayfalar arası gidip gelince korunur
   const [activeTab, setActiveTab] = useState<PartyKind>("customer");
   // Tüm kayıtlar tek listede tutulur; "kind" hangi sekmeye ait olduğunu belirtir
-  const [parties, setParties] = usePersistedState<Customer[]>(
+  const [storedParties, setParties] = usePersistedState<Customer[]>(
     "parties",
     SAMPLE_DATA ? [...initialCustomers, ...initialSuppliers] : [],
   );
-  const [transactions, setTransactions] = usePersistedState<Transaction[]>(
+  const [storedTransactions, setTransactions] = usePersistedState<Transaction[]>(
     "transactions",
     SAMPLE_DATA ? initialTransactions : [],
     validTransactions,
   );
-  const [accounts, setAccounts] = usePersistedState(
+  const [storedAccounts, setAccounts] = usePersistedState(
     "accounts",
     SAMPLE_DATA ? initialAccounts : initialAccounts.map((a) => ({ ...a, opening: 0 })),
   );
-  const [profile, setProfile] = usePersistedState(
+  const [storedProfile, setProfile] = usePersistedState(
     "profile",
     SAMPLE_DATA ? DEFAULT_PROFILE : { ...DEFAULT_PROFILE, name: "", owner: "" },
   );
@@ -198,7 +201,7 @@ export default function App() {
   document.documentElement.style.fontSize = { small: "16px", medium: "17px", large: "19px" }[settings.textSize] ?? "16px";
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Geniş ekranda menü solda sabit durur (açılır pencere değil)
-  const desktop = useDesktop();
+  const desktop = useDesktop(view.name === "home");
   // Durum çubuğu (saat, pil): ana ekranın koyu üst kısmında açık renk, açık temalı sayfalarda koyu renk
   useEffect(() => {
     setDarkHeader(view.name === "home" && !drawerOpen && (!cloudEnabled || !!session || trial));
@@ -211,20 +214,30 @@ export default function App() {
 
   // Hesap ve bulut eşitleme: Supabase tanımlıysa giriş gerekir; değilse uygulama yalnızca bu cihazda çalışır
   const [session, setSession] = useState<Session | null>(() => (cloudEnabled ? loadSession() : null));
-  const [introSeen, setIntroSeen] = useState<boolean>(() => introDone());
-  // Tanıtımdaki "Giriş yap" bağlantısıyla gelindiyse giriş ekranı açılır
-  const [introSignin, setIntroSignin] = useState(false);
+  // İlk açılış (yeni kurulum): tanıtım kartları gösterilmez; ölçüm başlar ve kurulum "açıldı" olarak işaretlenir
+  useState(() => {
+    if (!introDone()) {
+      funnelStart();
+      markIntroDone();
+    }
+    return true;
+  });
   // Hesapsız deneme sürüyor mu ve ilk müşteri rehberi bitti mi (bitince telefon doğrulaması istenir)
   const [trial, setTrial] = useState(() => cloudEnabled && readFlag(TRIAL_KEY) === "1");
+  /** Açılış panelinde seçilen yol: giriş ya da ekibe katılma ekranı açılır (geri dönülünce panel yeniden görünür) */
+  const [entry, setEntry] = useState<"signin" | "join" | null>(null);
+  // İlk açılış panelinin arkasında ana ekran örnek kayıtlarla görünür. Örnekler yalnızca gösterilir: telefona
+  // ya da hesaba yazılmaz; Üye ol, Giriş yap ya da Ekibe katıl seçilince kaybolur.
+  const showSample =
+    cloudEnabled && !session && !trial && !entry && storedParties.length === 0 && storedTransactions.length === 0;
+  const parties = showSample ? SAMPLE_PARTIES : storedParties;
+  const transactions = showSample ? initialTransactions : storedTransactions;
+  const accounts = showSample ? initialAccounts : storedAccounts;
+  const profile = showSample ? { ...storedProfile, name: DEFAULT_PROFILE.name } : storedProfile;
   const [guideOver, setGuideOver] = useState(() => readFlag(GUIDE_KEY) === "bitti");
   /** Yeni hesap açıldıktan sonra bir kez: karşılama ve paket seçimi */
   const [welcome, setWelcome] = useState<"off" | "wait" | "plans">("off");
   // Müşteriler sayfası birkaç saniye görünsün, sonra paket seçimi açılsın
-  useEffect(() => {
-    if (welcome !== "wait") return;
-    const id = window.setTimeout(() => setWelcome("plans"), 4000);
-    return () => window.clearTimeout(id);
-  }, [welcome]);
   useEffect(() => {
     const onGuideEnd = () => setGuideOver(true);
     window.addEventListener("hesabim:rehber-bitti", onGuideEnd);
@@ -232,7 +245,7 @@ export default function App() {
   }, []);
   // Rehberden toplu ekleme: + düğmesindeki seçim, ilk müşteri rehberinin son ekranı ve sonuç penceresi
   const [addChoice, setAddChoice] = useState<PartyKind | null>(null);
-  const [guideContacts, setGuideContacts] = useState(() => readFlag(GUIDE_KEY) === "kisiler");
+  const [guideContacts, setGuideContacts] = useState(false);
   const [picking, setPicking] = useState(false);
   /** iPhone'da rehber izni varsa açılan aramalı liste */
   const [contactBook, setContactBook] = useState<(ContactBook & { kind: PartyKind; inGuide: boolean }) | null>(null);
@@ -241,11 +254,25 @@ export default function App() {
   const [contactsTrim, setContactsTrim] = useState<{ kind: PartyKind; people: Customer[]; duplicates: number; inGuide: boolean } | null>(null);
   /** "Hepsini ekle" için Premium'a gidildiğinde kalan kişiler: bu oturumda Premium alınırsa kendiliğinden eklenir */
   const [waitingContacts, setWaitingContacts] = useState<Customer[]>([]);
+  // Karşılama (paketler) ekranı, üyelikten sonraki "rehberden ekle" teklifi kapanmadan açılmaz
+  const contactsOffer = guideContacts || !!contactBook || !!contactsOutcome || !!contactsTrim;
   useEffect(() => {
-    const onContacts = () => setGuideContacts(true);
-    window.addEventListener(GUIDE_CONTACTS_EVENT, onContacts);
-    return () => window.removeEventListener(GUIDE_CONTACTS_EVENT, onContacts);
+    if (welcome !== "wait" || contactsOffer) return;
+    const id = window.setTimeout(() => setWelcome("plans"), 4000);
+    return () => window.clearTimeout(id);
+  }, [welcome, contactsOffer]);
+  // "Rehberden ekle" yalnızca kullanıcı + düğmesinden seçince açılır; rehberin sonunda kendiliğinden teklif edilmez.
+  // Önceki sürümde teklif açıkken kapatılmış uygulamada rehber burada bitirilir.
+  useEffect(() => {
+    if (readFlag(GUIDE_KEY) === "kisiler") endGuide();
   }, []);
+  // Hesap açıldı ama işletme adı ekranında uygulama kapatıldıysa deneme işareti kalmış olabilir: oturum varken silinir
+  useEffect(() => {
+    if (session && trial) {
+      writeFlag(TRIAL_KEY, null);
+      setTrial(false);
+    }
+  }, [session, trial]);
   // Önceki sürümlerden gelen oturumda telefondaki verinin sahibi bu hesaptır
   if (session && !dataOwner()) setDataOwner(session.userId);
   // Hesaba gönderilen e-postalar uygulamanın diliyle gelsin diye dil hesaba da yazılır
@@ -808,24 +835,16 @@ export default function App() {
   }, [session]);
 
 
-  // İlk açılışta kısa tanıtım (bir kez); giriş ekranından önce gösterilir
-  if (!introSeen) {
-    return (
-      <IntroSlides
-        onDone={(signin) => {
-          setIntroSignin(!!signin);
-          setIntroSeen(true);
-        }}
-      />
-    );
-  }
-
   // Hesapsız deneme ve rehber sürüyorsa uygulama oturumsuz açılır (kayıtlar yalnızca bu telefonda)
-  if (cloudEnabled && !session && !(trial && !guideOver)) {
+  // İlk açılış: uygulamanın kendi ana ekranı (boş işletme) açılır, üstünde üç seçenekli panel durur. Telefonda
+  // kayıt varsa (oturumu kapanmış hesap) kayıtlar arkada görünmesin diye düz giriş ekranı kullanılır.
+  const welcomeGate = showSample && !recoveryToken;
+  if (cloudEnabled && !session && !(trial && !guideOver) && !welcomeGate) {
     return (
       <AuthScreen
         mode={trial ? "verify" : "start"}
-        start={introSignin && !trial ? "signin-phone" : undefined}
+        start={trial ? undefined : entry === "signin" ? "signin-phone" : entry === "join" ? "login" : undefined}
+        onHome={entry ? () => setEntry(null) : undefined}
         trialBusiness={profile.name}
         onTrial={(name) => {
           emptyWorkspace(name);
@@ -868,6 +887,8 @@ export default function App() {
             // eşitlemede hesaba yazılır; kayıtlı numarada hesabın kendi kayıtları açılır. Rehber zaten bitti.
             writeFlag(TRIAL_KEY, null);
             setTrial(false);
+            // İşletme adı üyelikten sonra yazıldı: denemedeki kayıtlar korunur, yalnızca ad işlenir
+            if (info?.isNew && info.businessName.trim()) setProfile({ ...profile, name: info.businessName.trim() });
           } else {
             if (info?.isNew && !joinNext) emptyWorkspace(info.businessName);
             // Kendi işletmesini açan yeni hesapta ilk müşteri rehberi başlar (davetle katılan üyede başlamaz)
@@ -878,6 +899,7 @@ export default function App() {
             // Reklam ölçümü: yeni hesap açıldı (yalnızca olay adı gönderilir)
             metaRegistered();
           }
+          setEntry(null);
           setSession(next);
           setView(joinNext ? { name: "menu", page: "join" } : { name: "home" });
         }}
@@ -1883,6 +1905,35 @@ export default function App() {
 
   // Paket sınırı penceresi her ekranın üstünde açılır: ana ekranın yanında Kişiler, Arşiv ve ürün sayfalarından da
   // (önceden yalnızca ana ekranda çiziliyordu; diğer sayfalarda sınır dolunca hiçbir şey görünmüyordu)
+  const welcomeSheet = welcomeGate ? (
+    <WelcomeSheet
+      onSignup={() => {
+        // Üye ol: boş işletmeyle hesapsız deneme ve ilk müşteri rehberi başlar; işletme adı üyelikten sonra sorulur
+        emptyWorkspace("");
+        writeFlag(TRIAL_KEY, "1");
+        startGuide();
+        setGuideOver(false);
+        setTrial(true);
+        setView({ name: "home" });
+      }}
+      onSignin={() => {
+        try {
+          sessionStorage.removeItem(JOIN_AFTER_LOGIN_KEY);
+        } catch {
+          /* yoksayılır */
+        }
+        setEntry("signin");
+      }}
+      onJoin={() => {
+        try {
+          sessionStorage.setItem(JOIN_AFTER_LOGIN_KEY, "1");
+        } catch {
+          /* bayrak yazılamasa da giriş ekranı açılır */
+        }
+        setEntry("join");
+      }}
+    />
+  ) : null;
   const limitSheet = limitNotice ? (
     <LimitSheet
       key={limitNotice}
@@ -2007,6 +2058,7 @@ export default function App() {
         {screen}
         {limitSheet}
         {addSheets}
+        {welcomeSheet}
       </>
     );
   // Geniş ekran: menü telefondaki gibi soldan açılır (sabit değil); ekranlar geniş düzende
@@ -2015,6 +2067,7 @@ export default function App() {
       <main className="desk-main">{screen}</main>
       {limitSheet}
       {addSheets}
+      {welcomeSheet}
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function introDone(): boolean {
   }
 }
 
-function markIntroDone() {
+export function markIntroDone() {
   try {
     localStorage.setItem(INTRO_KEY, "1");
   } catch {
