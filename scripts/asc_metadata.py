@@ -262,12 +262,16 @@ def run(mode: str, api: Client):
         vattrs = dict(d["version"])
         if cur is None:
             vattrs["supportUrl"] = SUPPORT_URL.get(loc, DEFAULT_SUPPORT)
+            vattrs["marketingUrl"] = SITE
             diff = {k: (None, v) for k, v in vattrs.items() if v}
         else:
             a = cur["attributes"]
             diff = {k: (a.get(k), v) for k, v in vattrs.items() if v and (a.get(k) or "").strip() != v}
             if not a.get("supportUrl"):
                 diff["supportUrl"] = (None, SUPPORT_URL.get(loc, DEFAULT_SUPPORT))
+            # Pazarlama (site) adresi boşsa eklenir; doluysa değiştirilmez
+            if not a.get("marketingUrl"):
+                diff["marketingUrl"] = (None, SITE)
         # ad ve alt başlık
         curi = have_i.get(loc)
         iattrs = dict(d["info"])
