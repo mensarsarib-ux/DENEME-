@@ -487,7 +487,10 @@ def page(path, title, desc, body, active, ld=None, og_title=None, robots="index,
     <meta name="description" content="{esc(desc)}" />
     <link rel="canonical" href="{url}" />
     <meta name="robots" content="{robots}" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-itunes-app" content="app-id=6826814944" />
     <meta property="og:type" content="{og_type}" />
     <meta property="og:locale" content="tr_TR" />
