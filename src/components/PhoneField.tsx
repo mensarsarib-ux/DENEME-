@@ -38,14 +38,11 @@ export default function PhoneField({
   value,
   onChange,
   autoComplete = "tel",
-  autoFocus = false,
 }: {
   id: string;
   value: string;
   onChange: (next: string) => void;
   autoComplete?: string;
-  /** Ekran açılınca numara kutusu seçili gelsin (klavye kendiliğinden açılır) */
-  autoFocus?: boolean;
 }) {
   const parsed = splitPhone(value);
   // Numara henüz boşken seçilen alan kodu kaybolmasın (boş değer kodu taşımaz)
@@ -55,13 +52,6 @@ export default function PhoneField({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const numberRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!autoFocus) return;
-    // Ekran geçişi bitince odaklanır; aksi hâlde klavye geçişi yarıda keser
-    const timer = window.setTimeout(() => numberRef.current?.focus(), 350);
-    return () => window.clearTimeout(timer);
-  }, [autoFocus]);
   const code = parsed.digits ? parsed.code : (emptyCode ?? parsed.code);
   const digits = parsed.digits;
   const iso = isoForDial(code, chosenIso);
@@ -107,7 +97,6 @@ export default function PhoneField({
       </button>
       <input
         id={id}
-        ref={numberRef}
         type="tel"
         inputMode="tel"
         autoComplete={autoComplete}

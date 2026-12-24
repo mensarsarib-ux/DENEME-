@@ -1062,7 +1062,6 @@ const dict: Record<string, string> = {
   "Rehberde arama yapmak için Kişiler iznini açın": "संपर्कों में खोजने के लिए अनुमति दें",
   "Esnaf arkadaşına öner": "दोस्त को सुझाएँ",
   "Müşterilerimin hesabını telefonda Hesabım Muhasebe ile tutuyorum. Kimin ne kadar borcu olduğunu hemen görüyorum, ekstreyi WhatsApp'tan gönderiyorum. Ücretsiz başlayabilirsin: {url}": "मेरे ग्राहकों का हिसाब फ़ोन पर Hesabım Muhasebe में रहता है। तुरंत दिख जाता है कि किस पर कितना बाकी है, और स्टेटमेंट WhatsApp से चला जाता है। आप मुफ़्त में शुरू कर सकते हैं: {url}",
-  "Ücretsizdir, kart bilgisi istenmez. Kayıtlarınız hesabınızda saklanır ve her cihazda açılır. Kodu WhatsApp ile göndereceğiz.": "यह मुफ़्त है, कार्ड की ज़रूरत नहीं। आपके रिकॉर्ड आपके खाते में सुरक्षित रहते हैं और हर डिवाइस पर खुलते हैं। कोड हम WhatsApp पर भेजेंगे।",
   "Bu ürünün stok hareketleri var; birim değiştirilemez.": "इस उत्पाद के स्टॉक लेन-देन हैं; इकाई नहीं बदली जा सकती।",
   "Ekstrede saat görünsün": "स्टेटमेंट में समय दिखाएँ",
   "Alt not ekle": "नीचे नोट जोड़ें",

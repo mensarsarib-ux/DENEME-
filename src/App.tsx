@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import Dashboard from "./components/Dashboard";
 import CustomerPage from "./components/CustomerPage";
 import ExpensePage from "./components/ExpensePage";
@@ -82,11 +83,9 @@ import { useSwipeBack } from "./lib/useSwipeBack";
 import { setCurrency } from "./lib/format";
 import { getLanguage, locale, setLanguage, t, type Language } from "./lib/i18n";
 import { setDarkHeader } from "./lib/theme";
-import { NATIVE_APP, TRIAL_RECORD_LIMIT } from "./lib/appFlow";
 import AuthScreen, { JOIN_AFTER_LOGIN_KEY } from "./components/AuthScreen";
 import IntroSlides, { introDone } from "./components/IntroSlides";
-import AuthScreenWeb from "./components/AuthScreenWeb";
-import { endGuide, GUIDE_KEY, startGuide } from "./components/Guide";
+import { endGuide, GUIDE_CONTACTS_EVENT, GUIDE_KEY, startGuide } from "./components/Guide";
 import { funnelDone, funnelStep } from "./lib/funnel";
 import { AddPartyChoice, ContactsResult, ContactsTrim, GuideContacts, type ContactsOutcome } from "./components/AddPartySheet";
 import { contactPickerAvailable, pickContacts, readContacts, type ContactBook, type PickedContact } from "./lib/contacts";
@@ -120,8 +119,6 @@ type View =
  * aksi halde yeni kurulan telefonda örnek veriler hesaba ve ekibe yazılabilirdi.
  */
 const SAMPLE_DATA = !cloudEnabled;
-/** Hesapsız denemede kayıt sınırı doldu: telefon doğrulaması istenir (uygulama kapanıp açılsa da) */
-const TRIAL_GATE_KEY = "hesabim:deneme-kapi";
 
 /**
  * Hesapsız deneme: yeni kullanıcı işletme adını yazınca uygulama hesap açılmadan kullanılır ve ilk müşteri
@@ -170,20 +167,20 @@ export default function App() {
   // Ana ekranda hangi sekmenin listesi gösteriliyor; sayfalar arası gidip gelince korunur
   const [activeTab, setActiveTab] = useState<PartyKind>("customer");
   // Tüm kayıtlar tek listede tutulur; "kind" hangi sekmeye ait olduğunu belirtir
-  const [storedParties, setParties] = usePersistedState<Customer[]>(
+  const [parties, setParties] = usePersistedState<Customer[]>(
     "parties",
     SAMPLE_DATA ? [...initialCustomers, ...initialSuppliers] : [],
   );
-  const [storedTransactions, setTransactions] = usePersistedState<Transaction[]>(
+  const [transactions, setTransactions] = usePersistedState<Transaction[]>(
     "transactions",
     SAMPLE_DATA ? initialTransactions : [],
     validTransactions,
   );
-  const [storedAccounts, setAccounts] = usePersistedState(
+  const [accounts, setAccounts] = usePersistedState(
     "accounts",
     SAMPLE_DATA ? initialAccounts : initialAccounts.map((a) => ({ ...a, opening: 0 })),
   );
-  const [storedProfile, setProfile] = usePersistedState(
+  const [profile, setProfile] = usePersistedState(
     "profile",
     SAMPLE_DATA ? DEFAULT_PROFILE : { ...DEFAULT_PROFILE, name: "", owner: "" },
   );
@@ -202,7 +199,8 @@ export default function App() {
   document.documentElement.style.fontSize = { small: "16px", medium: "17px", large: "19px" }[settings.textSize] ?? "16px";
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Geniş ekranda menü solda sabit durur (açılır pencere değil)
-  const desktop = useDesktop(NATIVE_APP && view.name === "home");
+  // Yan çevrilmiş telefonda geniş düzen yalnızca uygulamada ve ana ekranda açılır (web sürümü değişmez)
+  const desktop = useDesktop(Capacitor.isNativePlatform() && view.name === "home");
   // Durum çubuğu (saat, pil): ana ekranın koyu üst kısmında açık renk, açık temalı sayfalarda koyu renk
   useEffect(() => {
     setDarkHeader(view.name === "home" && !drawerOpen && (!cloudEnabled || !!session || trial));
@@ -215,36 +213,20 @@ export default function App() {
 
   // Hesap ve bulut eşitleme: Supabase tanımlıysa giriş gerekir; değilse uygulama yalnızca bu cihazda çalışır
   const [session, setSession] = useState<Session | null>(() => (cloudEnabled ? loadSession() : null));
-  // İlk açılış (yeni kurulum): tanıtım kartları gösterilmez; ölçüm başlar ve kurulum "açıldı" olarak işaretlenir
-  // İlk açılışta tanıtım kartları (bir kez)
   const [introSeen, setIntroSeen] = useState<boolean>(() => introDone());
   // Tanıtımdaki "Giriş yap" bağlantısıyla gelindiyse giriş ekranı açılır
   const [introSignin, setIntroSignin] = useState(false);
   // Hesapsız deneme sürüyor mu ve ilk müşteri rehberi bitti mi (bitince telefon doğrulaması istenir)
   const [trial, setTrial] = useState(() => cloudEnabled && readFlag(TRIAL_KEY) === "1");
-  const parties = storedParties;
-  const transactions = storedTransactions;
-  const accounts = storedAccounts;
-  const profile = storedProfile;
-  // Uygulamada hesapsız deneme: rehberden sonra serbest kullanılır; kayıt sayısı sınıra ulaşınca (kayıt görülsün
-  // diye kısa bir aradan sonra) telefon doğrulaması istenir. Web sürümünde doğrulama rehber bitince istenir.
-  const [trialGate, setTrialGate] = useState(() => readFlag(TRIAL_GATE_KEY) === "1");
-  const trialRecords = storedParties.length + storedTransactions.length;
-  useEffect(() => {
-    if (!NATIVE_APP || !cloudEnabled || session || !trial || trialGate || trialRecords < TRIAL_RECORD_LIMIT) return;
-    const id = window.setTimeout(() => openTrialGate("kayit"), 1400);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, trial, trialGate, trialRecords]);
-  function openTrialGate(why: string) {
-    funnelStep(`kapi:${why}`, false);
-    writeFlag(TRIAL_GATE_KEY, "1");
-    setTrialGate(true);
-  }
   const [guideOver, setGuideOver] = useState(() => readFlag(GUIDE_KEY) === "bitti");
   /** Yeni hesap açıldıktan sonra bir kez: karşılama ve paket seçimi */
   const [welcome, setWelcome] = useState<"off" | "wait" | "plans">("off");
   // Müşteriler sayfası birkaç saniye görünsün, sonra paket seçimi açılsın
+  useEffect(() => {
+    if (welcome !== "wait") return;
+    const id = window.setTimeout(() => setWelcome("plans"), 4000);
+    return () => window.clearTimeout(id);
+  }, [welcome]);
   useEffect(() => {
     const onGuideEnd = () => setGuideOver(true);
     window.addEventListener("hesabim:rehber-bitti", onGuideEnd);
@@ -252,7 +234,7 @@ export default function App() {
   }, []);
   // Rehberden toplu ekleme: + düğmesindeki seçim, ilk müşteri rehberinin son ekranı ve sonuç penceresi
   const [addChoice, setAddChoice] = useState<PartyKind | null>(null);
-  const [guideContacts, setGuideContacts] = useState(false);
+  const [guideContacts, setGuideContacts] = useState(() => readFlag(GUIDE_KEY) === "kisiler");
   const [picking, setPicking] = useState(false);
   /** iPhone'da rehber izni varsa açılan aramalı liste */
   const [contactBook, setContactBook] = useState<(ContactBook & { kind: PartyKind; inGuide: boolean }) | null>(null);
@@ -261,25 +243,11 @@ export default function App() {
   const [contactsTrim, setContactsTrim] = useState<{ kind: PartyKind; people: Customer[]; duplicates: number; inGuide: boolean } | null>(null);
   /** "Hepsini ekle" için Premium'a gidildiğinde kalan kişiler: bu oturumda Premium alınırsa kendiliğinden eklenir */
   const [waitingContacts, setWaitingContacts] = useState<Customer[]>([]);
-  // Karşılama (paketler) ekranı, üyelikten sonraki "rehberden ekle" teklifi kapanmadan açılmaz
-  const contactsOffer = guideContacts || !!contactBook || !!contactsOutcome || !!contactsTrim;
   useEffect(() => {
-    if (welcome !== "wait" || contactsOffer) return;
-    const id = window.setTimeout(() => setWelcome("plans"), 4000);
-    return () => window.clearTimeout(id);
-  }, [welcome, contactsOffer]);
-  // "Rehberden ekle" yalnızca kullanıcı + düğmesinden seçince açılır; rehberin sonunda kendiliğinden teklif edilmez.
-  // Önceki sürümde teklif açıkken kapatılmış uygulamada rehber burada bitirilir.
-  useEffect(() => {
-    if (readFlag(GUIDE_KEY) === "kisiler") endGuide();
+    const onContacts = () => setGuideContacts(true);
+    window.addEventListener(GUIDE_CONTACTS_EVENT, onContacts);
+    return () => window.removeEventListener(GUIDE_CONTACTS_EVENT, onContacts);
   }, []);
-  // Hesap açıldı ama işletme adı ekranında uygulama kapatıldıysa deneme işareti kalmış olabilir: oturum varken silinir
-  useEffect(() => {
-    if (session && trial) {
-      writeFlag(TRIAL_KEY, null);
-      setTrial(false);
-    }
-  }, [session, trial]);
   // Önceki sürümlerden gelen oturumda telefondaki verinin sahibi bu hesaptır
   if (session && !dataOwner()) setDataOwner(session.userId);
   // Hesaba gönderilen e-postalar uygulamanın diliyle gelsin diye dil hesaba da yazılır
@@ -623,18 +591,6 @@ export default function App() {
   }, [parties, groups, dayKey, recurReady]);
 
   /** Yeni hesap boş bir çalışma alanıyla başlar (örnek veriler yalnızca yerel denemede görünür) */
-  /** Hesapsız deneme: boş işletme açılır ve ilk müşteri rehberi başlar (kayıtlar hesap açılınca taşınır) */
-  function startTrial(name: string) {
-    emptyWorkspace(name);
-    writeFlag(TRIAL_KEY, "1");
-    writeFlag(TRIAL_GATE_KEY, null);
-    setTrialGate(false);
-    startGuide();
-    setGuideOver(false);
-    setTrial(true);
-    setView({ name: "home" });
-  }
-
   function emptyWorkspace(name: string) {
     setGroups(BUILTIN_GROUPS);
     setParties([]);
@@ -854,31 +810,33 @@ export default function App() {
   }, [session]);
 
 
-  // Hesapsız deneme ve rehber sürüyorsa uygulama oturumsuz açılır (kayıtlar yalnızca bu telefonda)
-  // Web: ilk açılışta kısa tanıtım (bir kez); giriş ekranından önce gösterilir
+  // İlk açılışta kısa tanıtım (bir kez); giriş ekranından önce gösterilir
   if (!introSeen) {
     return (
       <IntroSlides
         onDone={(signin) => {
           setIntroSignin(!!signin);
           setIntroSeen(true);
-          // Uygulamada tanıtımdan sonra işletme adı sorulmaz: boş işletmeyle hesapsız deneme ve rehber başlar
-          if (NATIVE_APP && !signin && cloudEnabled && !session && !trial) startTrial("");
         }}
       />
     );
   }
-  // Hesapsız deneme sürerken uygulama oturumsuz açılır (kayıtlar yalnızca bu telefonda): web'de rehber bitene,
-  // uygulamada kayıt sınırı dolana kadar
-  const trialOpen = trial && (NATIVE_APP ? !trialGate : !guideOver);
-  if (cloudEnabled && !session && !trialOpen) {
-    const Auth = NATIVE_APP ? AuthScreen : AuthScreenWeb;
+
+  // Hesapsız deneme ve rehber sürüyorsa uygulama oturumsuz açılır (kayıtlar yalnızca bu telefonda)
+  if (cloudEnabled && !session && !(trial && !guideOver)) {
     return (
-      <Auth
+      <AuthScreen
         mode={trial ? "verify" : "start"}
         start={introSignin && !trial ? "signin-phone" : undefined}
         trialBusiness={profile.name}
-        onTrial={startTrial}
+        onTrial={(name) => {
+          emptyWorkspace(name);
+          writeFlag(TRIAL_KEY, "1");
+          startGuide();
+          setGuideOver(false);
+          setTrial(true);
+          setView({ name: "home" });
+        }}
         recoveryToken={recoveryToken}
         onRecoveryDone={() => {
           setRecoveryToken(null);
@@ -912,8 +870,6 @@ export default function App() {
             // eşitlemede hesaba yazılır; kayıtlı numarada hesabın kendi kayıtları açılır. Rehber zaten bitti.
             writeFlag(TRIAL_KEY, null);
             setTrial(false);
-            // İşletme adı üyelikten sonra yazıldı: denemedeki kayıtlar korunur, yalnızca ad işlenir
-            if (info?.isNew && info.businessName.trim()) setProfile({ ...profile, name: info.businessName.trim() });
           } else {
             if (info?.isNew && !joinNext) emptyWorkspace(info.businessName);
             // Kendi işletmesini açan yeni hesapta ilk müşteri rehberi başlar (davetle katılan üyede başlamaz)
@@ -924,8 +880,6 @@ export default function App() {
             // Reklam ölçümü: yeni hesap açıldı (yalnızca olay adı gönderilir)
             metaRegistered();
           }
-          writeFlag(TRIAL_GATE_KEY, null);
-          setTrialGate(false);
           setSession(next);
           setView(joinNext ? { name: "menu", page: "join" } : { name: "home" });
         }}
@@ -1259,11 +1213,6 @@ export default function App() {
   }
 
   function go(next: View) {
-    // Hesapsız denemede hesap gerektiren sayfalar (paketler, ekip, yeni işletme) önce telefon doğrulamasını açar
-    if (NATIVE_APP && cloudEnabled && !session && trial && next.name === "menu" && ["plans", "team", "join", "newbusiness"].includes(next.page)) {
-      openTrialGate(next.page);
-      return;
-    }
     // Ana ekrandan çıkarken son hâli saklanır; geri kaydırmada arkada görünsün
     if (view.name === "home") captureHome();
     setAddedId(null);

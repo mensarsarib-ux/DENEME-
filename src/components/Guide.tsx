@@ -3,7 +3,7 @@ import { funnelStep } from "../lib/funnel";
 import { t } from "../lib/i18n";
 import { haptic } from "../lib/haptics";
 import { metaGuideDone } from "../lib/metaEvents";
-import { NATIVE_APP } from "../lib/appFlow";
+import { contactPickerAvailable } from "../lib/contacts";
 
 /**
  * İlk müşteri rehberi: yeni hesap açan kişiye ilk müşteriyi ve bir satışı adım adım gösterir.
@@ -160,17 +160,6 @@ function currentStep(finish: () => void): Step | null {
   }
   if (!cust) return null;
 
-  // Uygulamada rehber müşteri eklenince serbest bırakır: ana sayfada yönlendirme yapılmaz. Kullanıcı müşterinin
-  // sayfasını kendisi açarsa ilk satış anlatılır; satış girilince rehber sessizce biter.
-  if (NATIVE_APP) {
-    if (hasSale) {
-      // Çizim sırasında durum değiştirilmez: bitiş bir sonraki tura bırakılır
-      window.setTimeout(finish, 0);
-      return null;
-    }
-    if (home) return null;
-  }
-
   if (home && hasSale) {
     return {
       id: "bitis", stage: 4, pad: 6, radius: 18, noTap: true, place: "below",
@@ -289,8 +278,22 @@ export default function Guide() {
     stepId.current = shownStep;
     funnelStep(`rehber:${shownStep}`);
   }, [shownStep]);
-  // Son adım uygulamada da tebrik balonudur; "rehberden ekle" yalnızca + düğmesinden açılır
-  if (!step) return null;
+  // Uygulamada son adım: tebrik balonu yerine diğer müşterilerin rehberden seçildiği pencere açılır
+  const toContacts = step?.id === "bitis" && contactPickerAvailable();
+  useEffect(() => {
+    if (!toContacts) return;
+    // Önce müşterinin bakiyesi listede görünsün
+    const timer = window.setTimeout(() => {
+      metaGuideDone();
+      funnelStep("rehber_kisiler");
+      setState("kisiler");
+      window.dispatchEvent(new Event(GUIDE_CONTACTS_EVENT));
+    }, 700);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toContacts]);
+
+  if (!step || toContacts) return null;
   const rect = measure(step.targets);
   if (!rect) return null;
 

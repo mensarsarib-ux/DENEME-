@@ -39,7 +39,6 @@ import { DEVICE_LIMIT_NOTICE_KEY } from "../lib/cloud";
  * telefonlarını SMS ile ekler (sonraki girişlerde SMS kodu yeterli). Şifremi unuttum yalnızca e-postalı girişte.
  */
 type Screen =
-  | "welcome"
   | "login"
   | "signin-phone"
   | "biz-first"
@@ -57,8 +56,8 @@ type Screen =
   | "invite";
 
 /** Sihirbaz adımları (ilerleme çizgisi için) */
-/** Yeni kullanıcı: (uygulamayı rehberle dener) → telefon → kod → işletme adı */
-const REGISTER: Screen[] = ["login", "login-sms", "reg-business"];
+/** Yeni kullanıcı: işletme adı → (uygulamayı rehberle dener) → telefon → SMS kodu */
+const REGISTER: Screen[] = ["biz-first", "login", "login-sms"];
 
 /** SMS kodu ekranları ve hangi amaçla kullanıldıkları */
 const SMS_SCREENS = ["forgot-sms", "login-sms", "add-sms"] as const;
@@ -123,7 +122,6 @@ export default function AuthScreen({
   start,
   trialBusiness,
   onTrial,
-  onHome,
 }: {
   /**
    * start: tanıtımdan sonra işletme adı sorulur (sağ üstte Giriş yap); ad yazılınca uygulama hesapsız denenir.
@@ -134,8 +132,6 @@ export default function AuthScreen({
   start?: Screen;
   /** Denemede yazılan işletme adı: hesap bu adla açılır, telefondaki kayıtlar hesaba taşınır */
   trialBusiness?: string;
-  /** Açılış ekranı uygulamanın kendi ana ekranının üstünde gösteriliyorsa: geri dönülünce oraya geçilir */
-  onHome?: () => void;
   /** İşletme adı yazıldı: uygulama hesapsız açılır, ilk müşteri rehberi başlar */
   onTrial?: (businessName: string) => void;
   /** E-postadaki şifre sıfırlama bağlantısından gelindiyse geçici belirteç */
@@ -153,10 +149,10 @@ export default function AuthScreen({
     }
   })();
   const [screen, setScreen] = useState<Screen>(
-    recoveryToken ? "new-password" : (start ?? (mode === "verify" ? "login" : "welcome")),
+    recoveryToken ? "new-password" : (start ?? (mode === "verify" ? "login" : "biz-first")),
   );
   // Kayıt adımlarının başı: denemeden önce işletme adı, denemeden sonra telefon
-  const home: Screen = mode === "verify" ? "login" : "welcome";
+  const home: Screen = mode === "verify" ? "login" : "biz-first";
   const [business, setBusiness] = useState("");
   const [email, setEmail] = useState("");
   // Girişte telefon kutusu ayrı tutulur: e-posta ve telefon birbirinin kutusuna ya da şifre yenilemeye geçmez
@@ -239,9 +235,7 @@ export default function AuthScreen({
   // Ölçüm: ilk kurulumda hangi hesap ekranına gelindi (kurulum başına birer kez; kişisel veri gönderilmez)
   useEffect(() => {
     funnelStep(
-      screen === "welcome"
-        ? "karsilama"
-        : screen === "biz-first"
+      screen === "biz-first"
         ? "isletme_adi"
         : screen === "login"
           ? mode === "verify"
@@ -261,12 +255,8 @@ export default function AuthScreen({
 
   function go(next: Screen) {
     haptic("light");
-    if (next === "welcome" && onHome) {
-      onHome();
-      return;
-    }
     // Giriş yap ekranlarından gelindiyse SMS kodu ekranının geri düğmesi oraya döner
-    if (next === "login" || next === "biz-first" || next === "welcome") setSigningIn(false);
+    if (next === "login" || next === "biz-first") setSigningIn(false);
     if (next === "signin-phone" || next === "login-email") setSigningIn(true);
     setScreen(next);
     setError(null);
@@ -389,7 +379,7 @@ export default function AuthScreen({
       if (signingIn) {
         setCode("");
         go("signin-phone");
-        setError(t("Bu numarayla kayıtlı hesap yok. Üye olun ya da e-posta ile giriş yapın."));
+        setError(t("Bu numaraya kayıtlı bir hesap yok. E-postanızla kayıt olduysanız E-posta sekmesinden giriş yapın."));
         return;
       }
       setPhoneToken(idToken);
@@ -419,18 +409,7 @@ export default function AuthScreen({
     const created = await smsSession(idToken, true);
     if ("noAccount" in created) throw new CloudError("unknown", "no account");
     haptic("success");
-    // Önceki sürümde işletme adını denemeden önce yazmış kullanıcı: hesap o adla hemen açılır
-    if (trialBusiness?.trim()) {
-      enter(created.session, { isNew: true, businessName: trialBusiness });
-      return;
-    }
-    // Hesap açıldı ve oturum cihaza yazıldı; işletme adı şimdi sorulur (uygulama burada kapansa da hesap durur)
-    saveSession(created.session);
-    funnelStep("hesap_acildi", false);
-    setPhoneToken(null);
-    setPendingSession(created.session);
-    setBusiness("");
-    go("reg-business");
+    enter(created.session, { isNew: true, businessName: trialBusiness ?? "" });
   }
 
   /** Kayıtlı olmayan numarayla hesap açılır (SMS doğrulamasının belirteciyle) */
@@ -627,12 +606,6 @@ export default function AuthScreen({
           go("login-email");
           setInfo(t("Şifreniz yenilendi. Yeni şifrenizle giriş yapın."));
         });
-      case "welcome":
-        // Üye ol: uygulama hesapsız açılır, ilk müşteri rehberi başlar; işletme adı üyelikten sonra sorulur
-        haptic("success");
-        funnelStep("karsilama:uye", false);
-        onTrial?.("");
-        return;
       case "biz-first":
         if (!business.trim()) return;
         haptic("success");
@@ -641,12 +614,6 @@ export default function AuthScreen({
         return;
       case "reg-business":
         if (!business.trim()) return;
-        // Denemeden gelen kullanıcının hesabı kod doğrulanınca açıldı; burada yalnızca adı alınır
-        if (pendingSession) {
-          haptic("success");
-          enter(pendingSession, { isNew: true, businessName: business.trim() });
-          return;
-        }
         return run(async () => {
           const session = await createWithPhone();
           haptic("success");
@@ -797,17 +764,46 @@ export default function AuthScreen({
       ? "reg-email"
       : signingIn && screen === "login-sms"
       ? "signin-phone"
-      : screen === "login-email"
-        ? "signin-phone"
-        : screen === "signin-phone"
-          ? home
-          : screen === "login" && mode === "start"
-            ? joining
-              ? "welcome"
-              : undefined
-            : screen === "reg-business" && pendingSession
-              ? undefined
-              : BACK[screen];
+      : screen === "signin-phone" || screen === "login-email"
+        ? home
+        : screen === "login" && mode === "start"
+          ? joining
+            ? "biz-first"
+            : undefined
+          : BACK[screen];
+
+  // Giriş yap: telefon ve e-posta sekmeleri, altta üye olma bağlantısı
+  const signinTabs = (
+    <div className="auth-tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={screen === "signin-phone"}
+        className={screen === "signin-phone" ? "is-active" : ""}
+        onClick={() => screen !== "signin-phone" && go("signin-phone")}
+      >
+        {t("Telefon")}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={screen === "login-email"}
+        className={screen === "login-email" ? "is-active" : ""}
+        onClick={() => {
+          if (screen === "login-email") return;
+          setPassword1("");
+          go("login-email");
+        }}
+      >
+        {t("E-posta")}
+      </button>
+    </div>
+  );
+  const toRegister = (
+    <button type="button" className="help-link" onClick={() => go(home)}>
+      {t("Hesabınız yok mu? Üye olun")}
+    </button>
+  );
 
   // Ekran içeriği: başlık, açıklama, alanlar ve alttaki düğme
   let title = "";
@@ -815,73 +811,24 @@ export default function AuthScreen({
   let body: ReactNode = null;
   let action: string | null = t("DEVAM");
   let ready = true;
-  /** Düğmenin altında gösterilen küçük not (yasal metin) */
-  let footer: ReactNode = null;
-  /** Açılış ekranında başlığın üstünde uygulama simgesi gösterilir */
-  let brand = false;
 
   switch (screen) {
-    case "welcome":
-      title = t("Müşterilerinizi tek yerden takip edin");
-      // Panelin başında uygulama simgesi (başlığın üstünde)
-      brand = true;
-      lead = t("Müşteri ve tedarikçilerinizin alacak ve borç bakiyelerini anında görün.");
-      action = t("Üye ol").toLocaleUpperCase(getLanguage());
-      footer = (
-        <div className="ob-welcome-more">
-          <button
-            type="button"
-            className="ob-second-btn"
-            data-track="karsilama-giris"
-            onClick={() => {
-              try {
-                sessionStorage.removeItem(JOIN_AFTER_LOGIN_KEY);
-              } catch {
-                /* yoksayılır */
-              }
-              funnelStep("karsilama:giris", false);
-              go("signin-phone");
-            }}
-          >
-            {t("GİRİŞ YAP")}
-          </button>
-          <button
-            type="button"
-            className="help-link"
-            data-track="karsilama-ekip"
-            onClick={() => {
-              try {
-                sessionStorage.setItem(JOIN_AFTER_LOGIN_KEY, "1");
-              } catch {
-                /* bayrak yazılamasa da giriş ekranı açılır */
-              }
-              funnelStep("karsilama:ekip", false);
-              go("login");
-            }}
-          >
-            {t("Ekibe katıl")}
-          </button>
-        </div>
-      );
-      break;
     case "login":
-      title = joining ? t("Ekibe katılın") : t("Hesabınızı oluşturun");
+      title = joining ? t("Ekibe katılın") : mode === "verify" ? t("Kayıtlarınızı kaybetmeyin") : t("Hesabınızı oluşturun");
       lead = joining
         ? t("Önce telefon numaranızı doğrulayın; WhatsApp ile 6 haneli bir kod göndereceğiz. Ardından ekibe katılacağınız işletmenin yetkilisini gireceksiniz.")
         : mode === "verify"
-          ? t("Ücretsizdir, kart bilgisi istenmez. Kayıtlarınız hesabınızda saklanır ve her cihazda açılır. Kodu WhatsApp ile göndereceğiz.")
+          ? t("Hesabınızı telefon numaranızla açalım; kayıtlarınız güvenle saklansın ve her cihazda açılsın. WhatsApp ile 6 haneli bir kod göndereceğiz.")
           : t("Telefon numaranıza WhatsApp ile 6 haneli bir kod göndereceğiz.");
-      // Denemeden gelen yeni kullanıcıda numara kutusu seçili açılır, yasal metin düğmenin altında durur
       body = (
         <>
           <div className="field">
             <label htmlFor="auth-phone-login">{t("Telefon")}</label>
-            <PhoneField id="auth-phone-login" value={loginPhoneInput} onChange={setLoginPhoneInput} autoFocus={mode === "verify" && !joining} />
+            <PhoneField id="auth-phone-login" value={loginPhoneInput} onChange={setLoginPhoneInput} />
           </div>
-          {mode === "verify" && !joining ? null : legal}
+          {legal}
         </>
       );
-      if (mode === "verify" && !joining) footer = legal;
       action = t("KOD GÖNDER");
       ready = loginPhone !== "";
       break;
@@ -892,32 +839,22 @@ export default function AuthScreen({
         : t("Kayıtlı telefon numaranıza WhatsApp ile 6 haneli bir kod göndereceğiz.");
       body = (
         <>
+          {signinTabs}
           <div className="field">
             <label htmlFor="auth-phone-signin">{t("Telefon")}</label>
-            <PhoneField id="auth-phone-signin" value={loginPhoneInput} onChange={setLoginPhoneInput} autoFocus />
+            <PhoneField id="auth-phone-signin" value={loginPhoneInput} onChange={setLoginPhoneInput} />
           </div>
+          {toRegister}
         </>
       );
       action = t("KOD GÖNDER");
       ready = loginPhone !== "";
-      // E-postayla açılmış eski hesaplar için: göze batmayan küçük bağlantı
-      footer = (
-        <button
-          type="button"
-          className="help-link ob-email-link"
-          onClick={() => {
-            setPassword1("");
-            go("login-email");
-          }}
-        >
-          {t("E-posta ile giriş")}
-        </button>
-      );
       break;
     case "login-email":
       title = t("Giriş yap");
       body = (
         <>
+          {signinTabs}
           {emailField("auth-email-login")}
           {passwordField(t("Şifre"), "current-password")}
           <button
@@ -931,6 +868,7 @@ export default function AuthScreen({
           >
             {t("Şifremi unuttum")}
           </button>
+          {toRegister}
         </>
       );
       action = t("GİRİŞ YAP");
@@ -1075,11 +1013,7 @@ export default function AuthScreen({
   const done = false;
 
   return (
-    <div
-      className="ob-page"
-      style={{ paddingBottom: keyboard }}
-    >
-
+    <div className="ob-page" style={{ paddingBottom: keyboard }}>
       <form ref={formRef} className={`ob-sheet ${done ? "is-done" : ""}`} onSubmit={submit} noValidate>
           {screen === "biz-first" && (
             <div className="ob-top-links">
@@ -1135,7 +1069,6 @@ export default function AuthScreen({
         {/* Geri düğmesi üstte sabit; içerik altında ortalanır (klavye açılınca kesilmez, kaydırılır) */}
         <div className="ob-body">
           {done && body}
-          {brand && <img className="ob-brand" src="/app-icon-192.png" alt="" />}
           <h2 className="ob-heading">{title}</h2>
           {lead && <p className="ob-lead">{lead}</p>}
           {info && <p className="form-success" role="status">{info}</p>}
@@ -1146,7 +1079,6 @@ export default function AuthScreen({
               {busy ? t("Bekleyin…") : action}
             </button>
           )}
-          {!done && footer}
         </div>
       </form>
     </div>

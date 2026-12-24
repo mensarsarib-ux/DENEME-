@@ -6069,58 +6069,7 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 .why-send:disabled { opacity: 0.45; }
 :root[data-theme="light"] .why-close { background: rgba(17, 24, 39, 0.06); }
 
-/* Açılış ekranı: Üye ol düğmesinin altındaki ikinci seçenekler */
-.ob-welcome-more { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.ob-second-btn {
-  width: 100%;
-  min-height: 52px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  border-radius: 14px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.ob-second-btn:active { transform: scale(.98); }
-.ob-sheet .ob-email-link { font-size: 0.85rem; opacity: 0.75; }
-
-/* İlk açılış: uygulamanın ana ekranı arkada canlıdır; üstünde hafif perde ve altta üç seçenekli panel */
-.ws {
-  position: fixed;
-  inset: 0;
-  z-index: 4000;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  background: linear-gradient(180deg, rgba(6, 18, 26, 0.28) 0%, rgba(6, 18, 26, 0.46) 45%, rgba(6, 18, 26, 0.72) 100%);
-  animation: ws-fade 0.35s ease both;
-}
-.ws-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 26px max(22px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 22px) max(22px, env(safe-area-inset-left, 0px));
-  border-radius: 30px 30px 0 0;
-  background: linear-gradient(180deg, #132c39 0%, #0b1d27 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 -18px 50px rgba(3, 12, 18, 0.55);
-  color: #f2f5f8;
-  text-align: center;
-  animation: ws-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.ws-panel > * { width: 100%; max-width: 436px; }
-.ws-brand { width: 60px; max-width: 60px; height: 60px; border-radius: 15px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
-.ws-title { margin: 0; font-size: 1.5rem; line-height: 1.22; }
-.ws-lead { margin: -4px 0 0; color: #c6d3e0; line-height: 1.45; }
-.ws-signup { margin-top: 6px; }
-.ws .help-link { margin: 0; align-self: center; width: auto; }
-.ob-brand { display: none; }
-@keyframes ws-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ws-rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-
-/* Yan çevrilmiş telefon: müşteri/tedarikçi sekmeleri ve liste solda, raporlar sağda (ayrı ayrı kayar) */
+/* Yan çevrilmiş telefon (uygulama): müşteri/tedarikçi sekmeleri ve liste solda, raporlar sağda (ayrı ayrı kayar) */
 .is-landscape-phone .desk-main > .app {
   padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
 }
