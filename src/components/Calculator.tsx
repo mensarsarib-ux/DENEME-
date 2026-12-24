@@ -79,22 +79,19 @@ export function CalcButton({ onOpen }: { onOpen: () => void }) {
         onOpen();
       }}
     >
-      {/* Tema renginde simge: beyaz gövde, ekran ve tuşlar — bakınca hesap makinesi olduğu anlaşılır */}
-      <svg viewBox="0 0 30 30" aria-hidden="true">
-        <rect x="4" y="2" width="22" height="26" rx="5" fill="#fff" />
-        <rect x="6.6" y="4.8" width="16.8" height="5.2" rx="1.6" fill="currentColor" />
-        <circle cx="8.4" cy="13.2" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="12.8" cy="13.2" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="17.2" cy="13.2" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="21.6" cy="13.2" r="1.55" fill="currentColor" />
-        <circle cx="8.4" cy="17.6" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="12.8" cy="17.6" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="17.2" cy="17.6" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="21.6" cy="17.6" r="1.55" fill="currentColor" />
-        <circle cx="8.4" cy="22" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="12.8" cy="22" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="17.2" cy="22" r="1.55" fill="currentColor" opacity="0.45" />
-        <circle cx="21.6" cy="22" r="1.55" fill="currentColor" />
+      {/* Sade, saydam simge: çerçeve, ekran ve tuş noktaları — sayfanın renklerini bozmaz */}
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="2.5" width="14" height="19" rx="3" />
+        <rect x="8" y="5.5" width="8" height="3" rx="0.8" />
+        <circle cx="8.6" cy="12.2" r="1.05" className="is-dot" />
+        <circle cx="12" cy="12.2" r="1.05" className="is-dot" />
+        <circle cx="15.4" cy="12.2" r="1.05" className="is-dot" />
+        <circle cx="8.6" cy="15.4" r="1.05" className="is-dot" />
+        <circle cx="12" cy="15.4" r="1.05" className="is-dot" />
+        <circle cx="15.4" cy="15.4" r="1.05" className="is-dot" />
+        <circle cx="8.6" cy="18.6" r="1.05" className="is-dot" />
+        <circle cx="12" cy="18.6" r="1.05" className="is-dot" />
+        <circle cx="15.4" cy="18.6" r="1.05" className="is-dot" />
       </svg>
     </button>
   );
