@@ -6159,12 +6159,13 @@ button.set-row:active, .set-plain:active { background: rgba(255, 255, 255, 0.05)
 }
 .calc-add:active { filter: brightness(1.25); }
 /* Ölçüler 393 pt genişliğindeki iPhone'a göredir: tuş 85×80, aralık 7,7, kenar 14,5; sonuç 66 pt, işlem 29 pt */
-.calc-display { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 122px; padding: 4px 15px 16px; }
+.calc-display { direction: ltr; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 122px; padding: 4px 15px 16px; }
 .calc-history { color: #98989f; font-size: 29px; line-height: 1.2; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%; overflow: hidden; }
 .calc-display strong { font-size: 66px; line-height: 1.12; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .calc-display strong.is-mid { font-size: 52px; }
 .calc-display strong.is-long { font-size: 38px; }
-.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7.7px; padding: 0 14.5px; }
+/* Tuşlar ve sayılar sağdan sola yazılan dillerde de aynı dizilir (hesap makinesi aynalanmaz) */
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7.7px; padding: 0 14.5px; direction: ltr; }
 .calc-key {
   aspect-ratio: 85 / 80;
   display: grid;
